@@ -31,7 +31,7 @@ export default function Infrastructure({ api, demo, revision, command, consumeCo
       <button className="button primary" onClick={() => setDialog('add')}>Add server</button>
     </Heading>
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
-    {!data && !error && <Loading label="Loading infrastructure…" />}
+    {!data && !error && <Loading inline label="Loading infrastructure…" />}
     {data && !selected && <p className="hint">Install the down bad agent to track CPU, memory, disk and network traffic.</p>}
     {selected && <section className="server-console" aria-label="Server telemetry">
       <div className="server-tabs" role="tablist" aria-label="Servers" onKeyDown={event => {

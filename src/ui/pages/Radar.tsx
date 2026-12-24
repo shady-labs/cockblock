@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { History, RangePicker, type Selection } from './RadarChart';
 import { ms, percent, period, ranges, resolution, slots, validBuckets } from './radarHistory';
 import { refreshSeconds, stateOf, timing } from './radarTime';
+import { Loading } from '../shared/components';
 import { usePreferences } from '../shared/preferences';
 import type { RadarFeed, RadarItem } from '../shared/contracts';
 import { useResource } from '../shared/useResource';
@@ -97,7 +98,7 @@ export function RadarHero({feed}: {feed: Feed}) {
       </div>
       <div className="readout"><div>down bad gateway {item && <small data-state={state}>{state}</small>}</div>
         <strong id="latency">{days > 0 && <small>Latest </small>}{ms(samples.at(-1)?.latency)}</strong></div>
-      <div className="graph">{item ? <History key={days} item={item} days={days}/> : <span>{label === 'Connecting' ? 'Loading checks…' : 'Gateway data unavailable'}</span>}</div>
+      <div className="graph">{item ? <History key={days} item={item} days={days}/> : label === 'Connecting' ? <Loading inline label="Loading live checks…" /> : <span>Gateway data unavailable</span>}</div>
       <div className="scale"><span>{resolution(days)}{item && intervalCoverage(item,days)}</span><span>{item && timing(item,now)}</span></div>
       <RangePicker {...feed}/>
       <div className="gateway-stats">
@@ -170,7 +171,7 @@ export function Radar({path,feed}: {path?:string; feed: Feed}) {
       {path ? <Scope items={items ?? []} now={now}/> : <a className="button secondary" href="/radar">View all monitors ↗</a>}
     </div>}
     {error && <p role="alert">Radar unavailable. {items ? 'Showing the last snapshot. ' : ''}Retrying in {refreshSeconds} seconds.</p>}
-    {!items && !error && <p role="status">Loading live checks…</p>}
+    {path && !items && !error && <Loading inline label="Loading live checks…" />}
     {items && (slug ? selected ? <Detail item={selected} now={now} {...feed}/> : <p>Monitor unavailable. <a href="/radar">View radar →</a></p>
       : !items.length ? <p>No active radar monitors.</p> : <>
       <div className="radar-bar"><strong>{resolution(days)}{days > 0 && <small> · Blank intervals have no checks</small>}</strong><RangePicker {...feed}/></div>

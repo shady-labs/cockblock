@@ -1,5 +1,11 @@
 # down bad web
 
+## Loading states
+
+Use `Loading` from [shared components](src/ui/shared/components.tsx) for page startup. For a section, use `<Loading inline label="Loading monitors…" />` while waiting for the first response. Keep existing data visible during background refreshes.
+
+The [pixel bot](src/ui/styles/app/loader.css) appears after 300 ms. It uses a static frame when the browser requests reduced motion. The status text names the pending task for screen readers. Preview [Light](docs/loader/light.png) and [Graphite](docs/loader/graphite.png).
+
 See [AGENTS.md](AGENTS.md) for React component placement, typed requests, theme conventions and the API boundary, local checks and the shared PR workflow.
 
 [Open down bad radar](https://overline-pilot.vercel.app/radar) to compare real endpoint observations. The homepage shows four monitors, /radar shows the full selection and /radar/github opens one history. The hero uses the real down bad gateway. Live starts with the latest 24 individual checks and 24h uptime. The hero and homepage list share a timeframe. Radar and each service page also default to Live.

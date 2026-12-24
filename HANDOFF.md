@@ -1,5 +1,11 @@
 # down bad web handoff
 
+## Pixel bot loader
+
+Page startup, workspace sections, admin, radar and history panels share `Loading`. The homepage shows one bot for the shared radar request. Keep server-rendered content and background refreshes visible. The build fingerprints the two-row sprite in `src/ui/assets/pixel-bot.png`. Each theme has ten 130 × 44 frames.
+
+Node 24 typecheck, build and 26 tests passed. Standalone Chrome verified both themes, motion and reduced motion, simulated slow sessions and panel failures, mobile radar and keyboard demo controls. Web release pending at PR creation. Check the Vercel SHA, both domains, sprite delivery and health after merge. No API, migration or credential changes. Roll back by promoting the previous web deployment.
+
 ## Sprint 3.5 · Observability
 
 [API PR #15](https://github.com/shady-labs/cockblock-api/pull/15) and migration 009 go first. Reuse shared/charts/Chart.tsx for graph inspection. Use the scoped analytics and history endpoints. The live inventory remains available immediately. Numeric server history accumulates after release. Demo data stays local. Status pages hydrate their server snapshot and request the published history every 30 seconds. A missing page clears the display and temporary refresh failures label the previous snapshot stale.

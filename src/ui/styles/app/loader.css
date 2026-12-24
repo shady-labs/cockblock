@@ -1,0 +1,30 @@
+.pixel-loader {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  color: var(--muted);
+  font: 500 14px/1.25 var(--mono);
+  text-align: center;
+  animation: reveal-loader 0s 300ms both;
+}
+.pixel-loader strong { color: var(--text); font-weight: 700; }
+.screen-loader { min-height: 100vh; min-height: 100svh; }
+.inline-loader { min-height: 10rem; gap: .45rem; font-size: .8rem; }
+.graph .inline-loader { min-height: 0; gap: .2rem; }
+
+/* Ten 130 × 44 frames per row. Light uses darker dots on cream. */
+.pixel-bot {
+  width: 130px;
+  height: 44px;
+  flex: none;
+  background: url('../../assets/pixel-bot.png') no-repeat -650px -44px;
+  image-rendering: pixelated;
+}
+[data-theme="light"] .pixel-bot { background-position-y: 0; }
+@keyframes reveal-loader { from { visibility: hidden; } to { visibility: visible; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pixel-bot { animation: bot-chomp 400ms steps(10) 300ms infinite; }
+  @keyframes bot-chomp { from { background-position-x: 0; } to { background-position-x: -1300px; } }
+}

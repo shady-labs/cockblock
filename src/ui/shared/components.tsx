@@ -15,8 +15,11 @@ export function Brand({ href = '/' }: { href?: string }) {
   return <a href={href} className="brand"><span className="brand-mark" aria-hidden="true" />{brandName}</a>;
 }
 
-export function Loading({ label = brandName + ' is loading…' }: { label?: string }) {
-  return <p className="loading" role="status">{label}</p>;
+export function Loading({ label, inline = false }: { label?: string; inline?: boolean }) {
+  return <div className={'pixel-loader' + (inline ? ' inline-loader' : ' screen-loader')} role="status">
+    <span className="pixel-bot" aria-hidden="true" />
+    <span>{label ?? <><strong>{brandName}</strong> is loading…</>}</span>
+  </div>;
 }
 
 export function Pill({ state, children }: { state: string; children?: ReactNode }) {

@@ -79,7 +79,7 @@ export default function Admin() {
         <button className="button secondary" onClick={refresh}>Refresh</button>
       </Heading>
       {(error || failure) && <p role="alert">{failure || error}</p>}
-      {!data && !error && <Loading />}
+      {!data && !error && <Loading inline label="Loading admin dashboard…" />}
       {tab !== 'overview' && <label>Filter results<Input id="search" type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>}
       {data && <section id="results">
         {tab === 'overview' && <>

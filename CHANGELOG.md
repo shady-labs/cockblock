@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show a pixel bot on slow page and panel loads in Light and Graphite. Reduced motion keeps it still.
+
 - Share lightweight stack inspection across charts. Add monitor percentiles, tiered infrastructure history, separate network directions, persistent Infrastructure style and public uptime windows with automatic refresh.
 
 - Default to Live and show range-specific historical graphs with interval coverage and hover, touch and keyboard inspection.

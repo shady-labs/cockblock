@@ -3,7 +3,7 @@ import { Chart, Ranges, stamp, type Point } from '../shared/charts/Chart';
 import type { Check, List, Monitor, MonitorAnalytics, RadarBucket } from '../shared/contracts';
 import type { Request } from '../shared/http';
 import { useResource } from '../shared/useResource';
-import { Pill, Table, time } from '../shared/components';
+import { Loading, Pill, Table, time } from '../shared/components';
 
 const spans = ['Live','1h','6h','24h','7d','30d','90d'];
 const ms=(n?:number|null)=>n==null?'—':n+' ms';
@@ -72,6 +72,7 @@ export function CheckHistory({api,item,demo}:{api:Request;item:Monitor;demo:bool
   return <>
     <Ranges options={spans.map(s=>[s,s] as const)} value={span} onChange={setSpan}/>
     {error && <p role="alert">Refresh failed. <button onClick={refresh}>Retry</button></p>}
+    {!error && data?.span!==span && <Loading inline label="Loading checks…" />}
     {data?.span===span && <>
       <p className="hint">{item.paused?'Paused':stale?'Stale':demo?'Simulated':'Latest check'} · {time(checks[0]?.time)} · {stats?'Average response':'Latest 24 checks'}</p>
       <Chart key={span} points={stats?history(stats):readings(checks)} label={item.name+' response'} className="metric-plot"/>
