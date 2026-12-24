@@ -1,10 +1,11 @@
-import { Radar } from './Radar';
+import { Radar, RadarHero, useRadar } from './Radar';
 import { Brand } from '../shared/components';
-import { Preview, FeatureTrace, ResourceMeters } from './Preview';
+import { FeatureTrace, ResourceMeters } from './FeatureArt';
 import { ThemeButton, useDocumentTheme } from '../shared/preferences';
 
 export default function Home({ radar }: { radar?: string }) {
   useDocumentTheme();
+  const feed = useRadar();
   return <>
 
 <header className={"top"}><nav className={"wrap"} aria-label={"Main"}>
@@ -13,7 +14,7 @@ export default function Home({ radar }: { radar?: string }) {
 <div className={"access"}><a className="mobile-radar" href="/radar">radar</a><ThemeButton />
 <a href={"/app?login"}>{"Sign in"}</a><a className={"button primary"} href={"/app"}>{"Get started ↗"}</a></div>
 </nav></header>
-<main>{radar ? <Radar path={radar}/> : <>
+<main>{radar ? <Radar feed={feed} path={radar}/> : <>
 <section className={"hero"}>
 <div className={"wrap split"}>
 <div className={"intro"}>
@@ -23,10 +24,10 @@ export default function Home({ radar }: { radar?: string }) {
 <div className={"cta"}><a className={"button primary"} href={"/app"}>{"Start monitoring ↗"}</a><a className={"button secondary"} href={"/demo"}>{"▷ Try live demo"}</a></div>
 <small>{"Try the demo without an account."}</small>
 </div>
-<Preview />
+<RadarHero feed={feed} />
 </div>
 </section>
-<Radar />
+<Radar feed={feed} />
 <section className={"wrap block"} id={"product"}>
 <span className={"kicker"}>{"Features"}</span>
 <h2>{"From probe to public update"}<span>{"."}</span></h2>

@@ -129,7 +129,13 @@ export interface Server {
   code?: string;
 }
 
+export interface RadarFeed {
+  items: RadarItem[];
+  serverTime?: number;
+}
+
 export interface RadarItem {
+  nextDue?: number;
   slug: string;
   name: string;
   state: string;

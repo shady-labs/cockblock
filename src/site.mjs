@@ -54,6 +54,7 @@ export function createSite(api = process.env.OVERLINE_API_ORIGIN, app = express(
   app.get('/overline.svg', (_, res) => res.sendFile('down-bad.svg', { root: assets }));
   app.use((req, res) => forward(req, res));
   app.use((error, req, res, next) => {
+    if (res.destroyed) return;
     if (res.headersSent) return next(error);
     res.status(502).json({error:'down bad API unavailable.'});
   });

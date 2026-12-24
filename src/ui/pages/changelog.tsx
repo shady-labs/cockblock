@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in down bad"}</p>
 <section>
+<h2>Live gateway</h2>
+<p>The homepage graph follows the real down bad gateway. Radar shows how old each reading is and when the next check is due.</p>
+</section>
+<section>
 <h2>Monitor visibility</h2>
 <p>Look under each monitor name to see whether it is private, on the status page, on public radar or on both.</p>
 </section>
