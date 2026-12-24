@@ -52,10 +52,8 @@ h2 span {color:var(--graph)}
 .readout {padding:1.22rem 1.35rem .5rem;font-size:.88rem}
 .readout strong {font-size:1.3rem;letter-spacing:-.05em}
 #code {color:var(--green);font-size:.79rem;padding-left:.5rem}
-.graph {height:7rem;margin:0 1.35rem;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 25%;border-bottom:1px solid var(--line)}
-.graph svg {width:100%;height:100%;display:block}
-.graph path {stroke-width:6;stroke-dasharray:4 2;stroke:var(--graph)}
-.graph .failed {stroke:var(--signal-down)}
+.graph {height:7rem;margin:0 1.35rem}
+.graph svg {height:100%}
 .scale {margin:.42rem 1.35rem 1rem;color:var(--muted);font-size:.68rem}
 .stage nav {display:flex;border-block:1px solid var(--line);background:var(--surface)}
 .stage nav button {flex:1;font-size:.79rem;padding:.63rem .3rem;border-right:1px solid var(--line)}
@@ -87,7 +85,7 @@ h2 span {color:var(--graph)}
 .activity svg {width:100%;height:100%;color:var(--signal-up)}
 .meter {display:flex;align-items:center;gap:.5rem;font-size:.7rem}
 .meter b {width:3rem;font-weight:400}
-.meter svg {flex:1;height:.75rem;min-width:0;color:var(--graph)}
+.meter svg {flex:1;height:1.8rem;min-width:0;color:var(--graph)}
 .notice {gap:.65rem;padding:.8rem;border:1px solid var(--line);background:var(--surface);font-size:.76rem}
 .notice small {display:block;color:var(--muted)}
 .notice .brand-mark {width:1.3rem;height:1.3rem}

@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in Down Bad"}</p>
 <section>
+<h2>Stacked graphs</h2>
+<p>Infrastructure opens with the last 24 samples. The newest stack turns yellow. Monitor history and public uptime use the same blocks, with warning colors for interruptions.</p>
+</section>
+<section>
 <h2>Public incident timelines</h2>
 <p>See active incidents first, share an incident by its title and expand past updates. Service charts still show 90 days of uptime in UTC.</p>
 </section>

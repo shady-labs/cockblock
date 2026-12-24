@@ -54,6 +54,9 @@ test('public renderer escapes titles and displays history only for monitored ser
   assert.equal(chart.match(/data-info=/g).length,90);
   assert.match(chart,/UTC · No checks/);
   assert.match(chart,/UTC · [0-9.]+% uptime/);
+  assert.match(chart,/viewBox="0 0 720 50"/);
+  assert.equal(chart.match(/class="block-lit"/g).length, 1);
+  assert.match(chart,/data-tone="degraded"/);
   assert.match(chart,/Service disruption/);
   assert.match(chart,/data-theme="light"/);
 });

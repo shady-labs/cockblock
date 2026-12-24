@@ -2,11 +2,13 @@
 
 Start with the [component map](README.md#repository-structure), [local setup](README.md#run-locally) and [release checklist](RELEASING.md). This is the public frontend. The original personal repository retains the combined history.
 
-## Infrastructure graph restoration
+## Shared graphs
 
-Keep the ten-row stacks from PR #5 as the default and fill the full width with adjacent tiles. Never introduce gaps between reports in sparse windows. PR #6 polling and report windows remain. CPU, memory, disk and network use neutral history with yellow reserved for the latest stack. A new timestamp triggers the short drop unless reduced motion is enabled.
+Follow the [PR #3 reference](https://github.com/shady-labs/cockblock/pull/3) and [current Graphite preview](docs/telemetry/graphite.png). Use `src/ui/shared/BlockGraph.tsx` for segmented plots. Infrastructure shows up to 24 samples by default with one ten-row stack per report. The newest stack turns yellow. Keep Line mode, the time filters below the graphs and five-second polling.
 
-The Node 24 build and 12 tests passed. Chrome checked Light and Graphite, all three windows, Line and Blocks, reduced motion and mobile width on the demo. After merge verify the production commit and /demo#infrastructure. Frontend only.
+Monitor strips show categorical results. The homepage and sign-in illustrations use the same geometry. Public pages keep 90 UTC days, with blank days for missing checks and exact values on inspection.
+
+Node 24 build and 12 tests passed. Chrome checked the local demo, homepage outage, sign-in artwork and sample public pages in both themes, including mobile, reduced motion and keyboard/touch checks. Frontend only. Verify the production SHA, demo, public page and health after merge.
 
 ## Public status page rollout
 
@@ -16,7 +18,7 @@ Node 24 typecheck, production build and all 11 tests passed. Headless Chrome ver
 
 ## Infrastructure · PR #6 deployed
 
-The Infrastructure chart defaults to five minutes. The one-, five- and ten-minute windows end at the last report. Samples are evenly spaced. Repeated reads keep both views still. The visible console polls every five seconds. Agents normally report every 30 seconds. Demo reports are simulated.
+Samples are evenly spaced. Repeated reads keep both views still. The visible console polls every five seconds. Agents normally report every 30 seconds. Demo reports are simulated.
 
 Node 24 build and all nine tests passed. Local Chrome verified polling and three OS commands in Light and Graphite with simulated reports. Vercel served merge 4c6a5c9 and the pilot guide, demo, status page and health checks passed.
 

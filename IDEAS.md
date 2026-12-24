@@ -24,7 +24,7 @@ Start with the problem a visitor or operator has. This is a working list, not a 
 
 ## Shipped
 
-- Restored segmented Infrastructure graphs with a separate latest reading. See the [console guide](README.md#infrastructure-console).
+- Shared the original 24-sample Infrastructure block style across the site. See the [console guide](README.md#infrastructure-console).
 
 - Public incident anchors, newest-first active timelines, resolved disclosures and UTC snapshot time. See the [status page guide](README.md#publish-a-standalone-status-page).
 - [Steady telemetry charts and five-second polling](https://github.com/shady-labs/cockblock/pull/6).

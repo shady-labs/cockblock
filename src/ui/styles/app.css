@@ -1048,9 +1048,7 @@ body:has(dialog[open]) .shell .button.primary {
   color: var(--signal-up);
   transform: none;
 }
-.auth-signal svg { display: block; width: 100%; fill: none; stroke-width: 4; shape-rendering: crispEdges; }
-.auth-trace-ok { stroke: currentColor; }
-.auth-trace-down { stroke: var(--signal-down); }
+.auth-signal svg { height: 7rem; }
 .auth-card {
   padding: clamp(1rem, 4vw, 1.75rem);
   background: var(--panel);
