@@ -31,7 +31,7 @@ if (root) {
     location.replace(appOrigin + '/app' + location.search + location.hash);
   } else if (page === 'home') {
     void import('./pages/Home').then(({ default: Home }) => {
-      hydrateRoot(root, <Home />);
+      hydrateRoot(root, <Home radar={root.dataset.radar} />);
     });
   }
   else if (page) createRoot(root).render(app);

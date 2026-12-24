@@ -1,4 +1,10 @@
-# Down Bad web handoff
+# down bad web handoff
+
+## Live radar
+
+[API PR #10](https://github.com/shady-labs/cockblock-api/pull/10) is live. The pilot has ten HTTPS monitors. The landing page, /radar and /radar/:slug use the public /v1/radar feed. The API controls the allowlist. Graphs show the latest 24 samples independently of the uptime selector. Uptime reflects recorded checks, including partial windows. Unobserved slots stay blank. Keep the brand lowercase and preserve legacy URL, cookie, storage and agent identifiers.
+
+Node 24 build and 13 tests passed. Standalone Chrome verified the live feed in both themes at desktop and mobile sizes, keyboard range selection, theme toggling, detail navigation and a simulated 503. After the web merge verify pilot and direct web URLs, public feed, demo isolation and worker health. No credentials or migrations are needed.
 
 Start with the [component map](README.md#repository-structure), [local setup](README.md#run-locally) and [release checklist](RELEASING.md). This is the public frontend. The original personal repository retains the combined history.
 

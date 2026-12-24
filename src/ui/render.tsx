@@ -38,9 +38,9 @@ function documentPage(title: string, body: ReactNode, options: {
   );
 }
 
-export function homeHtml() {
-  return documentPage(brandName + ' · Uptime monitoring, server health and status pages',
-    <div id="overline-root" data-page="home"><Home /></div>,
+export function homeHtml(radar?: string) {
+  return documentPage(radar ? 'down bad radar · live availability' : brandName + ' · Uptime monitoring, server health and status pages',
+    <div id="overline-root" data-page="home" data-radar={radar}><Home radar={radar} /></div>,
     { page: 'home', styles: ['app', 'home'] });
 }
 

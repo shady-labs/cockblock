@@ -31,6 +31,7 @@ export function createSite(api = process.env.OVERLINE_API_ORIGIN, app = express(
     res.vary('Accept');
     return req.get('accept')?.includes('text/html') ? res.send(home) : forward(req, res);
   });
+  app.get(/^\/radar(?:\/[a-z0-9-]{1,40})?\/?$/, (req, res) => res.send(homeHtml(req.path.replace(/\/$/, ''))));
   app.get('/app', (_, res) => res.send(workspace));
   app.get('/demo', (_, res) => {
     res.set('Content-Security-Policy', policy + "; connect-src 'none'");
@@ -54,7 +55,7 @@ export function createSite(api = process.env.OVERLINE_API_ORIGIN, app = express(
   app.use((req, res) => forward(req, res));
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
-    res.status(502).json({error:'Down Bad API unavailable.'});
+    res.status(502).json({error:'down bad API unavailable.'});
   });
   return app;
 }

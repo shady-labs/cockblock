@@ -1,9 +1,10 @@
+import { Radar } from './Radar';
 import { useEffect } from 'react';
 import { Brand } from '../shared/components';
 import { Preview, FeatureTrace, ResourceMeters } from './Preview';
 import { ThemeButton, useDocumentTheme, usePreferences } from '../shared/preferences';
 
-export default function Home() {
+export default function Home({ radar }: { radar?: string }) {
   useDocumentTheme();
   useEffect(() => {
     try {
@@ -14,11 +15,11 @@ export default function Home() {
 
 <header className={"top"}><nav className={"wrap"} aria-label={"Main"}>
 <Brand />
-<div className={"links"}><a href={"#product"}>{"Features"}</a><a href={"/docs"}>{"Docs"}</a><a href={"/changelog"}>{"Changelog"}</a><a href={"#faq"}>{"FAQ"}</a></div>
-<div className={"access"}><ThemeButton />
+<div className={"links"}><a href="/radar">radar</a><a href={"/#product"}>{"Features"}</a><a href={"/docs"}>{"Docs"}</a><a href={"/changelog"}>{"Changelog"}</a><a href={"/#faq"}>{"FAQ"}</a></div>
+<div className={"access"}><a className="mobile-radar" href="/radar">radar</a><ThemeButton />
 <a href={"/app?login"}>{"Sign in"}</a><a className={"button primary"} href={"/app"}>{"Get started ↗"}</a></div>
 </nav></header>
-<main>
+<main>{radar ? <Radar path={radar}/> : <>
 <section className={"hero"}>
 <div className={"wrap split"}>
 <div className={"intro"}>
@@ -31,6 +32,7 @@ export default function Home() {
 <Preview />
 </div>
 </section>
+<Radar />
 <section className={"wrap block"} id={"product"}>
 <span className={"kicker"}>{"Features"}</span>
 <h2>{"From probe to public update"}<span>{"."}</span></h2>
@@ -46,7 +48,7 @@ export default function Home() {
 <p>{"Choose Windows, macOS or Linux, add your checks and paste the generated command into your terminal. The agent reports over outbound HTTPS."}</p>
 <a href={"/docs#servers"}>{"Read the setup guide ↗"}</a></div>
 <div className={"terminal"}><div><span>{"Linux · Docker + curl"}</span><span>{"Install preview"}</span></div>
-<pre><code><em>{"$"}</em>{" curl -qfsS …/install.sh | \\\n  OVERLINE_URL='…' \\\n  OVERLINE_CODE='••••••••' sh\n\n"}<em>{"✓"}</em>{" Agent started\n"}<em>{"✓"}</em>{" Reporting to Down Bad"}</code></pre>
+<pre><code><em>{"$"}</em>{" curl -qfsS …/install.sh | \\\n  OVERLINE_URL='…' \\\n  OVERLINE_CODE='••••••••' sh\n\n"}<em>{"✓"}</em>{" Agent started\n"}<em>{"✓"}</em>{" Reporting to down bad"}</code></pre>
 <a href={"/app#infrastructure"}>{"Get your install command ↗"}</a></div>
 </section>
 <section className={"wrap block questions"} id={"faq"}><div><span className={"kicker"}>{"FAQ"}</span><h2>{"Good to know"}<span>{"."}</span></h2></div>
@@ -54,14 +56,14 @@ export default function Home() {
 <details><summary>{"Can I try it without an account?"}</summary><p>{"Yes. The "}<a href={"/demo"}>{"live demo"}</a>{" runs in your browser with simulated checks, servers and deliveries. Changes disappear on reload. Use a passkey to create a real workspace."}</p></details>
 <details><summary>{"Do I need a domain or a health endpoint?"}</summary><p>{"No. A TCP check can test a public IP and port directly. For HTTP checks, choose a URL that returns a successful response. Use the agent for private IPs and localhost."}</p></details>
 <details><summary>{"Can I publish a status page without monitors?"}</summary><p>{"Yes. Add components, set their status and post updates manually. You can connect a monitor whenever you’re ready."}</p></details>
-<details><summary>{"What does the agent need?"}</summary><p>{"Windows and macOS run a native agent at login. Linux uses curl and Docker, with cron for container discovery. All platforms need outbound HTTPS. "}<a href={"/docs#private"}>{"See requirements ↗"}</a></p></details>
+<details><summary>{"What does the agent need?"}</summary><p>{"Windows runs a service at boot. macOS starts the agent at login. Linux uses curl and Docker, with cron for container discovery. All platforms need outbound HTTPS. "}<a href={"/docs#private"}>{"See requirements ↗"}</a></p></details>
 <details><summary>{"Can I connect an AI assistant?"}</summary><p>{"MCP support is planned. Scripts can already use the REST API with a workspace key. "}<a href={"/docs#mcp"}>{"MCP and API docs ↗"}</a></p></details>
 <details><summary>{"What can visitors see?"}</summary><p>{"Your public page shows published components and public incidents. Server metrics, container names and private checks stay in your workspace unless you share them."}</p></details>
 </div>
 </section>
 <section className={"wrap closing"}><h2>{"Ready to run your first check?"}</h2><div className={"cta"}><a className={"button primary"} href={"/app"}>{"Create workspace ↗"}</a><a className={"button secondary"} href={"/demo"}>{"Try live demo"}</a></div></section>
-</main>
-<footer className={"wrap"}><Brand /><a href={"/docs"}>{"Documentation"}</a><a href={"/docs#mcp"}>{"MCP & API"}</a><a href={"/changelog"}>{"Changelog"}</a><a href={"/app?login"}>{"Sign in"}</a></footer>
+</>}</main>
+<footer className={"wrap"}><Brand /><a href="/radar">radar</a><a href={"/docs"}>{"Documentation"}</a><a href={"/docs#mcp"}>{"MCP & API"}</a><a href={"/changelog"}>{"Changelog"}</a><a href={"/app?login"}>{"Sign in"}</a></footer>
 
   </>;
 }

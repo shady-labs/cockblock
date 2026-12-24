@@ -126,3 +126,14 @@ export interface Server {
   history: ServerSample[];
   code?: string;
 }
+
+export interface RadarItem {
+  slug: string;
+  name: string;
+  state: string;
+  period: number;
+  checked: number | null;
+  samples: {time: number; latency: number | null; state: string}[] | null;
+  windows: {days: number; passing: number; total: number; since: number}[] | null;
+  incidents: {opened: number; resolved: number | null}[] | null;
+}

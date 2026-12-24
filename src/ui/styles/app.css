@@ -1013,7 +1013,7 @@ body:has(dialog[open]) .shell .button.primary {
   .admin-visit { gap: .35rem; }
 }
 
-/* Down Bad console surfaces */
+/* down bad console surfaces */
 .brand { gap: .55rem; font-size: 1.08rem; letter-spacing: -.07em; }
 .brand-mark { width: 1.8rem; height: 1.8rem; }
 .button, .icon-button, .switcher, .switcher button { border-radius: var(--radius-control); }

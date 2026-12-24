@@ -2,6 +2,7 @@ export function Documentation() {
   return <>
 <p>{"Start with a website, a monitored machine, or a public status page. You can set up each one independently."}</p>
 <p><a href={"/demo"}>{"Try the demo without an account"}</a>{". Choose "}<strong>{"Simulate outage"}</strong>{", check Alerts and Status Pages, then choose "}<strong>{"Restore API"}</strong>{". The demo uses sample data and sends no requests to your endpoints. Reload to reset your changes."}</p>
+<p><a href="/radar">down bad radar</a> shows live public checks from one region. Select a service to see response times and automatic outages. Uptime counts successful and slow checks divided by all completed checks in the selected window. Missing history stays blank. New monitors need time to build a full history.</p>
 <nav aria-label={"On this page"}>
 <a href={"#account"}>{"Account"}</a>
 <a href={"#monitors"}>{"Monitors"}</a>
@@ -14,7 +15,7 @@ export function Documentation() {
 </nav>
 <section id={"account"}>
 <h2>{"Set up your workspace"}</h2>
-<p>{"Open Down Bad, choose "}<strong>{"Create account"}</strong>{", enter a workspace name and username, and save your passkey. To return, choose "}<strong>{"Sign in"}</strong>{" with that passkey. Use the workspace selector to switch projects."}</p>
+<p>{"Open down bad, choose "}<strong>{"Create account"}</strong>{", enter a workspace name and username, and save your passkey. To return, choose "}<strong>{"Sign in"}</strong>{" with that passkey. Use the workspace selector to switch projects."}</p>
 <p>{"Press "}<kbd>{"⌘ K"}</kbd>{" or "}<kbd>{"Ctrl K"}</kbd>{" to find an action. On mobile, tap the search icon. The "}<strong>{"⋯"}</strong>{" menu switches between Light and Graphite."}</p>
 </section>
 <section id={"monitors"}>
@@ -34,7 +35,7 @@ export function Documentation() {
 <p>Copy the entire command into the matching terminal on that machine. Treat the command as a password. It works once for 15 minutes. If it expires, remove the waiting entry and add it again. All agents use outbound HTTPS.</p>
 <h3>Windows · PowerShell</h3>
 <p>Use PowerShell 5.1 or newer on Windows x64 or ARM64. Choose <strong>Run as administrator</strong> to install the service. The command verifies the SHA-256 digest of the unsigned <a href="https://github.com/shady-labs/cockblock-api/releases/tag/agent-v1.1.0">Windows release</a>. Follow your device policy for unsigned software.</p>
-<p>The installer registers <strong>Down Bad Agent</strong> (<code>DownBadAgent</code>) in Windows Services. It runs under the built-in Local Service account, starts at boot and continues after you sign out. It runs without a console window. Reports pause while the machine is asleep or offline.</p>
+<p>The installer registers <strong>down bad Agent</strong> (<code>DownBadAgent</code>) in Windows Services. It runs under the built-in Local Service account, starts at boot and continues after you sign out. It runs without a console window. Reports pause while the machine is asleep or offline.</p>
 <p>The service sends CPU, memory, disk usage for the installation volume, aggregate network traffic, OS and kernel version, CPU architecture and core count, and uptime over outbound HTTPS about every 30 seconds. Optional private checks send labels, protocols, results, HTTP status and latency. Their targets stay in the local configuration and install command. The agent opens no inbound ports.</p>
 <p>Open <code>services.msc</code> to see the service and its startup settings. In Event Viewer, select <strong>Windows Logs → Application</strong> and filter by <code>DownBadAgent</code> for startup, shutdown and reporting errors. The agent and its private reporting token are in <code>{'%ProgramData%\\DownBadAgent'}</code>. The service has read and execute access there. Administrators can edit the adjacent <code>checks</code> file.</p>
 <p>Run the following commands individually in an elevated PowerShell window to inspect, stop, start or uninstall the service.</p>
@@ -73,7 +74,7 @@ export function Documentation() {
 <h2>{"Send alerts to a webhook"}</h2>
 <h3>{"Server alerts"}</h3>
 <p>{"For infrastructure, choose "}<strong>{"Set up alerts"}</strong>{" on a server or choose "}<strong>{"All servers"}</strong>{" under Alerts. One rule covers the entire workspace. It fires at 90% CPU, memory or disk usage, after 90 seconds offline, on failed private checks, on unhealthy, restarting, dead or exited containers, or on collector errors. Exited containers include completed jobs."}</p>
-<p>{"Down Bad checks the latest sample each worker cycle. Each server sends one notification when its list of problems changes, then an all-clear when it recovers. Webhook payloads include affected server, container and check names. Use a trusted receiver."}</p>
+<p>{"down bad checks the latest sample each worker cycle. Each server sends one notification when its list of problems changes, then an all-clear when it recovers. Webhook payloads include affected server, container and check names. Use a trusted receiver."}</p>
 <p>{"Enter your webhook URL and save the rule. In "}<a href={"/app#alerts"}>{"Alerts"}</a>{", select "}<strong>{"Send test"}</strong>{", then check "}<strong>{"Recent deliveries"}</strong>{". Your receiver will see "}<code>{"infrastructure"}</code>{" when problems change and "}<code>{"infrastructure_recovery"}</code>{" when all problems on a server clear."}</p>
 <h3>{"Monitor alerts"}</h3>
 <p>{"Choose "}<a href={"/app#alerts"}>{"Alerts"}</a>{" → "}<strong>{"New alert"}</strong>{". Enter a public webhook URL that accepts JSON, select one monitor or all monitors, and choose outage, recovery, or both. Save, select "}<strong>{"Send test"}</strong>{", and check Recent deliveries for the result."}</p>
@@ -90,15 +91,15 @@ export function Documentation() {
 </section>
 <section id={"mcp"}>
 <h2>{"Model Context Protocol (MCP)"}</h2>
-<p><strong>{"Planned."}</strong>{" Down Bad has no hosted MCP server yet. There’s no server URL or setup command for Claude, Cursor or Codex. A request to "}<code>{"/mcp"}</code>{" returns 404. Changing your key won’t fix that."}</p>
-<p><a href={"https://modelcontextprotocol.io/docs/getting-started/intro"}>{"MCP"}</a>{" lets AI assistants use tools provided by a connected service. Down Bad’s first planned tools would let you ask read-only questions such as “Which servers are offline?” or “When did the API start failing?”"}</p>
+<p><strong>{"Planned."}</strong>{" down bad has no hosted MCP server yet. There’s no server URL or setup command for Claude, Cursor or Codex. A request to "}<code>{"/mcp"}</code>{" returns 404. Changing your key won’t fix that."}</p>
+<p><a href={"https://modelcontextprotocol.io/docs/getting-started/intro"}>{"MCP"}</a>{" lets AI assistants use tools provided by a connected service. down bad’s first planned tools would let you ask read-only questions such as “Which servers are offline?” or “When did the API start failing?”"}</p>
 <h3>{"What can I use today?"}</h3>
 <p>{"Explore a "}<a href={"/demo?outage=1#alerts"}>{"simulated outage"}</a>{" without signing in, or use the "}<a href={"#api"}>{"REST API"}</a>{" from a script. Installing the agent collects metrics but does not connect an assistant."}</p>
 <p>{"Keep workspace keys, agent tokens and installation commands out of chats and MCP configuration files. We’ll post connection instructions here when the integration is available."}</p>
 </section>
 <section id={"api"}>
 <h2>{"REST API quickstart"}</h2>
-<p>{"Check the hosted pilot without a key. This reports whether Down Bad’s API and worker are online."}</p>
+<p>{"Check the hosted pilot without a key. This reports whether down bad’s API and worker are online."}</p>
 <pre><code>{"curl -fsS https://overline-pilot.vercel.app/health"}</code></pre>
 <h3>{"Read your workspace"}</h3>
 <p>{"These requests require an existing workspace API key beginning with "}<code>{"ovl_"}</code>{". Passkey signup does not issue a key, and the dashboard cannot create one yet. If you don’t have one, use the "}<a href={"/app"}>{"dashboard"}</a>{"."}</p>
