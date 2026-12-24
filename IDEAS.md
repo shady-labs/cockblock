@@ -26,6 +26,8 @@ Start with the problem a visitor or operator has. This is a working list, not a 
 
 ## Shipped
 
+- Show the actual audience of each monitor, including checks listed on both public surfaces. [Visibility API](https://github.com/shady-labs/cockblock-api/pull/12).
+
 - [down bad radar](https://overline-pilot.vercel.app/radar) and a live homepage sample. [Feed PR](https://github.com/shady-labs/cockblock-api/pull/10).
 
 - Health colors for each sample, a threshold key and a simulated CPU spike in the demo.

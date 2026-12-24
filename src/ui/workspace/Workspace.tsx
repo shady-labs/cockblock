@@ -5,7 +5,7 @@ import type { Account, Session } from '../shared/contracts';
 import { HttpError, errorMessage, makeRequest } from '../shared/http';
 import type { Request } from '../shared/http';
 import { ThemeButton, usePreferences } from '../shared/preferences';
-import type { createDemo } from './demo-model.mjs';
+import type { createDemo } from './demo-model';
 import Auth from './Auth';
 import type { FeatureCommand } from './resources';
 
@@ -70,15 +70,11 @@ function WorkspaceLayout({ account, request, demo, visit, reload }: {
     }
     window.addEventListener('hashchange', handleHash);
     window.addEventListener('keydown', handleKey);
-    const timer = window.setInterval(() => {
-      if (!document.hidden && !document.querySelector('dialog[open]') && !['status', 'infrastructure'].includes(currentSection())) setRevision(value => value + 1);
-    }, demo ? 5000 : 20000);
     return () => {
       window.removeEventListener('hashchange', handleHash);
       window.removeEventListener('keydown', handleKey);
-      window.clearInterval(timer);
     };
-  }, [demo]);
+  }, []);
   useEffect(() => {
     if (!visit || !account.expires) return;
     const timer = setTimeout(() => void exitVisit(), Math.max(0, account.expires - Date.now()));

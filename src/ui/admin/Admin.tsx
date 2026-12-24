@@ -1,26 +1,11 @@
+import type { AdminOverview } from '../shared/contracts';
 import { Input } from '../shared/controls';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActionForm, Brand, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components';
 import { HttpError, errorMessage, makeRequest } from '../shared/http';
 import { ThemeButton } from '../shared/preferences';
-import { useResource } from '../workspace/resources';
+import { useResource } from '../shared/useResource';
 
-interface WorkspaceRow {
-  slug: string; name: string; handle?: string; monitors: number; monitor_limit: number;
-  servers: number; server_limit: number; hooks: number; hook_limit: number;
-  incidents: number; agent_signup: boolean; webhook_signup: boolean;
-}
-interface UserRow { id: string; handle: string; name: string; created: number; sessions: number; owner: boolean; admin: boolean; suspended: boolean }
-interface Overview {
-  handle: string; now: number; until: number; worker: boolean; canManageAdmins: boolean;
-  settings: { heartbeat: number; capacity: number };
-  workspaces: WorkspaceRow[];
-  users: UserRow[];
-  servers: { id: string; workspace: string; name: string; seen?: number; cpu?: number; used: number; memory: number; disk_used: number; disk: number }[];
-  monitors: { id: string; workspace: string; name: string; kind: string; paused: boolean; state: string; failures: number; checked?: number }[];
-  deliveries: { id: string; workspace: string; event: string; state: string; attempts: number; created: number }[];
-  audit: { id: string; created: number; handle?: string; action: string; target: string; detail: string }[];
-}
 const tabs = { overview: 'Overview', workspaces: 'Workspaces', users: 'Users', fleet: 'Infrastructure', monitoring: 'Monitoring', audit: 'Audit log' };
 type Tab = keyof typeof tabs;
 type Action = 'policy' | 'capacity' | 'suspend' | 'restore' | 'revoke' | 'grant-admin' | 'revoke-admin';
@@ -43,26 +28,24 @@ export default function Admin() {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
   const load = useCallback(async (signal: AbortSignal) => {
-    try { return await request<Overview>('/admin/overview', 'GET', undefined, signal); }
+    try { return await request<AdminOverview>('/admin/overview', 'GET', undefined, signal); }
     catch (error) {
       if (error instanceof HttpError && error.status === 401) location.replace('/app?admin-login');
       if (error instanceof HttpError && error.status === 403) location.replace('/app');
       throw error;
     }
   }, [request]);
-  const { data, error, refresh } = useResource(load, 0);
+  const { data, error, refresh } = useResource(load, 0, 30000, true);
   useEffect(() => {
     function hash() { setTab(activeTab()); setQuery(''); }
     function restore(event: PageTransitionEvent) { if (event.persisted) location.reload(); }
     window.addEventListener('hashchange', hash);
     window.addEventListener('pageshow', restore);
-    const interval = setInterval(() => { if (!document.hidden && !document.querySelector('dialog[open]')) refresh(); }, 30000);
     return () => {
       window.removeEventListener('hashchange', hash);
       window.removeEventListener('pageshow', restore);
-      clearInterval(interval);
     };
-  }, [refresh]);
+  }, []);
   useEffect(() => {
     if (!data) return;
     const expiry = setTimeout(() => location.replace('/app?admin-login'), Math.max(0, data.until - data.now));

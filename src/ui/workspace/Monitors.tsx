@@ -4,8 +4,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components';
 import type { Check, List, Monitor } from '../shared/contracts';
 import type { FeatureProps } from './resources';
-import { useResource } from './resources';
+import { useResource } from '../shared/useResource';
 
+const visibilityLabels = { private: 'Private', radar: 'Public radar', status: 'Status page', both: 'Status page + public radar' };
+function visibilityLabel(item: Monitor) {
+  if (item.visibility) return visibilityLabels[item.visibility];
+  // Older APIs only report the status-page setting.
+  return item.published ? 'Listed on status page' : 'Off status page';
+}
 const monitorTypes = { http: 'HTTP', tcp: 'TCP', heartbeat: 'Heartbeat' };
 type Mode = { kind: 'edit' | 'details' | 'delete'; item: Monitor } | { kind: 'new' } | { kind: 'heartbeat'; url: string };
 
@@ -54,13 +60,14 @@ function MonitorForm({ item, pilot, demo, close, save }: {
       <label>Failures before alert<Input name="failureThreshold" type="number" min={1} max={10} required defaultValue={item?.failureThreshold ?? 2} /></label>
     </div>
     <label className="checkbox"><Input name="published" type="checkbox" defaultChecked={item?.published} />Show on the public status page</label>
+    {(item?.visibility === 'both' || item?.visibility === 'radar') && <p className="hint">This check also appears on public radar. Unchecking the status page alone keeps it on radar. Pause it to stop radar sharing.</p>}
     {item && <label className="checkbox"><Input name="paused" type="checkbox" defaultChecked={item.paused} />Pause checks</label>}
   </ActionForm>;
 }
 
 export default function Monitors({ api, demo, pilot, revision, command, consumeCommand }: FeatureProps) {
   const load = useCallback((signal: AbortSignal) => api<List<Monitor>>('/monitors?recentChecks=20', 'GET', undefined, signal), [api]);
-  const { data, error, refresh } = useResource(load, revision);
+  const { data, error, refresh } = useResource(load, revision, demo ? 5000 : 20000, true);
   const [mode, setMode] = useState<Mode>();
   useEffect(() => {
     if (command === 'new-monitor') {
@@ -78,7 +85,7 @@ export default function Monitors({ api, demo, pilot, revision, command, consumeC
     {!data && !error && <Loading label="Loading monitors…" />}
     {data && <Table title="Check activity" columns={['Monitor', 'Recent checks', 'Status', 'Schedule', 'Actions']} rows={monitors.map(item => ({
       id: item.id, cells: [
-        <><strong>{item.name}</strong><small>{item.target ?? 'Scheduled job'}</small><small>{monitorTypes[item.type]} · {item.published ? 'On status page' : 'Private'}</small></>,
+        <><strong>{item.name}</strong><small>{item.target ?? 'Scheduled job'}</small><small>{monitorTypes[item.type]} · {demo ? (item.published ? 'In demo preview' : 'Off demo preview') : visibilityLabel(item)}</small></>,
         <CheckStrip checks={item.recentChecks ?? []} />, <Pill state={item.status} />,
         <>Every {item.intervalSeconds}s <small>{time(item.checkedAt)}</small></>,
         <div className="actions"><button className="button quiet compact" onClick={() => setMode({ kind: 'details', item })}>Details</button>

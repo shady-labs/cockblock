@@ -1,16 +1,10 @@
 import { Radar } from './Radar';
-import { useEffect } from 'react';
 import { Brand } from '../shared/components';
 import { Preview, FeatureTrace, ResourceMeters } from './Preview';
-import { ThemeButton, useDocumentTheme, usePreferences } from '../shared/preferences';
+import { ThemeButton, useDocumentTheme } from '../shared/preferences';
 
 export default function Home({ radar }: { radar?: string }) {
   useDocumentTheme();
-  useEffect(() => {
-    try {
-      if (localStorage.getItem('overline.theme') === 'light') usePreferences.getState().setTheme('light');
-    } catch { /* Keep the default theme. */ }
-  }, []);
   return <>
 
 <header className={"top"}><nav className={"wrap"} aria-label={"Main"}>

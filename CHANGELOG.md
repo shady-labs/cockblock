@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show whether a monitor is private, on the status page, on public radar or on both. Share theme loading and polling, split app styles and type-check the demo.
+
 - Document React component placement, typed requests, theme conventions and the API boundary in AGENTS.md alongside the shared branch, verification and release workflow.
 
 - Add live checks to the homepage, /radar and individual service histories with check counts, latency and observed uptime. Lowercase down bad throughout the UI and documentation.

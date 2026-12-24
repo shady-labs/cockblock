@@ -1,8 +1,8 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { ErrorBoundary } from './shared/ErrorBoundary';
 import { Loading } from './shared/components';
-import { useDocumentTheme, usePreferences } from './shared/preferences';
+import { useDocumentTheme } from './shared/preferences';
 
 const Workspace = lazy(() => import('./workspace/Workspace'));
 const Demo = lazy(() => import('./workspace/Demo'));
@@ -10,11 +10,6 @@ const Admin = lazy(() => import('./admin/Admin'));
 
 function BrowserPage({ page }: { page: string }) {
   useDocumentTheme();
-  useEffect(() => {
-    try {
-      if (localStorage.getItem('overline.theme') === 'light') usePreferences.getState().setTheme('light');
-    } catch { /* Keep the default theme. */ }
-  }, []);
   const visit = page === 'visit' ? location.pathname.replace(/\/$/, '') : undefined;
   if (page === 'demo') return <Demo />;
   if (page === 'admin') return <Admin />;

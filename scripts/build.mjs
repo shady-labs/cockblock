@@ -4,16 +4,18 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const config = { absWorkingDir: root, bundle: true, logLevel: 'info' };
 await Promise.all([
+  // The pre-paint script must run synchronously without module imports.
+  build({ ...config, entryPoints: ['src/ui/shared/theme-init.ts'], outfile: 'public/assets/theme-init.js', format: 'iife', minify: true }),
   build({
     ...config,
     entryPoints: {
       main: 'src/ui/main.tsx',
-      'theme-init': 'src/ui/shared/theme-init.ts',
+
       theme: 'src/ui/styles/theme.css',
       app: 'src/ui/styles/app.css',
       home: 'src/ui/styles/home.css',
       status: 'src/ui/styles/status.css',
-      workspace: 'src/ui/shared/workspace.css',
+      workspace: 'src/ui/styles/workspace.css',
       'status-history': 'src/ui/pages/status-history.ts',
       'geist-mono-LICENSE': 'src/ui/assets/geist-mono-LICENSE.txt',
       'down-bad': 'src/ui/assets/down-bad.svg',

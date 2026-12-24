@@ -29,6 +29,7 @@ export function Documentation() {
 <p>{"The hosted checker requires a publicly reachable destination for HTTP and TCP. For a private VPS, use the outbound "}<a href={"#servers"}>{"agent"}</a>{" to track resource usage and run "}<a href={"#private"}>{"private checks"}</a>{"."}</p>
 <p>{"Choose the interval and number of consecutive failures before an alert. Pilot accounts start with up to three monitors and a two-minute minimum interval. Save and open "}<strong>{"Details"}</strong>{" to inspect recent checks. The newest check is on the right."}</p>
 </section>
+<section><h2>Who can see a monitor?</h2><p>Check the label under the monitor name. Private checks stay in your workspace. Public checks can appear on your status page, on radar or on both. Only selected pilot checks qualify for radar. Removing one from the status page can leave it on radar. Pause it to remove it from radar after the feed refreshes.</p></section>
 <section id={"servers"}>
 <h2>Connect a machine</h2>
 <p>In <a href="/app#infrastructure">Infrastructure → Add server</a>, choose the operating system of the machine you want to monitor and give it a name. You can add <a href="#private">private checks</a> on any platform and enable Docker discovery on Linux or macOS. Choose <strong>Get install command</strong> to continue.</p>

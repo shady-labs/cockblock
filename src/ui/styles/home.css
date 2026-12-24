@@ -13,8 +13,6 @@ body {font: .88rem/1.55 var(--mono);letter-spacing:-.025em}
 .brand-mark {width:1.85rem;height:1.85rem}
 .links,.access {gap:1.7rem;font-size:.84rem}
 .access {gap:1.25rem}
-#theme {display:grid;place-items:center;background:none;color:var(--muted);border:0;padding:.45rem}
-#theme svg {width:1.15rem;height:1.15rem}
 .button,.button.primary,.button.secondary {border-radius:3px;min-height:2.85rem;font:600 .84rem var(--mono);letter-spacing:-.035em;padding:.75rem 1.15rem;box-shadow:none}
 .button.primary {background:var(--accent);color:#101010}
 .button.primary:hover {background:#ffca00}

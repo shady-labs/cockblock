@@ -34,6 +34,7 @@ export interface Monitor {
   intervalSeconds: number;
   failureThreshold: number;
   published: boolean;
+  visibility?: 'private' | 'status' | 'radar' | 'both';
   paused: boolean;
   status: string;
   recentChecks?: Check[];
@@ -110,6 +111,7 @@ export interface ServerSample {
   tx: number;
   kernel: string;
   arch: string;
+  cores?: number;
   uptime: number;
   services?: {
     docker: string;
@@ -136,4 +138,25 @@ export interface RadarItem {
   samples: {time: number; latency: number | null; state: string}[] | null;
   windows: {days: number; passing: number; total: number; since: number}[] | null;
   incidents: {opened: number; resolved: number | null}[] | null;
+}
+
+interface WorkspaceRow {
+  slug: string; name: string; handle?: string; monitors: number; monitor_limit: number;
+  servers: number; server_limit: number; hooks: number; hook_limit: number;
+  incidents: number; agent_signup: boolean; webhook_signup: boolean;
+}
+interface UserRow { id: string; handle: string; name: string; created: number; sessions: number; owner: boolean; admin: boolean; suspended: boolean }
+export interface AdminOverview {
+  handle: string; now: number; until: number; worker: boolean; canManageAdmins: boolean;
+  settings: { heartbeat: number; capacity: number };
+  workspaces: WorkspaceRow[];
+  users: UserRow[];
+  servers: { id: string; workspace: string; name: string; seen?: number; cpu?: number; used: number; memory: number; disk_used: number; disk: number }[];
+  monitors: { id: string; workspace: string; name: string; kind: string; paused: boolean; state: string; failures: number; checked?: number }[];
+  deliveries: { id: string; workspace: string; event: string; state: string; attempts: number; created: number }[];
+  audit: { id: string; created: number; handle?: string; action: string; target: string; detail: string }[];
+}
+
+export interface DemoSource {
+  request(path: string, method?: Method, payload?: object): unknown;
 }

@@ -1,5 +1,11 @@
 # down bad web handoff
 
+## Architecture cleanup
+
+[API PR #12](https://github.com/shady-labs/cockblock-api/pull/12) goes first. Read the effective visibility field for monitor labels. Older responses retain the status checkbox fallback. Shared contracts, theme loading and polling live in `src/ui/shared`. The demo runs in strict TypeScript. Preserve the CSS import order in `styles/app.css`.
+
+Node 24 typecheck, build and 16 tests passed. Headless Chrome with synthetic local Go and PostgreSQL data verified all four labels, theme persistence, keyboard dialog controls, radar, demo failure and recovery, and the four workspace sections at desktop and phone widths. No customer login used. At PR creation production checks are pending. Verify the web SHA, pilot routing, radar refresh and health after merge. No migration or configuration change.
+
 ## Agent workflow
 
 [AGENTS.md](AGENTS.md) now documents React component placement, typed requests, theme conventions and the API boundary. Keep the shared workflow aligned with the companion repo. Node 24 typecheck, all 13 tests and the production build passed. This documentation change follows the normal PR and Vercel release path. No application, schema or credential changes.

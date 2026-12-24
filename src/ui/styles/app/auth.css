@@ -1,0 +1,86 @@
+/* Passkey entry */
+
+.auth-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(24rem, 1fr);
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--background);
+}
+
+.auth-brand {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(2rem, 5vw, 5rem);
+  overflow: hidden;
+  background: var(--background);
+}
+
+.auth-brand::before {
+  position: absolute;
+  inset: 28% -12% -28% -18%;
+  z-index: -1;
+  content: "";
+  background:
+    radial-gradient(ellipse at 59% 70%, #ffffff20, transparent 65%),
+    radial-gradient(ellipse at 88% 25%, #ffffff14, transparent 51%);
+  filter: blur(3rem);
+}
+
+.auth-copy { margin-block: clamp(6rem, 18vh, 12rem) clamp(6rem, 16vh, 10rem); }
+
+.auth-copy h1 {
+  max-width: 14ch;
+  font-size: clamp(2.5rem, 5.8vw, 5.25rem);
+  font-weight: 695;
+  letter-spacing: -.045em;
+  line-height: 1.02;
+}
+
+.auth-copy p { margin-top: 1.25rem; max-width: 38ch; color: var(--muted); font-size: 1.0625rem; }
+
+.auth-signal {
+  position: absolute;
+  z-index: -1;
+  inset: auto -15% -18% 4%;
+  height: 38%;
+  border-radius: 52% 52% 0 0;
+  border-top: 1px solid #ffffff73;
+  background: radial-gradient(ellipse at 47% 0%, #ffffff24, transparent 62%);
+  box-shadow: 0 -1rem 4rem #ffffff18, inset 0 1rem 3rem #ffffff12;
+  transform: rotate(-12deg);
+}
+
+.auth-content { display: grid; place-items: center; padding: 2.75rem 1.75rem; }
+.auth-card { width: min(100%, 25.5rem); }
+
+.switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .25rem;
+  margin-bottom: 2rem;
+  padding: .25rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--glass);
+}
+
+.switcher button {
+  min-height: 2.75rem;
+  padding: .5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 620;
+  transition: background-color var(--fast), color var(--fast);
+}
+
+.switcher .active { background: var(--hover); color: var(--text); box-shadow: inset 0 1px 0 #ffffff14; }
+.auth-card h2 { font-size: 2rem; line-height: 1.15; letter-spacing: -.045em; }
+.auth-card form > p { color: var(--muted); }

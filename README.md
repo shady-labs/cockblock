@@ -4,6 +4,8 @@ See [AGENTS.md](AGENTS.md) for React component placement, typed requests, theme 
 
 [Open down bad radar](https://overline-pilot.vercel.app/radar) to compare real endpoint observations. The homepage shows four monitors, /radar shows the full selection and /radar/github opens one history. The browser reads /v1/radar every 30 seconds while visible. Configure the companion API for live results. Keep /demo isolated with simulated data.
 
+Monitors show where a check is visible. Only selected pilot checks can appear on public radar. Removing one from the status page can leave it on radar. Pause it to stop radar updates. [Graphite example](docs/visibility/graphite.png) · [Light example](docs/visibility/light.png)
+
 [Graphite preview](docs/radar/graphite.png) · [Light mobile preview](docs/radar/light.png)
 
 The web application for down bad monitoring, incidents, private infrastructure and public status pages. This public repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and monitoring agent](https://github.com/shady-labs/cockblock-api) run separately.
@@ -45,11 +47,11 @@ Expand **Docker** or **Private checks** to inspect the latest report. The demo s
 
 | Path | Responsibility |
 | --- | --- |
-| `src/ui/workspace` | Passkey entry, workspace layout, feature screens, and isolated demo data |
+| `src/ui/workspace` | Passkey entry, workspace layout, feature screens, and isolated strict TypeScript demo in `demo-model.ts` |
 | `src/ui/admin` | Platform administration and audited workspace visits |
 | `src/ui/pages` | Homepage, radar, docs, changelog and public status React pages |
-| `src/ui/shared` | API types, request client, React primitives, and preferences |
-| `src/ui/styles` and `src/ui/assets` | Shared CSS, theme tokens, brand, and font source |
+| `src/ui/shared` | `contracts.ts`, `http.ts`, cancellable polling in `useResource.ts`, primitives, `theme.ts` and preferences |
+| `src/ui/styles` and `src/ui/assets` | Ordered `app.css` imports, workspace CSS, theme tokens, brand, and font source |
 | `src/ui/main.tsx` and `src/ui/render.tsx` | Browser route entry and React server rendering |
 | `src/site.mjs` and `src/lib/gateway.mjs` | Express routes and same-origin API forwarding |
 | `deploy/pilot/config.json` | Stable pilot hostname routing rules |
