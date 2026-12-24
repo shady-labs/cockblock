@@ -1,5 +1,9 @@
 # down bad web handoff
 
+## Agent workflow
+
+[AGENTS.md](AGENTS.md) now documents React component placement, typed requests, theme conventions and the API boundary. Keep the shared workflow aligned with the companion repo. Node 24 typecheck, all 13 tests and the production build passed. This documentation change follows the normal PR and Vercel release path. No application, schema or credential changes.
+
 ## Live radar
 
 [API PR #10](https://github.com/shady-labs/cockblock-api/pull/10) is live. The pilot has ten HTTPS monitors. The landing page, /radar and /radar/:slug use the public /v1/radar feed. The API controls the allowlist. Graphs show the latest 24 samples independently of the uptime selector. Uptime reflects recorded checks, including partial windows. Unobserved slots stay blank. Keep the brand lowercase and preserve legacy URL, cookie, storage and agent identifiers.

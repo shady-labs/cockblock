@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Document React component placement, typed requests, theme conventions and the API boundary in AGENTS.md alongside the shared branch, verification and release workflow.
+
 - Add live checks to the homepage, /radar and individual service histories with check counts, latency and observed uptime. Lowercase down bad throughout the UI and documentation.
 
 - Windows setup installs **down bad Agent** as a service that starts at boot and runs after sign-out. The setup and docs explain administrator consent, what the agent reports and where operators can inspect, stop or remove it. Linux keeps its Docker setup.
