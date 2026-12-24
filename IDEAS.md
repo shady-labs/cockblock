@@ -1,0 +1,28 @@
+# Product ideas
+
+Start with the problem a visitor or operator has. This is a working list, not a release schedule. When a change ships, move it to Shipped with a PR link. Add any open follow-up as a separate item.
+
+## Next
+
+1. **Email subscriptions by service.** Visitors pick the services they rely on, confirm their address and get one message per relevant update. Include a one-click unsubscribe and test duplicate delivery retries.
+2. **Scheduled maintenance.** Show upcoming work in the visitor’s time zone. Let operators schedule the affected services and extend, cancel or close a window. Keep monitoring results visible throughout.
+3. **Incident communication.** Add templates for investigation, mitigation and recovery, a next-update deadline and a private reminder to the responder. Never publish a draft automatically.
+
+## Then
+
+- **Custom domains and branding.** Verify domain ownership, provision HTTPS and preview a logo and support link in both themes. Preserve the original page URL.
+- **Service groups and regions.** Group related services and let visitors filter by location. Keep page-wide incidents visible across filters.
+- **Incident archive.** Give each incident its own permanent page with duration, postmortem link and searchable history beyond the current snapshot.
+- **Freshness while watching.** Offer automatic refresh with a stale-data warning on failure. Preserve keyboard focus, expanded timelines and the last successful snapshot.
+- **Shareable reliability reports.** Compare monthly availability against a target. Report sample coverage and gaps separately so missing data can’t inflate confidence.
+- **Embeddable badge.** Let a team display one service’s health in a README or app and link directly to the status page. Show an unknown state when stale.
+
+## Operator tools
+
+- **Agent diagnostics.** Show the last successful report, installed version and actionable steps for missing Docker access or delayed private checks.
+- **API and MCP access.** Start with workspace-scoped, revocable read access for listing monitors and incidents. Require explicit permissions and audit entries before adding writes.
+
+## Shipped
+
+- Public incident anchors, newest-first active timelines, resolved disclosures and UTC snapshot time. See the [status page guide](README.md#publish-a-standalone-status-page).
+- [Steady telemetry charts and five-second polling](https://github.com/shady-labs/cockblock/pull/6).

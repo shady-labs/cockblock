@@ -1,4 +1,4 @@
-import type { StatusSnapshot, Service } from '../shared/contracts';
+import type { StatusSnapshot, Service, Incident } from '../shared/contracts';
 import { stateNames } from '../shared/components';
 
 const dayMs = 86400000;
@@ -10,6 +10,7 @@ function summary({ components, incidents }: StatusSnapshot) {
   if (components.some(item => item.state === 'degraded') || open.some(item => item.impact === 'minor')) return ['degraded', 'Some services are degraded'];
   if (components.some(item => item.state === 'maintenance') || open.some(item => item.impact === 'maintenance')) return ['maintenance', 'Maintenance in progress'];
   if (components.some(item => item.state === 'pending')) return ['pending', 'Waiting for service checks'];
+  if (components.some(item => item.state === 'paused')) return ['pending', 'Some checks are paused'];
   if (components.some(item => item.state === 'operational')) return ['operational', 'All services operational'];
   return ['pending', 'Service status unavailable'];
 }
@@ -39,30 +40,86 @@ function History({ item, today }: { item: Service; today: number }) {
       <span hidden aria-hidden="true" />
     </div>
     <div className="history-scale"><span>{dateLabel.format(days[0] * dayMs)}</span>
-      <strong>{item.uptime == null ? 'No check history' : percentage(item.uptime) + ' uptime · 90 days'}</strong><span>Today</span></div>
+      <strong>{item.uptime == null ? 'No check history' : percentage(item.uptime) + ' uptime'}</strong><span>Today</span></div>
   </>;
 }
 
+function Timestamp({ time }: { time: number }) {
+  const iso = new Date(time).toISOString();
+  return <time dateTime={iso}>{dateLabel.format(time)}, {iso.slice(0, 4)} · {iso.slice(11, 16)} UTC</time>;
+}
+
+function Notice({ item, affected }: { item: Incident; affected?: string }) {
+  const updates = [...item.updates].sort((a, b) => b.time - a.time);
+  const id = item.id && 'incident-' + encodeURIComponent(item.id);
+  const resolved = item.state === 'resolved';
+  const timeline = <ol>{updates.map((update, index) =>
+    <li key={index}>
+      <div className="update"><strong>{stateNames[update.state] ?? update.state}</strong><Timestamp time={update.time} /></div>
+      <p>{update.message}</p>
+    </li>)}</ol>;
+  return <article className="incident" id={id}>
+    <div className="row">
+      <h3>{id ? <a href={'#' + id}>{item.title}</a> : item.title}</h3>
+      <span className={'pill ' + item.state}>{stateNames[item.state] ?? item.state}</span>
+    </div>
+    <div className="meta">
+      {affected && <span>{'Affected component · ' + affected}</span>}
+      {item.opened != null && <span>Opened <Timestamp time={item.opened} /></span>}
+    </div>
+    {updates.length > 0 && (resolved
+      ? <details><summary>{updates.length} {updates.length === 1 ? 'update' : 'updates'}</summary>{timeline}</details>
+      : timeline)}
+  </article>;
+}
+
 export function Status({ page, slug }: { page: StatusSnapshot; slug: string }) {
-  const today = Math.floor(Date.parse(page.updatedAt) / dayMs);
+  const timestamp = Date.parse(page.updatedAt);
+  const today = Math.floor(timestamp / dayMs);
   const [tone, headline] = summary(page);
   const names = new Map(page.components.map(item => [item.id, item.name]));
+  const active = page.incidents.filter(item => item.state !== 'resolved');
+  const past = page.incidents.filter(item => item.state === 'resolved');
+  const healthy = page.components.filter(item => item.state === 'operational').length;
+  const notice = (item: Incident, index: number) =>
+    <Notice key={item.id ?? index} item={item} affected={item.componentId ? names.get(item.componentId) : undefined} />;
   return <main>
-    <header><h1 className="page-heading">{page.title}</h1>{page.description && <p>{page.description}</p>}</header>
-    <div className={'summary ' + tone}><span aria-hidden="true" />{headline}</div>
-    <section><h2 className="card-title">Services</h2>{page.components.length ? <ul>{page.components.map((item, index) =>
-      <li className="component" key={item.id ?? index}><div className="service-name"><strong>{item.name}</strong>
-        <span className={'pill ' + item.state}>{item.state === 'down' ? 'Unavailable' : stateNames[item.state] ?? item.state}</span></div>
-        {item.source !== 'manual' && <History item={item} today={today} />}</li>)}</ul> : <p>No services published.</p>}</section>
-    <section><h2 className="card-title">Incident history</h2>{page.incidents.length ? page.incidents.map((item, index) =>
-      <article className="incident" key={item.id ?? index}><h3>{item.title}</h3>
-        {item.componentId && names.has(item.componentId) && <p className="affected">Affected component · {names.get(item.componentId)}</p>}
-        <ol>{item.updates.map((update, position) => {
-          const stamp = new Date(update.time).toISOString();
-          return <li key={stamp + ':' + position}><div className="update"><strong>{stateNames[update.state] ?? update.state}</strong>{' '}
-            <time dateTime={stamp}>{stamp.replace('T', ' ').slice(0, 16)} UTC</time></div><p>{update.message}</p></li>;
-        })}</ol>
-      </article>) : <p>No incidents reported.</p>}</section>
-    <footer><span className="signature">Powered by Down Bad</span><a href={'/status/' + encodeURIComponent(slug) + '/data'}>Status API</a></footer>
+    <header>
+      <div className="row eyebrow"><span>Service status</span><div>Snapshot <Timestamp time={timestamp} /></div></div>
+      <h1 className="page-heading">{page.title}</h1>
+      {page.description && <p>{page.description}</p>}
+    </header>
+    <div className={'summary ' + tone}>
+      <svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32">
+        <path d="M0 17H8L12 5L18 27L23 13L26 17H32" fill="none" stroke="currentColor" strokeWidth="3" />
+      </svg>
+      <div><strong>{headline}</strong>
+        <div className="counts">
+          {page.components.length > 0 && <span>{healthy} of {page.components.length} operational</span>}
+          <span>{active.length || 'No'} active {active.length === 1 ? 'incident' : 'incidents'}</span>
+        </div>
+      </div>
+    </div>
+    {active.length > 0 && <section>
+      <h2 className="card-title">Active incidents</h2>{active.map(notice)}
+    </section>}
+    <section>
+      <h2 className="card-title row">Services
+        {page.components.some(item => item.source !== 'manual') && <small>90 days · UTC</small>}
+      </h2>
+      {page.components.length ? <ul>{page.components.map(item =>
+        <li className="component" key={item.id}>
+          <div className="row"><strong>{item.name}</strong>
+            <span className={'pill ' + item.state}>{item.state === 'down' ? 'Unavailable' : stateNames[item.state] ?? item.state}</span>
+          </div>
+          {item.source !== 'manual' && <History item={item} today={today} />}
+        </li>)}</ul> : <p>No services published.</p>}
+    </section>
+    <section>
+      <h2 className="card-title">Incident history</h2>
+      {past.length ? past.map(notice) : <p>No resolved incidents to show.</p>}
+    </section>
+    <footer><span className="signature">Powered by Down Bad</span>
+      <a href={'/status/' + encodeURIComponent(slug) + '/data'}>Status API ↗</a></footer>
   </main>;
 }

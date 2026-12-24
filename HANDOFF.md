@@ -2,11 +2,17 @@
 
 Start with the [component map](README.md#repository-structure), [local setup](README.md#run-locally) and [release checklist](RELEASING.md). This is the public frontend. The original personal repository retains the combined history.
 
-## Release in review · PR #6
+## Public status page rollout
+
+The status page uses the existing published snapshot. No API, schema or routing changes. Active incidents show newest updates first and resolved timelines use native disclosures. Fragment links work while the incident remains in the feed. The UTC timestamp describes the snapshot, not the last successful probe. Refresh manually.
+
+Node 24 typecheck, production build and all 11 tests passed. Headless Chrome verified both themes with sample data, incident links, disclosures, keyboard and touch chart controls, 320px layout and demo navigation. After merge confirm the production SHA, status HTML and JSON, then check pilot health. Track follow-ups in [IDEAS.md](IDEAS.md).
+
+## Infrastructure · PR #6 deployed
 
 The Infrastructure chart defaults to five minutes. The one-, five- and ten-minute windows end at the last report. Bars space samples evenly. Repeated reads leave both the bar and line views still. The visible console polls every five seconds. Agents normally report every 30 seconds. Demo reports are simulated.
 
-Node 24 build and all nine tests passed. Local Chrome verified polling and three OS commands in Light and Graphite with simulated reports. After merge verify the production commit and pilot routes below.
+Node 24 build and all nine tests passed. Local Chrome verified polling and three OS commands in Light and Graphite with simulated reports. Vercel served merge 4c6a5c9 and the pilot guide, demo, status page and health checks passed.
 
 ## Ownership and local setup
 

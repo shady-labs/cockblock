@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in Down Bad"}</p>
 <section>
+<h2>Public incident timelines</h2>
+<p>See active incidents first, share an incident by its title and expand past updates. Service charts still show 90 days of uptime in UTC.</p>
+</section>
+<section>
 <h2>Windows and macOS agents</h2>
 <p>Choose your target OS in <a href="/app#infrastructure">Infrastructure</a>. Copy a PowerShell, Mac Terminal or Linux shell command. Desktop agents run at login and support Docker inventory and private checks. <a href="/docs#servers">Installation guide ↗</a></p>
 </section>

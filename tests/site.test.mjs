@@ -58,6 +58,27 @@ test('public renderer escapes titles and displays history only for monitored ser
   assert.match(chart,/data-theme="light"/);
 });
 
+test('status prioritizes open notices and links to collapsed resolved timelines', () => {
+  const early = {time: 1000, state: 'investigating', message: 'First message'};
+  const later = {time: 2000, state: 'identified', message: 'Latest message'};
+  const html = statusHtml({...page, incidents: [
+    {id:'old', title:'Earlier outage', state:'resolved', updates:[early]},
+    {id:'current', title:'Current outage', state:'identified', impact:'major', updates:[early, later]}
+  ]},'pilot');
+  assert.match(html, /Service disruption/);
+  assert.match(html, /1 active incident/);
+  assert.match(html, /href="#incident-current"/);
+  assert.match(html, /Active incidents.*Latest message.*First message.*Services.*Incident history.*id="incident-old".*<details>/s);
+  assert.equal(html.split('Current outage').length, 2);
+});
+
+test('paused checks prevent an all-clear and empty pages stay neutral', () => {
+  const render = components => statusHtml({...page, incidents:[], components},'pilot');
+  assert.match(render([]), /Service status unavailable/);
+  assert.match(render([{name:'A',state:'operational'},{name:'B',state:'paused'}]), /Some checks are paused/);
+  assert.match(render([{name:'A',state:'operational'}]), /All services operational/);
+});
+
 test('same-origin gateway preserves auth and API boundaries', async t => {
   assert.throws(()=>createSite('https://user:secret@example.org'));
   const upstream = await listen(t, async (req,res) => {
