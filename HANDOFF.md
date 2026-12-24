@@ -24,22 +24,24 @@ This is [shady-labs/cockblock](https://github.com/shady-labs/cockblock), the pub
 - The React entry in src/ui/main.tsx selects a page and the workspace layout selects a feature. The demo uses in-memory state and disallows network requests.
 - The server in src/site.mjs serves the web shells and checks admin and visit access through the API before returning privileged HTML. Keep the gateway allowlist narrow. The frontend never needs a database, scheduler or migration credential. Keep deployment secrets in the web production environment only.
 - Use Node 24. Run npm ci, npm test, npm run build and npm start. The demo works independently. For account testing start the API with PostgreSQL on port 4388, trust http://localhost:3000 there and browse that web origin. The UI defaults to Graphite and supports Light.
-- Configure OVERLINE_API_ORIGIN on a separate web project. Preserve the browser hostname for passkeys and avoid reusing a project with old API credentials. Follow [release setup](RELEASING.md). OVERLINE_WEB_CD is opt-in.
+- Configure OVERLINE_API_ORIGIN on a separate web project. Preserve the browser hostname for passkeys and avoid reusing a project with old API credentials. Follow [release setup](RELEASING.md).
 
 ## History, checks and rollout
 
 - This master branch was filtered from the combined repo by path. Earlier commit IDs changed. The personal repository retains its original history. Start new branches here and update this file before every push.
-- Local tests passed in both repos. Chrome with a disposable database and a virtual passkey verified the two servers together, including sign-in, role changes, workspace visits, demo navigation, the landing page and public status visibility. Both Actions workflows passed Actionlint. Check the [Actions runs](https://github.com/shady-labs/cockblock/actions) for hosted CI results.
+- Local tests passed in both repos. Chrome with a disposable database and a virtual passkey verified the two servers together, including sign-in, role changes, workspace visits, demo navigation, the landing page and public status visibility.
 
-## First GitHub verification
+## Local verification and workflow changes
 
-The [initial push run](https://github.com/shady-labs/cockblock/actions/runs/51629584185) returned `startup_failure` with zero runner jobs. GitHub-generated Dependabot runs failed at startup in both repositories too. There were no check annotations or job logs from the API. Check the latest run summary and organization Actions settings before enabling production releases. The cause is unconfirmed.
+Seven web tests, TypeScript checks and the frontend build passed. The cleanup PR removes only workflow configuration and updates documentation. Verify the Vercel deployment after merge.
+
+The former GitHub Actions test and optional release workflow was removed after GitHub blocked jobs before startup. Vercel handles previews and production through its Git integration. Check the preview before merge and verify the live commit and pilot health afterward.
 
 Verified both GitHub repos by cloning master into separate local folders. Each history contained 15 filtered commits plus the split commit. Clean installs passed five web and five API tests, JavaScript syntax checks, the browser asset build, agent shell syntax, Go vet, race tests and Linux compilation. The pilot and personal GitHub repository were unchanged.
 
 ## Native Git deployments
 
-Vercel builds merges into `master` for production in `team-shady/cockblock`. Other branches get preview URLs. Keep `OVERLINE_WEB_CD` unset to avoid duplicate releases. GitHub Actions checks run independently and do not gate native builds. Set the preview API origin to an isolated API before testing the gateway. Keep pilot credentials out of previews.
+Vercel builds merges into `master` for production in `team-shady/cockblock`. Other branches get preview URLs. Run the [local checks](CONTRIBUTING.md) before merging. Vercel builds do not run the full test suite. Set the preview API origin to an isolated API before testing the gateway. Keep pilot credentials out of previews.
 
 ## Live pilot routing
 

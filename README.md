@@ -66,6 +66,8 @@ GitHub protects `master` for everyone, including admins. Direct pushes, force pu
 
 Use the preview demo for UI checks. Vercel publishes the frontend to production after a successful master build.
 
+Vercel handles builds directly through its Git integration. Run the full test suite locally and include the results in your PR.
+
 ## Project guides
 
 [Contributing](CONTRIBUTING.md) · [Deployment](RELEASING.md) · [Handoff](HANDOFF.md) · [Security](SECURITY.md) · [MIT](LICENSE) · [Geist Mono license](src/ui/assets/geist-mono-LICENSE.txt)
