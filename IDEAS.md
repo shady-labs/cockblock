@@ -26,6 +26,8 @@ Start with the problem a visitor or operator has. This is a working list, not a 
 
 ## Shipped
 
+- Live gateway hero and ten-second radar refresh with per-monitor ages and due times. [Timing API](https://github.com/shady-labs/cockblock-api/pull/13).
+
 - Show the actual audience of each monitor, including checks listed on both public surfaces. [Visibility API](https://github.com/shady-labs/cockblock-api/pull/12).
 
 - [down bad radar](https://overline-pilot.vercel.app/radar) and a live homepage sample. [Feed PR](https://github.com/shady-labs/cockblock-api/pull/10).

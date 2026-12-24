@@ -1,5 +1,11 @@
 # down bad web handoff
 
+## Live gateway and radar timing
+
+[API PR #13](https://github.com/shady-labs/cockblock-api/pull/13) supplies serverTime and nextDue. The homepage shares one radar request across the hero and list. The hero selects the down-bad slug. Keep the outage exercise in /demo. Only new sample timestamps animate the latest stack with motion enabled. Radar gateway requests cancel on disconnect and return a complete bounded snapshot.
+
+Node 24 build and 19 tests passed. Chrome checked desktop and phone layouts in Light and Graphite, keyboard navigation, a simulated 503, delayed data, recovery, empty responses and demo isolation. A local stream timeout prompted a gateway fix and a disconnect regression test. Verify the deployed SHA, health, live gateway and radar polling after merging. No configuration change. Restore the previous web deployment if necessary.
+
 ## Architecture cleanup
 
 [API PR #12](https://github.com/shady-labs/cockblock-api/pull/12) goes first. Read the effective visibility field for monitor labels. Older responses retain the status checkbox fallback. Shared contracts, theme loading and polling live in `src/ui/shared`. The demo runs in strict TypeScript. Preserve the CSS import order in `styles/app.css`.

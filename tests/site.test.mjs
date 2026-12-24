@@ -17,6 +17,9 @@ test('public UI and demo work without an API or secrets', async t => {
   const home = await fetch(base, {headers:{accept:'text/html'}});
   assert.match(home.headers.get('vary'), /Accept/);
   const html = await home.text();
+  assert.ok(html.includes('Live gateway monitor'));
+  assert.ok(html.includes('/demo?outage=1'));
+  assert.doesNotMatch(html, /orbit-labs|Last 60 checks/);
   assert.match(html, /<title>down bad · Uptime monitoring/);
   for (const text of ['Try live demo','Simulate outage','/docs#mcp']) assert.ok(html.includes(text));
   assert.match(await (await fetch(base + '/app')).text(), /data-page="workspace"/);
@@ -154,4 +157,23 @@ test('radar pages render without credentials and read through the public gateway
   }
   assert.equal((await fetch(site + '/radar/github/private')).status, 404);
   assert.deepEqual(await (await fetch(site + '/v1/radar')).json(), {items:[]});
+});
+
+test('abandoning a radar poll cancels the pending upstream request', {timeout:5000}, async t => {
+  const started = Promise.withResolvers();
+  const stopped = Promise.withResolvers();
+  const upstream = await listen(t, (req,res) => {
+    if (req.url === '/health') return res.end('ok');
+    res.on('close', () => stopped.resolve());
+    res.write('{"items":');
+    started.resolve();
+  });
+  const site = await listen(t, createSite(upstream));
+  const controller = new AbortController();
+  const pending = fetch(site+'/v1/radar', {signal:controller.signal});
+  await started.promise;
+  controller.abort();
+  await assert.rejects(pending, {name:'AbortError'});
+  await stopped.promise;
+  assert.equal(await (await fetch(site+'/health')).text(), 'ok');
 });

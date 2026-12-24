@@ -30,8 +30,14 @@ export function gateway(origin, appOrigin) {
       /^(?:__Host-)?overline-(session|challenge)=/.test(pair));
     if (cookies.length) headers.set('cookie', cookies.join('; '));
     const hasBody = !['GET','HEAD'].includes(req.method);
+    // Radar requests are disposable when a visitor leaves mid-poll.
+    const radar = target.pathname === '/v1/radar' && req.method === 'GET';
+    const controller = new AbortController();
+    if (radar) res.once('close', () => {
+      if (!res.writableEnded) controller.abort();
+    });
     const response = await fetch(target, {
-      headers, method: req.method, redirect: 'manual', signal: AbortSignal.timeout(55000),
+      headers, method: req.method, redirect: 'manual', signal: radar ? AbortSignal.any([controller.signal, AbortSignal.timeout(8500)]) : AbortSignal.timeout(55000),
       ...(hasBody ? {body:req, duplex:'half'} : {})
     });
     if (render && response.ok) return render(response);
@@ -44,6 +50,9 @@ export function gateway(origin, appOrigin) {
     }
     for (const cookie of response.headers.getSetCookie()) res.append('Set-Cookie', cookie);
     if (!response.body) return res.end();
+    // The capped public snapshot is small. Finish reading it before sending
+    // headers so a timeout never streams partial JSON or leaves an orphan pipe.
+    if (radar) return res.end(Buffer.from(await response.arrayBuffer()));
     await pipeline(Readable.fromWeb(response.body), res);
   };
 }
