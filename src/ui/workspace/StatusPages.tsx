@@ -2,7 +2,7 @@ import { Dropdown, Option, Input, Textarea } from '../shared/controls';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, Heading, Loading, Modal, Pill, Table, field, stateNames, time } from '../shared/components';
 import type { Incident, List, Page, Service, Services } from '../shared/contracts';
-import { useResource } from './resources';
+import { useResource } from '../shared/useResource';
 import type { FeatureProps } from './resources';
 
 const serviceStates = ['operational', 'degraded', 'down', 'maintenance'];

@@ -1,0 +1,36 @@
+/* Platform administration */
+#overline-root[data-page="admin"] > header, #overline-root[data-page="admin"] > main { width: min(80rem, 94%); margin: auto; }
+#overline-root[data-page="admin"] > header, .god-health, .admin-visit, .god #tabs {
+  display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+}
+#overline-root[data-page="admin"] > header { padding-block: 1.5rem; }
+#overline-root[data-page="admin"] > header strong { border-left: 1px solid var(--line-strong); padding-left: .8rem; }
+.god #actor { margin-right: auto; color: var(--muted); }
+.god #tabs { margin-bottom: 2rem; gap: 0 1.4rem; border-bottom: 1px solid var(--line); }
+.god #tabs a { padding: .85rem 0; font-size: .91rem; font-weight: 570; color: var(--muted); }
+.god #tabs a:hover, .god #tabs a[aria-current] { color: var(--text); }
+.god #tabs a[aria-current] { box-shadow: inset 0 -3px var(--action-fill); }
+.god #search { max-width: 28rem; margin-top: 1rem; }
+.god #results { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.25rem; margin: 1.5rem 0 4rem; }
+.god-stats { display: grid; grid-template-columns: repeat(5,1fr); gap: .75rem; }
+.god-stats > div { background: var(--surface); border-radius: 1rem; padding: 1.2rem; color: var(--muted); font-size: .875rem; }
+.god-stats strong { display: block; color: var(--text); font-size: 2.25rem; letter-spacing: -.05em; }
+.god-health { padding: 1rem; }
+.god-health button { margin-left: auto; }
+.god .cell-value:has(button) { display: flex; flex-wrap: wrap; gap: .4rem; }
+.god td:has(button) { grid-column: 1/-1; }
+.god .dialog-body form { display: grid; gap: 1rem; }
+.admin-visit {
+  position: sticky; top: .5rem; z-index: 8; padding: .75rem 1rem; margin-bottom: 1rem;
+  background: var(--surface); border: 2px solid var(--action-fill); border-radius: 1rem;
+  overflow-wrap: anywhere; font-size: .875rem;
+}
+.admin-visit span { color: var(--muted); }
+.admin-visit button { margin-left: auto; }
+@media (max-width: 48rem) {
+  .god-stats { grid-template-columns: repeat(2,1fr); }
+  .god-stats > :last-child { grid-column: 1/-1; }
+  .god #tabs { gap: 0 1rem; }
+  .god #actor { width: 100%; }
+  .admin-visit { gap: .35rem; }
+}

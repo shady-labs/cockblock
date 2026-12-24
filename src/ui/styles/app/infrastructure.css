@@ -1,0 +1,74 @@
+/* Infrastructure */
+.fleet {
+  display: grid;
+  grid-template-columns: minmax(17rem, 29%) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 2.5vw, 2.75rem);
+}
+.server-choice {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  padding: 1.125rem .875rem;
+  text-align: left;
+  background: transparent;
+  color: var(--text);
+  font-size: .875rem;
+  font-weight: 620;
+  border: none;
+  border-top: 1px solid var(--line);
+}
+.server-choice:first-of-type { border-top: 0; }
+.server-choice .glyph { color: var(--muted); }
+.server-choice span { overflow-wrap: anywhere; }
+.server-choice .pill { margin-left: auto; }
+.server-choice[aria-pressed=true] { background: var(--surface); box-shadow: inset 3px 0 var(--text); }
+.server-choice:hover { background: var(--hover); }
+.server-choice:focus-visible { outline-offset: -3px; }
+.server-heading, .server-meta, .server-footer { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+.server-heading h2 { font-size: 1.65rem; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.server-meta { margin-top: .5rem; }
+.server-meta .metric { overflow-wrap: anywhere; }
+.report-time, .server-footer { color: var(--muted); font-size: .8125rem; }
+.report-time { margin: .375rem 0 1.25rem; }
+.usage-notice { color: var(--amber); font-weight: 600; margin-bottom: 1rem; }
+.server-footer { margin-top: .875rem; justify-content: space-between; }
+.resources { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.resource { padding: 1.125rem 1.25rem .75rem; margin: 0; }
+.resource h3 { font-size: .9375rem; letter-spacing: -.015em; }
+.resource strong { display: block; margin: .625rem 0 .25rem; font-size: clamp(1.625rem, 2.5vw, 2rem); letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.resource p, .agent-run { color: var(--muted); font: 500 .75rem/1.5 var(--mono); }
+.resource p { white-space: pre-wrap; }
+.resource-chart {
+  position: relative;
+  margin-top: 1rem;
+  height: 5.25rem;
+  display: flex;
+  background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 33.333%);
+}
+.resource-chart i { flex: 1; z-index: 1; cursor: crosshair; }
+.resource-chart i:hover { background: var(--line-strong); opacity: .55; }
+.memory .resource-chart svg { color: #648cef; }
+.disk .resource-chart svg { color: #ac7de5; }
+.network .resource-chart svg { color: var(--signal-degraded); }
+.agent-run { padding: .75rem; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); border-radius: .625rem; }
+@media (max-width: 72rem) {
+  .fleet { grid-template-columns: minmax(0,1fr); }
+  .server-list { margin-bottom: 0; }
+  .server-choice { padding-block: .75rem; }
+}
+@media (max-width: 34rem) {
+  .resources { gap: .625rem; }
+  .resource { padding: .875rem .75rem; }
+  .resource strong { font-size: 1.375rem; }
+  .resource p { font-size: .6875rem; }
+  .network p { white-space: normal; }
+  .resource-chart { height: 3.5rem; }
+  .workspace-nav a[data-view=infrastructure] span { font-size: 0; }
+  .workspace-nav a[data-view=infrastructure] span::after { content: "Servers"; font-size: .6875rem; }
+}
+@media (max-width: 23rem) {
+  .resources { grid-template-columns: minmax(0,1fr); }
+  .workspace-nav a { font-size: .625rem; }
+}

@@ -1,0 +1,44 @@
+/* Shareable guide and release notes */
+.guide header, .guide nav { display: flex; align-items: center; flex-wrap: wrap; gap: .875rem 1.25rem; }
+.guide header { max-width: 65rem; padding: 1.25rem; margin: auto; font-size: .875rem; font-weight: 600; }
+.guide header nav { margin-left: auto; }
+.guide main { max-width: 46rem; margin: clamp(2rem, 6vw, 5rem) auto; padding: 0 1.25rem; }
+.guide main nav { padding: 1rem 0; font-size: .875rem; }
+.guide section { border-top: 1px solid var(--line); padding: 1.75rem 0; margin-top: 1rem; }
+.guide h2 { font-size: 1.5rem; letter-spacing: -.035em; }
+.guide h3 { margin-top: 1.5rem; font-size: 1.125rem; }
+.guide p, .guide li { margin-top: .875rem; color: var(--muted); line-height: 1.65; }
+.guide :is(ol, ul) { padding-left: 1.375rem; }
+.guide main a, .guide strong { color: var(--text); font-weight: 620; }
+.guide main a, .guide nav a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.guide pre { padding: 1.125rem; white-space: pre-wrap; background: var(--surface); border-radius: var(--radius-control); }
+.guide code, .guide kbd { color: var(--text); font: 500 .875rem/1.65 var(--mono); overflow-wrap: anywhere; }
+@media (max-width: 35rem) {
+  .guide header nav { width: 100%; order: 1; }
+  .guide header .button { margin-left: auto; }
+}
+
+.service-panels { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:1rem; margin-top:1rem; align-items:start; }
+.service-panel { margin:0; min-width:0; container-type:inline-size; }
+.service-panel .hint { padding:1rem; }
+.service-item { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.85rem 1.1rem; border-top:1px solid var(--line); }
+.service-item strong { font-size:.875rem; overflow-wrap:anywhere; }
+.service-item .metric { display:block; margin-top:.27rem; color:var(--muted); font-size:.73rem; }
+.service-item .pill { flex-shrink:0; }
+.server-heading .button { margin-left:auto; }
+.service-item .check-strip { min-width:0; width:24%; height:1.7rem; margin-left:auto; margin-right:.35rem; }
+.service-item > div:first-child { min-width:0; }
+@container (max-width: 20rem) { .service-item .check-strip { display:none; } }
+
+.demo-tools { max-width:80rem; margin:auto; padding:.85rem 1rem; display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; background:var(--surface); border:1px solid var(--line); border-radius:1rem; font-size:.86rem; }
+.demo-tools div { margin-right:auto; }
+.demo-tools small { display:block; margin-top:.25rem; color:var(--muted); }
+.demo-preview { padding:1rem; border-radius:1rem; overflow-wrap:anywhere; }
+.demo-preview[data-theme=light] { background:white; color:black; }
+.demo-preview[data-theme=graphite] { background:#111820; color:#f1f5f9; }
+.demo-preview div { display:flex; gap:.5rem; flex-wrap:wrap; justify-content:space-between; align-items:center; border-top:1px solid var(--line); margin-top:.85rem; padding-top:.85rem; }
+.demo-preview h3 { margin-top:1.5rem; }
+@media(max-width:40rem) {
+  .demo-tools div { width:100%; }
+  .demo-tools .button { font-size:.75rem; padding-inline:.48rem; }
+}

@@ -5,7 +5,7 @@ import type { List, Server } from '../shared/contracts';
 import { ServerMetrics } from './ServerMetrics';
 import { AlertForm } from './Alerts';
 import { installOptions, installCommand, systems, suggestedSystem, type System } from './installation';
-import { useResource } from './resources';
+import { useResource } from '../shared/useResource';
 import type { FeatureProps } from './resources';
 
 type Dialog = 'add' | 'remove' | 'alert' | { name: string; command: string; system: System };

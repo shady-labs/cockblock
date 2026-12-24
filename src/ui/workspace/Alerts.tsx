@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components';
 import type { Delivery, List, Monitor, Webhook } from '../shared/contracts';
 import { errorMessage } from '../shared/http';
-import { useResource } from './resources';
+import { useResource } from '../shared/useResource';
 import type { FeatureProps } from './resources';
 
 const events: Record<string, string> = {
@@ -44,7 +44,7 @@ export default function Alerts({ api, demo, revision, command, consumeCommand }:
     ]);
     return { monitors: monitors.items, rules: rules.items, deliveries: deliveries.items };
   }, [api]);
-  const { data, error, refresh } = useResource(load, revision);
+  const { data, error, refresh } = useResource(load, revision, demo ? 5000 : 20000, true);
   const [dialog, setDialog] = useState<'new' | Webhook>();
   useEffect(() => {
     if (data && command === 'new-alert') {

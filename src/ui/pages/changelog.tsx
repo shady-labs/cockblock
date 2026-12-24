@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in down bad"}</p>
 <section>
+<h2>Monitor visibility</h2>
+<p>Look under each monitor name to see whether it is private, on the status page, on public radar or on both.</p>
+</section>
+<section>
 <h2>down bad radar</h2>
 <p>Follow ten live endpoints on <a href="/radar">radar</a>. Compare uptime across four time windows, then open a service to see the last 24 checks and recent outages.</p>
 </section>
@@ -15,7 +19,7 @@ export function Changelog() {
 </section>
 <section>
 <h2>Windows and macOS agents</h2>
-<p>Choose your target OS in <a href="/app#infrastructure">Infrastructure</a>. Copy a PowerShell, Mac Terminal or Linux shell command. Desktop agents run at login and support Docker inventory and private checks. <a href="/docs#servers">Installation guide ↗</a></p>
+<p>Choose your target OS in <a href="/app#infrastructure">Infrastructure</a>. Copy a PowerShell, Mac Terminal or Linux shell command. Windows runs a service at boot. macOS starts at login. All platforms support private checks. Docker inventory is available on Linux and macOS. <a href="/docs#servers">Installation guide ↗</a></p>
 </section>
 <section>
 <h2>{"Explore down bad without signing up"}</h2>

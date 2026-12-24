@@ -1,5 +1,5 @@
 import type { Method } from './contracts';
-import type { createDemo } from '../workspace/demo-model.mjs';
+import type { DemoSource } from './contracts';
 
 export class HttpError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
@@ -7,7 +7,7 @@ export class HttpError extends Error {
 
 export type Request = <T = void>(path: string, method?: Method, payload?: object, signal?: AbortSignal) => Promise<T>;
 
-export function makeRequest(demo?: ReturnType<typeof createDemo>, visit?: string): Request {
+export function makeRequest(demo?: DemoSource, visit?: string): Request {
   return async function request<T>(path: string, method: Method = 'GET', payload?: object, signal?: AbortSignal): Promise<T> {
     if (demo) return structuredClone(demo.request(path, method, payload)) as T;
     const response = await fetch(path, {

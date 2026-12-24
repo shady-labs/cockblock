@@ -1,0 +1,84 @@
+/* Controls */
+
+label { display: grid; gap: .5rem; font-size: .875rem; font-weight: 610; }
+
+input, select, textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .625rem .75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+}
+
+input::placeholder { color: var(--muted); opacity: .88; }
+input[type="checkbox"] { width: 1rem; height: 1rem; min-height: 0; accent-color: var(--focus); }
+textarea { resize: vertical; }
+form { display: grid; gap: 1rem; }
+
+.button, .icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .5rem .875rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: .8125rem;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background-color var(--fast), border-color var(--fast), color var(--fast);
+}
+
+.button.primary {
+  background: var(--action-fill);
+  color: var(--action-ink);
+  box-shadow: inset 0 1px 0 #fff4bb, 0 3px 14px #ffd84d29;
+}
+
+.button.secondary {
+  background: linear-gradient(#ffffff0c, transparent), var(--secondary-tint);
+  border-color: var(--secondary-edge);
+  color: var(--text);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+
+.icon-button { background: var(--surface); border-color: var(--line); color: var(--text); }
+.button.quiet { background: transparent; color: var(--muted); }
+.button.danger { background: var(--red-surface); color: var(--red); }
+.button.compact { min-height: 2.125rem; padding: .375rem .625rem; }
+.button.wide { width: 100%; margin-top: .375rem; justify-content: space-between; }
+
+@media (hover: hover) {
+  .button.primary:hover { background: var(--action-hover); }
+  .button.secondary:hover { background-color: var(--hover); border-color: var(--line-strong); }
+  .button.quiet:hover, .icon-button:hover { background: var(--hover); color: var(--text); }
+}
+
+.button:active:not(:disabled), .icon-button:active { border-color: currentColor; }
+.button.primary:active:not(:disabled) { background: var(--action-hover); }
+
+.error-message {
+  padding: .75rem;
+  border-radius: var(--radius-control);
+  background: var(--red-surface);
+  color: var(--red);
+  font-size: .8125rem;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 10;
+  top: .5rem;
+  left: .5rem;
+  padding: .625rem .875rem;
+  border-radius: var(--radius-control);
+  background: var(--focus);
+  color: var(--background);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus { transform: none; }

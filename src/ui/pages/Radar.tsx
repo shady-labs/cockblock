@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { BlockGraph } from '../shared/BlockGraph';
 import type { RadarItem } from '../shared/contracts';
+import { useResource } from '../shared/useResource';
 import { makeRequest } from '../shared/http';
 
 const request = makeRequest();
@@ -27,42 +28,11 @@ function valid(item: RadarItem) {
       && (i.resolved === null || Number.isFinite(i.resolved))));
 }
 
-function useRadar() {
-  const [items, setItems] = useState<RadarItem[]>();
-  const [error, setError] = useState(false);
-  const [now, setNow] = useState(0);
-  useEffect(() => {
-    let timer: number;
-    let controller: AbortController;
-    async function refresh() {
-      window.clearTimeout(timer);
-      controller?.abort();
-      if (document.hidden) return;
-      controller = new AbortController();
-      const { signal } = controller;
-      try {
-        const data = await request<{items: RadarItem[]}>('/v1/radar', 'GET', undefined,
-          AbortSignal.any([signal, AbortSignal.timeout(12000)]));
-        if (!Array.isArray(data?.items) || !data.items.every(valid)) throw Error();
-        if (!signal.aborted) { setItems(data.items); setError(false); }
-      } catch {
-        if (!signal.aborted) setError(true);
-      } finally {
-        if (!signal.aborted) {
-          setNow(Date.now());
-          timer = window.setTimeout(refresh, 30000);
-        }
-      }
-    }
-    void refresh();
-    document.addEventListener('visibilitychange', refresh);
-    return () => {
-      controller?.abort();
-      window.clearTimeout(timer);
-      document.removeEventListener('visibilitychange', refresh);
-    };
-  }, []);
-  return { items, error, now };
+async function loadRadar(signal: AbortSignal) {
+  const data = await request<{items: RadarItem[]}>('/v1/radar', 'GET', undefined,
+    AbortSignal.any([signal, AbortSignal.timeout(12000)]));
+  if (!Array.isArray(data?.items) || !data.items.every(valid)) throw new Error('Invalid radar response');
+  return data.items;
 }
 
 function stateOf(item: RadarItem, now: number) {
@@ -128,7 +98,7 @@ function Scope({items, now}: {items: RadarItem[]; now:number}) {
 }
 
 export function Radar({path}: {path?:string}) {
-  const {items, error, now} = useRadar();
+  const {data: items, error, updatedAt: now} = useResource(loadRadar, 0, 30000);
   const [days,setDays] = useState(1);
   const slug = path?.split('/')[2];
   const selected = items?.find(i => i.slug === slug);

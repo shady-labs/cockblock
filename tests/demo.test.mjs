@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createDemo } from '../src/ui/workspace/demo-model.mjs';
+import { createDemo } from '../src/ui/workspace/demo-model.ts';
 
 test('an outage in one demo updates only its own monitors, servers, alerts and status page', () => {
   const demo = createDemo();
@@ -29,4 +29,22 @@ test('demo edits reset on reload and never fall through to account or provisioni
   assert.throws(()=>request('/v1/agent/claim','POST',{}));
   const server = request('/app/api/servers','POST',{name:'Edge'});
   assert.ok(!server.code && !server.token);
+});
+
+test('demo edits round trip through typed feature handlers', () => {
+  const {request} = createDemo();
+  const call = (path, method, data) => request('/app/api/' + path, method, data);
+  const m = call('monitors','POST',{type:'heartbeat', name:'Build', published:true});
+  assert.ok(call('monitors/'+m.id+'/checks').items.length);
+  call('monitors/'+m.id,'PATCH',{paused:true});
+  assert.equal(call('status-page/components').monitors.at(-1).state, 'paused');
+  const hook = call('webhooks','POST',{name:'Release',event:'both',monitorId:m.id,url:'hidden'});
+  assert.equal(hook.url,undefined);
+  call('webhooks/'+hook.id+'/test','POST');
+  assert.equal(call('deliveries').items[0].subscription,hook.id);
+  const incident = call('incidents','POST',{title:'Delayed',impact:'minor',state:'investigating',message:'Investigating'});
+  call('incidents/'+incident.id+'/updates','POST',{state:'resolved',message:'Restored'});
+  assert.equal(call('incidents').items[0].updates.at(-1).state,'resolved');
+  call('monitors/'+m.id,'DELETE');
+  assert.ok(!call('webhooks').items.some(h => h.id === hook.id));
 });

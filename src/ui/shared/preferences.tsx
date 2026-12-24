@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
+import { savedTheme } from './theme';
 
-type Theme = 'light' | 'graphite';
+import type { Theme } from './contracts';
 
 function readPreference(key: string) {
   try { return globalThis.localStorage?.getItem(key); }
@@ -36,6 +37,10 @@ export const usePreferences = create<Preferences>((set, get) => ({
 
 export function useDocumentTheme() {
   const theme = usePreferences(state => state.theme);
+  // Hydrate with the server default, then adopt the pre-paint preference.
+  useEffect(() => {
+    if (savedTheme() === 'light') usePreferences.setState({ theme: 'light' });
+  }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);

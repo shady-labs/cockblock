@@ -1,0 +1,10 @@
+.page-title {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.page-title h1 { margin-bottom: .5rem; }
+.page-title p { color: var(--muted); font-size: .9375rem; }

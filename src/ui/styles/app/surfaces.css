@@ -1,0 +1,45 @@
+/* down bad console surfaces */
+.brand { gap: .55rem; font-size: 1.08rem; letter-spacing: -.07em; }
+.brand-mark { width: 1.8rem; height: 1.8rem; }
+.button, .icon-button, .switcher, .switcher button { border-radius: var(--radius-control); }
+.button.primary { border-color: color-mix(in srgb, var(--action-fill) 78%, var(--text)); box-shadow: 2px 2px 0 var(--background); }
+.button.secondary { background: var(--secondary-tint); box-shadow: none; }
+.button.quiet:hover { background: var(--surface); }
+.card, .publishing-strip, .resources > *, .demo-tools { border-radius: var(--radius-panel); }
+.card, dialog { box-shadow: var(--glass-shadow); }
+.table-header { background: var(--surface); }
+.data-table tbody td { overflow-wrap: anywhere; }
+.data-table small, .metric { font-variant-numeric: tabular-nums; }
+.auth-brand {
+  isolation: isolate;
+  background: var(--panel);
+  background-image: linear-gradient(var(--grid-pixel) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-pixel) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border-inline-end: 1px solid var(--line);
+}
+.auth-brand::before, .auth-brand::after { display: none; }
+.auth-copy h1 { max-width: 12ch; font-weight: 680; letter-spacing: -.085em; }
+.auth-signal {
+  position: static;
+  z-index: auto;
+  width: min(100%, 30rem);
+  height: auto;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--signal-up);
+  transform: none;
+}
+.auth-signal svg { height: 7rem; }
+.auth-card {
+  padding: clamp(1rem, 4vw, 1.75rem);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--glass-shadow);
+}
+body.guide > main, body[data-surface="status"] > main {
+  overflow-wrap: anywhere;
+}

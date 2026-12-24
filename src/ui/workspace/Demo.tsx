@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { createDemo } from './demo-model.mjs';
+import { createDemo } from './demo-model';
 import Workspace from './Workspace';
 
 export default function Demo() {
