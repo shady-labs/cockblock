@@ -46,17 +46,18 @@
 
   <div id="dashboard" class="shell" hidden>
     <a class="skip-link" id="skip-link" href="#main-content">Skip to main content</a>
-    <header class="workspace-chrome">
+    <aside class="workspace-rail" aria-label="Workspace navigation">
       <div class="workspace-identity">
         <a class="brand" href="#monitors"><span class="brand-mark" aria-hidden="true"></span>Overline</a>
         <select id="workspace-select" aria-label="Switch workspace"></select>
       </div>
       <nav class="workspace-nav" aria-label="Overline products">
         <div class="monitor-nav" role="group" aria-label="Monitoring">
-          <a href="#monitors" data-view="monitors">Monitors</a>
-          <a href="#alerts" data-view="alerts">Alerts</a>
+          <span class="rail-label" aria-hidden="true">Monitoring</span>
+          <a href="#monitors" data-view="monitors"><span class="nav-glyph" aria-hidden="true">▥</span>Monitors</a>
+          <a href="#alerts" data-view="alerts"><span class="nav-glyph" aria-hidden="true">↗</span>Alerts</a>
         </div>
-        <a href="#status" data-view="status">Status Pages</a>
+        <a href="#status" data-view="status"><span class="nav-glyph" aria-hidden="true">◫</span>Status Pages</a>
       </nav>
       <div class="workspace-tools">
         <a id="public-link" class="button secondary compact" aria-label="Open status page" hidden target="_blank" rel="noopener noreferrer">
@@ -70,7 +71,7 @@
           </div>
         </details>
       </div>
-    </header>
+    </aside>
     <main class="main-content" id="main-content" tabindex="-1">
       <section class="page-content" id="view" aria-live="off"></section>
     </main>

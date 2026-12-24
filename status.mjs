@@ -33,8 +33,11 @@ export function statusHtml(page, slug) {
   const components = page.components.map(item => {
     const uptime = item.uptime == null ? 'No check history' :
       esc(item.uptime === 100 ? '100%' : item.uptime.toFixed(2) + '%') + ' uptime over the last 90 days';
+    const meter = item.uptime == null ? '' :
+      '<meter class="uptime-meter" min="0" max="100" value="' +
+      esc(item.uptime) + '" aria-label="90-day uptime"></meter>';
     return '<li class="component"><div><strong>' + esc(item.name) + '</strong>' +
-      (item.source === 'manual' ? '' : '<small>' + uptime + '</small>') +
+      (item.source === 'manual' ? '' : '<small>' + uptime + '</small>' + meter) +
       '</div><span class="pill ' + esc(item.state) + '">' + esc(labels[item.state] ?? item.state) + '</span></li>';
   }).join('');
   const incidents = page.incidents.map(item => {

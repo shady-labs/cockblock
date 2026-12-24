@@ -12,6 +12,8 @@ const impactNames = { minor: 'Minor', major: 'Major', maintenance: 'Maintenance'
 const stateNames = { ...componentStates, ...incidentStates, pending: 'Pending', paused: 'Paused', delivered: 'Delivered', queued: 'Queued', failed: 'Failed' };
 const typeNames = { http: 'HTTP', tcp: 'TCP', heartbeat: 'Heartbeat' };
 const eventNames = { both: 'Outage and recovery', down: 'Outage', recovery: 'Recovery', test: 'Test' };
+const historyLimit = 20;
+const checkStates = { operational: 'Operational', degraded: 'Degraded', down: 'Failed', pending: 'Pending' };
 const items = { monitors: [], hooks: [], deliveries: [], page: null, components: [], publishedMonitors: [], incidents: [] };
 let account;
 let activeView = 'monitors';
@@ -114,8 +116,9 @@ function empty(heading, description, action) {
 }
 
 function statistics(entries) {
-  return '<div class="stats">' + entries.map(([label, value]) =>
-    '<section class="stat"><span>' + escape(label) + '</span><strong>' + escape(value) + '</strong></section>').join('') + '</div>';
+  return '<div class="stats">' + entries.map(([label, value, tone]) =>
+    '<section class="stat"' + (tone ? ' data-tone="' + tone + '"' : '') + '><span>' +
+    escape(label) + '</span><strong>' + escape(value) + '</strong></section>').join('') + '</div>';
 }
 
 function table(titleText, columns, rows, action = '') {
@@ -130,22 +133,46 @@ function table(titleText, columns, rows, action = '') {
     '</tr></thead><tbody role="rowgroup">' + body + '</tbody></table></div></section>';
 }
 
+function checkStrip(checks) {
+  if (!checks.length) {
+    return '<div class="check-strip empty-strip"><span>Awaiting first check</span></div>';
+  }
+  const summary = Object.entries(checkStates).map(([state, label]) =>
+    checks.filter(check => check.state === state).length + ' ' + label.toLowerCase()
+  ).join(', ');
+  const blanks = '<i data-check="empty"></i>'.repeat(Math.max(0, historyLimit - checks.length));
+  const bars = checks.slice().reverse().map(check => {
+    const state = Object.hasOwn(checkStates, check.state) ? check.state : 'pending';
+    const latency = check.latency == null ? '' : ' · ' + check.latency + ' ms';
+    return '<i data-check="' + state + '" title="' + escape(time(check.time) + ' · ' + checkStates[state] + latency) + '"></i>';
+  }).join('');
+  return '<div class="check-strip" role="img" aria-label="' +
+    escape(checks.length + ' recent checks. ' + summary + '. Newest on the right.') + '">' + blanks + bars + '</div>';
+}
+
 function monitorsView() {
   const add = button('new-monitor', 'New monitor', 'primary');
   const monitors = items.monitors;
-  const heading = title('Monitors', 'Check websites, TCP services, and scheduled jobs.', monitors.length ? add : '');
+  const heading = title('Monitors', 'Check results for endpoints and scheduled jobs.', monitors.length ? add : '');
   if (!monitors.length) return heading + empty('Add your first monitor', 'Enter a website, TCP address, or a scheduled job you want Overline to watch.', add);
+  const attention = monitors.filter(item => ['down', 'degraded'].includes(item.status)).length;
   const summary = statistics([
-    ['Configured monitors', monitors.length], ['Operational', monitors.filter(item => item.status === 'operational').length],
+    ['Configured monitors', monitors.length], ['Operational', monitors.filter(item => item.status === 'operational').length, 'good'],
+    ['Needs attention', attention, attention ? 'attention' : null],
     ['On status page', monitors.filter(item => item.published).length]
   ]);
   const rows = monitors.map(m => [
-    '<strong>' + escape(m.name) + '</strong><small>' + metric(m.target ?? typeNames[m.type]) + '</small>',
-    pill(m.status), metric(interval(m.intervalSeconds)), metric(time(m.checkedAt)),
-    m.published ? 'Published' : 'Private',
+    '<strong>' + escape(m.name) + '</strong><small>' + metric(m.target ?? 'Scheduled job') + '</small>' +
+      '<span class="monitor-tags">' + metric(typeNames[m.type]) + (m.published ? 'On status page' : 'Private') + '</span>',
+    checkStrip(m.recentChecks ?? []),
+    pill(m.status),
+    metric(interval(m.intervalSeconds)) + '<small>' + metric(time(m.checkedAt)) + '</small>',
     button('monitor-details', 'Details', 'quiet compact', m.id) + button('edit-monitor', 'Edit', 'secondary compact', m.id)
   ]);
-  return heading + summary + table('All monitors', ['Monitor', 'Status', 'Interval', 'Latest check', 'Visibility', 'Actions'], rows);
+  const legend = '<div class="check-legend">' +
+    Object.entries(checkStates).map(([state, label]) => '<span><i data-check="' + state + '"></i>' + label + '</span>').join('') +
+    '</div>';
+  return heading + summary + table('Check activity', ['Monitor', 'Recent checks', 'Status', 'Schedule', 'Actions'], rows, legend);
 }
 
 function alertsView() {
@@ -225,7 +252,7 @@ async function refresh(showLoading = true) {
   try {
     const requestData = activeView === 'status'
       ? [api('/status-page/components'), api('/status-page'), api('/incidents?published=true')]
-      : [api('/monitors'), api('/status-page')];
+      : [api(activeView === 'monitors' ? '/monitors?recentChecks=' + historyLimit : '/monitors'), api('/status-page')];
     if (activeView === 'alerts') requestData.push(api('/webhooks'), api('/deliveries'));
     const [resources, page, extra, deliveries] = await Promise.all(requestData);
     if (revision !== refreshNumber || !account) return;
@@ -428,7 +455,7 @@ function monitorForm(monitor) {
 
 async function monitorDetails(monitor) {
   modal(monitor.name, '<p>Loading recent checks…</p>');
-  const result = await api('/monitors/' + monitor.id + '/checks?limit=20');
+  const result = await api('/monitors/' + monitor.id + '/checks?limit=' + historyLimit);
   if (!dialog.open || byId('dialog-title').textContent !== monitor.name) return;
   const checks = result.items;
   const content = checks.length ? '<div class="table-wrap"><table><thead><tr><th>Time</th><th>Status</th><th>Result</th></tr></thead><tbody>' +

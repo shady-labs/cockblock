@@ -68,6 +68,20 @@ ul { padding: 0; margin: 0; list-style: none; }
   font: 500 .75rem/1.5 var(--mono);
 }
 
+.uptime-meter {
+  display: block;
+  width: min(100%, 18rem);
+  height: .4375rem;
+  margin-top: .625rem;
+  appearance: none;
+  background: var(--signal-empty);
+  border-radius: 999px;
+}
+
+.uptime-meter::-webkit-meter-bar { background: var(--signal-empty); border: 0; border-radius: 999px; }
+.uptime-meter::-webkit-meter-optimum-value { background: var(--signal-up); border-radius: 999px; }
+.uptime-meter::-moz-meter-bar { background: var(--signal-up); border-radius: 999px; }
+
 .pill {
   display: inline-flex;
   align-items: center;
