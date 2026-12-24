@@ -77,6 +77,8 @@ form { display: grid; gap: 16px; }
 .nav-caption { font-size: 11px; font-weight: 720; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); padding-left: 8px; }
 .workspace-picker select { color: var(--text); font-size: 13px; }
 .side-navigation, .sidebar-bottom { display: grid; gap: 4px; }
+.product-navigation { display: grid; gap: 12px; }
+.side-navigation .nav-caption { align-self: center; padding-block: 4px; }
 .sidebar-bottom { margin-top: auto; }
 .side-navigation a, .sidebar-bottom button { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 8px 10px; font-size: 14px; text-align: left; color: var(--muted); border: 1px solid transparent; background: transparent; border-radius: 8px; }
 .side-navigation a:hover, .sidebar-bottom button:hover { color: var(--text); background: #20232a; }
@@ -95,6 +97,8 @@ form { display: grid; gap: 16px; }
 .stat strong { font-size: 27px; font-weight: 660; letter-spacing: -.05em; line-height: 1; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 16px; overflow: hidden; }
 .card-title { padding: 15px 17px; border-bottom: 1px solid var(--line); font-size: 15px; letter-spacing: -.02em; }
+.table-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-right: 17px; border-bottom: 1px solid var(--line); }
+.table-header .card-title { border-bottom: 0; }
 .card-body { padding: 18px; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: left; min-width: 610px; }
@@ -108,6 +112,10 @@ td.action-col { text-align: right; white-space: nowrap; }
 .pill.operational, .pill.delivered { background: #213931; color: var(--green); }
 .pill.down, .pill.failed { background: #462e31; color: var(--red); }
 .pill.degraded, .pill.pending, .pill.queued { background: #42352b; color: #ffd5a5; }
+.pill.resolved { background: #213931; color: var(--green); }
+.incident-timeline { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0 0 16px; }
+.incident-timeline li { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.incident-timeline p { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .empty { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 45px 20px; }
 .empty h2 { font-size: 20px; }
 .empty p { color: var(--muted); font-size: 14px; max-width: 44ch; }
@@ -135,6 +143,7 @@ dialog::backdrop { background: #0b0c10b8; }
   .shell { grid-template-columns: 1fr; }
   .sidebar { min-height: auto; padding: 16px 14px; gap: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
   .side-navigation, .sidebar-bottom { display: flex; flex-wrap: wrap; }
+  .product-navigation { display: flex; flex-wrap: wrap; gap: 4px 12px; }
   .sidebar-bottom { margin-top: 0; }
   .side-navigation a, .sidebar-bottom button { min-height: 36px; font-size: 12px; }
   .top-bar { min-height: 48px; }

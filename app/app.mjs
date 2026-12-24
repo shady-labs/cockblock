@@ -3,12 +3,15 @@ const byId = id => document.getElementById(id);
 const view = byId('view');
 const dialog = byId('dialog');
 const dialogBody = byId('dialog-body');
-const views = { monitors: 'Monitors', alerts: 'Alerts', status: 'Status page' };
+const views = { monitors: 'Monitors', alerts: 'Alerts', status: 'Status Pages' };
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const stateNames = { operational: 'Operational', down: 'Down', degraded: 'Degraded', pending: 'Pending', paused: 'Paused', delivered: 'Delivered', queued: 'Queued', failed: 'Failed' };
+const componentStates = { operational: 'Operational', degraded: 'Degraded', down: 'Down', maintenance: 'Under maintenance' };
+const incidentStates = { investigating: 'Investigating', identified: 'Identified', monitoring: 'Monitoring', resolved: 'Resolved' };
+const impactNames = { minor: 'Minor', major: 'Major', maintenance: 'Maintenance' };
+const stateNames = { ...componentStates, ...incidentStates, pending: 'Pending', paused: 'Paused', delivered: 'Delivered', queued: 'Queued', failed: 'Failed' };
 const typeNames = { http: 'HTTP', tcp: 'TCP', heartbeat: 'Heartbeat' };
 const eventNames = { both: 'Outage and recovery', down: 'Outage', recovery: 'Recovery', test: 'Test' };
-const items = { monitors: [], hooks: [], deliveries: [], page: null };
+const items = { monitors: [], hooks: [], deliveries: [], page: null, components: [], publishedMonitors: [], incidents: [] };
 let account;
 let activeView = 'monitors';
 let refreshNumber = 0;
@@ -20,7 +23,7 @@ async function request(path, method = 'GET', payload) {
     headers: payload === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: payload === undefined ? undefined : JSON.stringify(payload)
   });
-  const body = response.headers.get('content-type')?.includes('json') ? await response.json() : null;
+  const body = response.status !== 204 && response.headers.get('content-type')?.includes('json') ? await response.json() : null;
   if (!response.ok) throw Object.assign(new Error(body?.error || 'The request could not be completed.'), { status: response.status });
   return body;
 }
@@ -112,8 +115,9 @@ function statistics(entries) {
     '<section class="stat"><span>' + escape(label) + '</span><strong>' + escape(value) + '</strong></section>').join('') + '</div>';
 }
 
-function table(titleText, columns, rows) {
-  return '<section class="card"><h2 class="card-title">' + escape(titleText) + '</h2><div class="table-wrap"><table><thead><tr>' +
+function table(titleText, columns, rows, action = '') {
+  return '<section class="card"><div class="table-header"><h2 class="card-title">' + escape(titleText) + '</h2>' +
+    action + '</div><div class="table-wrap"><table><thead><tr>' +
     columns.map(column => '<th scope="col">' + escape(column) + '</th>').join('') +
     '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div></section>';
 }
@@ -156,12 +160,29 @@ function alertsView() {
 
 function statusView() {
   const p = items.page;
-  return title('Status page', 'Choose what visitors can see about your services.') +
+  const addComponent = button('new-component', 'Add component', 'secondary compact');
+  const postIncident = button('new-incident', 'Post incident', 'secondary compact');
+  const componentRows = [
+    ...items.components.map(item => '<tr><td>' + escape(item.name) + '</td><td>' + pill(item.state) +
+      '</td><td>Manual</td><td class="action-col">' + button('edit-component', 'Edit', 'secondary compact', item.id) +
+      ' ' + button('delete-component', 'Remove', 'quiet compact', item.id) + '</td></tr>'),
+    ...items.publishedMonitors.map(item => '<tr><td>' + escape(item.name) + '</td><td>' + pill(item.state) +
+      '</td><td>Monitor</td><td class="action-col"><a class="link-inline" href="#monitors">Manage in Monitoring</a></td></tr>')
+  ];
+  const incidentRows = items.incidents.map(item => '<tr><td><strong>' + escape(item.title) + '</strong></td><td>' +
+    pill(item.state) + '</td><td>' + escape(impactNames[item.impact]) + '</td><td>' + escape(time(item.opened)) +
+    '</td><td class="action-col">' + button('incident-details', 'Details', 'secondary compact', item.id) + '</td></tr>');
+
+  return title('Status Pages', 'Publish component status and keep visitors informed during incidents.') +
+    (componentRows.length ? table('Components', ['Component', 'Status', 'Source', 'Actions'], componentRows, addComponent) :
+      empty('Add your first component', 'Set its status here, or publish an existing monitor from Monitoring.', addComponent)) +
+    (incidentRows.length ? table('Incidents', ['Incident', 'State', 'Impact', 'Opened', 'Actions'], incidentRows, postIncident) :
+      empty('No incidents yet', 'Post an incident or a maintenance notice when visitors need an update.', postIncident)) +
     '<section class="card"><h2 class="card-title">Page settings</h2><div class="card-body"><form id="page-form">' +
     '<label>Page title<input name="title" required maxlength="80" value="' + escape(p.title) + '"></label>' +
     '<label>Description<textarea name="description" maxlength="240" rows="3">' + escape(p.description) + '</textarea></label>' +
     '<label class="checkbox"><input type="checkbox" name="enabled"' + (p.enabled ? ' checked' : '') + '>Publish this status page</label>' +
-    '<p class="hint">Only monitors marked as published appear on this page. Change visibility from a monitor’s settings.</p>' +
+    '<p class="hint">Publishing makes the components and posted incidents above visible at ' + escape(p.path) + '.</p>' +
     '<div class="actions"><button type="submit" class="button primary">Save settings</button>' +
     (p.enabled ? '<a class="link-inline" href="' + escape(p.path) + '" target="_blank" rel="noopener noreferrer">Open public page ↗</a>' : '') +
     '</div></form></div></section>';
@@ -185,14 +206,22 @@ async function refresh(showLoading = true) {
   const revision = ++refreshNumber;
   if (showLoading) view.textContent = 'Loading ' + views[activeView].toLowerCase() + '…';
   try {
-    const requestData = [api('/monitors'), api('/status-page')];
+    const requestData = activeView === 'status'
+      ? [api('/status-page/components'), api('/status-page'), api('/incidents?published=true')]
+      : [api('/monitors'), api('/status-page')];
     if (activeView === 'alerts') requestData.push(api('/webhooks'), api('/deliveries'));
-    const [monitors, page, hooks, deliveries] = await Promise.all(requestData);
+    const [resources, page, extra, deliveries] = await Promise.all(requestData);
     if (revision !== refreshNumber || !account) return;
-    items.monitors = monitors.items;
     items.page = page;
-    if (hooks) items.hooks = hooks.items;
-    if (deliveries) items.deliveries = deliveries.items;
+    if (activeView === 'status') {
+      items.components = resources.items;
+      items.publishedMonitors = resources.monitors;
+      items.incidents = extra.items;
+    } else {
+      items.monitors = resources.items;
+      if (extra) items.hooks = extra.items;
+      if (deliveries) items.deliveries = deliveries.items;
+    }
     updateNavigation();
     view.innerHTML = activeView === 'alerts' ? alertsView() : activeView === 'status' ? statusView() : monitorsView();
   } catch (error) {
@@ -259,6 +288,64 @@ function modal(heading, html, save) {
 const formError = '<p class="error-message" role="alert" hidden></p>';
 const footer = label => '<div class="actions end">' + button('close-modal', 'Cancel', 'quiet') +
   '<button class="button primary" type="submit">' + escape(label) + '</button></div>';
+const selectOptions = (options, current) => Object.entries(options).map(([value, label]) => option(value, label, current)).join('');
+
+function componentForm(component) {
+  const path = '/status-page/components' + (component ? '/' + component.id : '');
+  modal(component ? 'Edit component' : 'Add component', '<form>' +
+    '<label>Name<input name="name" required maxlength="80" placeholder="Customer dashboard" value="' + escape(component?.name) + '"></label>' +
+    '<label>Status<select name="state">' + selectOptions(componentStates, component?.state ?? 'operational') + '</select></label>' +
+    formError + footer(component ? 'Save component' : 'Add component') + '</form>', async data => {
+      await api(path, component ? 'PATCH' : 'POST', Object.fromEntries(data));
+      dialog.close();
+      toast(component ? 'Component updated.' : 'Component added.');
+      await refresh(false);
+    });
+}
+
+function incidentForm() {
+  const components = items.components.map(item => option('component:' + item.id, item.name)).join('');
+  const monitors = items.publishedMonitors.map(item => option('monitor:' + item.id, item.name)).join('');
+  modal('Post incident', '<form>' +
+    '<label>Title<input name="title" required maxlength="100" placeholder="Dashboard is unavailable"></label>' +
+    '<label>Affected component<select name="affected"><option value="">Page-wide</option>' +
+    (components ? '<optgroup label="Manual components">' + components + '</optgroup>' : '') +
+    (monitors ? '<optgroup label="Published monitors">' + monitors + '</optgroup>' : '') + '</select></label>' +
+    '<div class="two-fields"><label>Impact<select name="impact">' + selectOptions(impactNames, 'minor') + '</select></label>' +
+    '<label>State<select name="state">' + selectOptions(incidentStates, 'investigating') + '</select></label></div>' +
+    '<label>Message<textarea name="message" rows="4" required maxlength="1500"></textarea></label>' +
+    '<p class="hint">' + (items.page.enabled ? 'This incident will appear on your public status page.' :
+      'This incident will become public when you publish the page.') + '</p>' +
+    formError + footer('Post incident') + '</form>', async data => {
+      const { affected, ...incident } = Object.fromEntries(data);
+      const [kind, id] = affected.split(':');
+      if (kind === 'component') incident.componentId = id;
+      if (kind === 'monitor') incident.monitorId = id;
+      await api('/incidents', 'POST', { ...incident, published: true });
+      dialog.close();
+      toast('Incident posted.');
+      await refresh(false);
+    });
+}
+
+function incidentDetails(incident) {
+  const timeline = '<ol class="incident-timeline">' + incident.updates.map(update =>
+    '<li><strong>' + escape(incidentStates[update.state]) + '</strong> <small class="hint">' + escape(time(update.time)) +
+    '</small><p>' + escape(update.message) + '</p></li>').join('') + '</ol>';
+  if (incident.automatic) {
+    modal(incident.title, timeline + '<p class="hint">This incident is updated automatically by Monitoring.</p>');
+    return;
+  }
+  modal(incident.title, timeline + '<form><label>State<select name="state">' +
+    selectOptions(incidentStates, incident.state) + '</select></label>' +
+    '<label>New update<textarea name="message" rows="4" required maxlength="1500"></textarea></label>' +
+    formError + footer('Post update') + '</form>', async data => {
+      await api('/incidents/' + incident.id + '/updates', 'POST', Object.fromEntries(data));
+      dialog.close();
+      toast('Incident updated.');
+      await refresh(false);
+    });
+}
 
 function monitorForm(monitor) {
   const editing = Boolean(monitor);
@@ -352,10 +439,13 @@ function linkWorkspace() {
 }
 
 function confirmDelete(kind, id) {
-  const label = kind === 'monitor' ? 'monitor' : 'alert';
-  modal('Delete ' + label + '?', '<form><p>This removes the ' + label + ' from your workspace.</p>' + formError +
+  const label = kind === 'webhook' ? 'alert' : kind;
+  const path = { monitor: '/monitors/', webhook: '/webhooks/', component: '/status-page/components/' }[kind];
+  const detail = kind === 'component' ? 'This removes the component from your status page. Posted incidents stay in the history.' :
+    'This removes the ' + label + ' from your workspace.';
+  modal('Delete ' + label + '?', '<form><p>' + detail + '</p>' + formError +
     '<div class="actions end">' + button('close-modal','Cancel','quiet') + '<button class="button danger" type="submit">Delete</button></div></form>', async () => {
-    await api((kind === 'monitor' ? '/monitors/' : '/webhooks/') + id, 'DELETE');
+    await api(path + id, 'DELETE');
     dialog.close();
     toast('Deleted.');
     await refresh(false);
@@ -366,6 +456,8 @@ async function runAction(control) {
   const { action, id } = control.dataset;
   const monitor = items.monitors.find(m => m.id === id);
   const hook = items.hooks.find(h => h.id === id);
+  const component = items.components.find(item => item.id === id);
+  const incident = items.incidents.find(item => item.id === id);
   if (action === 'close-modal') dialog.close();
   if (action === 'retry') await refresh();
   if (action === 'new-monitor') monitorForm();
@@ -374,7 +466,12 @@ async function runAction(control) {
   if (action === 'new-alert') alertForm();
   if (action === 'link') linkWorkspace();
   if (action === 'delete-monitor' && monitor) confirmDelete('monitor', id);
-  if (action === 'delete-alert' && hook) confirmDelete('alert', id);
+  if (action === 'delete-alert' && hook) confirmDelete('webhook', id);
+  if (action === 'new-component') componentForm();
+  if (action === 'edit-component' && component) componentForm(component);
+  if (action === 'delete-component' && component) confirmDelete('component', id);
+  if (action === 'new-incident') incidentForm();
+  if (action === 'incident-details' && incident) incidentDetails(incident);
   if (action === 'test-alert' && hook) {
     await api('/webhooks/' + id + '/test', 'POST');
     toast('Test queued. Check Recent deliveries for the result.');

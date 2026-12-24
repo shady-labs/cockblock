@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Overline · Monitoring workspace</title>
+  <title>Overline · Workspace</title>
   <link rel="stylesheet" href="/app/app.css">
   <script type="module" src="/app/app.mjs"></script>
 </head>
@@ -16,7 +16,7 @@
       <a class="brand" href="/app"><span class="brand-mark" aria-hidden="true"></span>Overline</a>
       <div class="auth-copy">
         <h1>Know when your services need you.</h1>
-        <p>Monitor endpoints, get outage and recovery alerts, and keep people informed with a public status page.</p>
+        <p>Monitor endpoints and get alerts, or keep people informed with a standalone status page.</p>
       </div>
       <div class="auth-pattern" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     </section>
@@ -50,11 +50,16 @@
         <span class="nav-caption">Workspace</span>
         <select id="workspace-select" aria-label="Switch workspace"></select>
       </label>
-      <nav class="side-navigation" aria-label="Main">
-        <a href="#monitors" data-view="monitors"><span class="nav-glyph" aria-hidden="true">◉</span>Monitors</a>
-        <a href="#alerts" data-view="alerts"><span class="nav-glyph" aria-hidden="true">♢</span>Alerts</a>
-        <a href="#status" data-view="status"><span class="nav-glyph" aria-hidden="true">◫</span>Status page</a>
-      </nav>
+      <div class="product-navigation">
+        <nav class="side-navigation" aria-label="Monitoring">
+          <span class="nav-caption" aria-hidden="true">Monitoring</span>
+          <a href="#monitors" data-view="monitors"><span class="nav-glyph" aria-hidden="true">◉</span>Monitors</a>
+          <a href="#alerts" data-view="alerts"><span class="nav-glyph" aria-hidden="true">♢</span>Alerts</a>
+        </nav>
+        <nav class="side-navigation" aria-label="Status Pages">
+          <a href="#status" data-view="status"><span class="nav-glyph" aria-hidden="true">◫</span>Status Pages</a>
+        </nav>
+      </div>
       <div class="sidebar-bottom">
         <button type="button" data-action="link"><span class="nav-glyph" aria-hidden="true">↗</span>Link a workspace</button>
         <button type="button" id="signout"><span class="nav-glyph" aria-hidden="true">⎋</span>Sign out</button>
@@ -69,7 +74,7 @@
     </main>
   </div>
 
-  <dialog id="dialog">
+  <dialog id="dialog" aria-labelledby="dialog-title">
     <div class="dialog-header"><h2 id="dialog-title"></h2><button type="button" class="icon-button" id="dialog-close" aria-label="Close">×</button></div>
     <div id="dialog-body"></div>
   </dialog>

@@ -12,7 +12,7 @@ header p { margin: 9px 0 0; }
 .operational, .resolved { background: #182c27; color: #82dcbc; }
 .degraded { background: #33291e; color: #f0c37c; }
 .down { background: #35212a; color: #fba4b5; }
-.pending, .paused { background: #292638; color: #cbc3e9; }
+.pending, .paused, .maintenance { background: #292638; color: #cbc3e9; }
 section { background: #171a24; border: 1px solid #2c2f40; border-radius: 9px; margin-bottom: 12px; }
 section > p { margin: 0; padding: 0 16px 14px; }
 ul { padding: 0; margin: 0; list-style: none; }
@@ -25,5 +25,6 @@ ol li + li { margin-top: 10px; }
 .update { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 12px; }
 time, footer { color: #b3b4c6; font-size: 11px; }
 .incident p { margin: 3px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.incident .affected { margin: -4px 0 10px; font-size: 12px; }
 footer { display: flex; justify-content: space-between; padding-top: 5px; }
 a { color: #c3b8ed; }
