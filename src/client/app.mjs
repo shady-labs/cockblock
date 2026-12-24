@@ -228,4 +228,11 @@ if (demo) {
   };
 }
 if (visit) addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
-void init();
+// The proxy and the direct hosting URL serve the same HTML. Only the browser
+// knows which origin is in the address bar when it starts a passkey session.
+const appOrigin = document.body.dataset.appOrigin;
+if (appOrigin && location.origin !== appOrigin) {
+  location.replace(appOrigin + '/app' + location.search + location.hash);
+} else {
+  void init();
+}

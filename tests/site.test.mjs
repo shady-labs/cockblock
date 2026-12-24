@@ -92,3 +92,16 @@ test('unconfigured previews serve the demo and block API and admin access', asyn
     assert.equal((await fetch(base + path)).status, 503);
   }
 });
+
+test('hosted login uses the configured passkey origin and leaves the demo independent', async t => {
+  const upstream = await listen(t, (_, res) => res.writeHead(302, {location:'/app?admin-login'}).end());
+  const origin = 'https://pilot.example.org';
+  const base = await listen(t, createSite(upstream, undefined, origin));
+  const admin = await fetch(base + '/admin', {redirect:'manual'});
+  assert.equal(admin.status, 302);
+  assert.equal(admin.headers.get('location'), origin + '/app?admin-login');
+  const app = await fetch(base + '/app?login');
+  assert.ok((await app.text()).includes('<body data-app-origin="' + origin + '">'));
+  assert.doesNotMatch(await (await fetch(base + '/demo')).text(), /data-app-origin/);
+  assert.throws(() => createSite(upstream, undefined, 'https://other.example.org/app'));
+});

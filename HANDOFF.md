@@ -35,3 +35,7 @@ For a service regression restore its previous working team deployment. For a rou
 The [README directory tree](README.md#repository-structure) was checked against tracked paths. Update it when moving components. This documentation update requires no deployment.
 
 Keep the direct Express import in src/index.mjs for Vercel framework detection. Without an isolated API origin, previews still serve the landing page and demo. API requests and privileged pages return 503 in that mode.
+
+## Sign-in on deployment aliases
+
+Set OVERLINE_APP_ORIGIN on the production frontend to the same public origin used by the API for passkeys. Direct /admin links send signed-out users to the canonical /app?admin-login URL. Direct /app links switch to that origin before starting a session. Keep demos and local development independent. Verify the redirect from both hosts and check that the passkey challenge uses the pilot hostname. Keep API origin validation enabled.

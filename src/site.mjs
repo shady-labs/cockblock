@@ -13,10 +13,14 @@ const docs = helpPage('Documentation', readFileSync(new URL('./pages/docs.html',
 const changelog = helpPage('Changelog', readFileSync(new URL('./pages/changelog.html', import.meta.url), 'utf8'));
 const policy = "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'";
 
-export function createSite(api = process.env.OVERLINE_API_ORIGIN, app = express()) {
+export function createSite(api = process.env.OVERLINE_API_ORIGIN, app = express(), configuredOrigin = process.env.OVERLINE_APP_ORIGIN) {
+  const appOrigin = configuredOrigin ? apiOrigin(configuredOrigin) : null;
+  const workspace = appOrigin
+    ? dashboard.replace('<body>', '<body data-app-origin="' + appOrigin + '">')
+    : dashboard;
   const forward = !api && process.env.VERCEL_ENV === 'preview'
     ? (_, res) => res.status(503).json({error: 'No preview API configured'})
-    : gateway(apiOrigin(api));
+    : gateway(apiOrigin(api), appOrigin);
   app.disable('x-powered-by');
   app.use((req, res, next) => {
     res.set({
@@ -30,7 +34,7 @@ export function createSite(api = process.env.OVERLINE_API_ORIGIN, app = express(
     res.vary('Accept');
     return req.get('accept')?.includes('text/html') ? res.send(home) : forward(req, res);
   });
-  app.get('/app', (_, res) => res.send(dashboard));
+  app.get('/app', (_, res) => res.send(workspace));
   app.get('/demo', (_, res) => {
     res.set('Content-Security-Policy', policy + "; connect-src 'none'");
     res.send(dashboard.replace('<body>', '<body data-demo>').replace('Overline · Workspace', 'Overline · Interactive demo'));
