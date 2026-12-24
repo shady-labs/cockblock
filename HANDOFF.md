@@ -2,6 +2,12 @@
 
 Start with the [component map](README.md#repository-structure), [local setup](README.md#run-locally) and [release checklist](RELEASING.md). This is the public frontend. The original personal repository retains the combined history.
 
+## Infrastructure graph restoration
+
+Keep the ten-row stacks from PR #5 as the default and fill the full width with adjacent tiles. Never introduce gaps between reports in sparse windows. PR #6 polling and report windows remain. CPU, memory, disk and network use neutral history with yellow reserved for the latest stack. A new timestamp triggers the short drop unless reduced motion is enabled.
+
+The Node 24 build and 12 tests passed. Chrome checked Light and Graphite, all three windows, Line and Blocks, reduced motion and mobile width on the demo. After merge verify the production commit and /demo#infrastructure. Frontend only.
+
 ## Public status page rollout
 
 The status page uses the existing published snapshot. No API, schema or routing changes. Active incidents show newest updates first and resolved timelines use native disclosures. Fragment links work while the incident remains in the feed. The UTC timestamp describes the snapshot, not the last successful probe. Refresh manually.
@@ -10,7 +16,7 @@ Node 24 typecheck, production build and all 11 tests passed. Headless Chrome ver
 
 ## Infrastructure · PR #6 deployed
 
-The Infrastructure chart defaults to five minutes. The one-, five- and ten-minute windows end at the last report. Bars space samples evenly. Repeated reads leave both the bar and line views still. The visible console polls every five seconds. Agents normally report every 30 seconds. Demo reports are simulated.
+The Infrastructure chart defaults to five minutes. The one-, five- and ten-minute windows end at the last report. Samples are evenly spaced. Repeated reads keep both views still. The visible console polls every five seconds. Agents normally report every 30 seconds. Demo reports are simulated.
 
 Node 24 build and all nine tests passed. Local Chrome verified polling and three OS commands in Light and Graphite with simulated reports. Vercel served merge 4c6a5c9 and the pilot guide, demo, status page and health checks passed.
 
