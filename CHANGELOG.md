@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Windows setup installs **Down Bad Agent** as a service that starts at boot and runs after sign-out. The setup and docs explain administrator consent, what the agent reports and where operators can inspect, stop or remove it. Linux keeps its Docker setup.
+
 ## Health colors
 
 - Yellow means normal, purple means warning and coral marks critical readings. The newest stack keeps its color in both themes. Critical readings have a subtle glow.

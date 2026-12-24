@@ -31,9 +31,9 @@ Node 24 build and all nine tests passed. Local Chrome verified polling and three
 
 ## Cross-platform agent installation
 
-Infrastructure → Add server suggests an OS based on the browser. Choose the actual target machine. Windows uses PowerShell, macOS uses Terminal, and Linux keeps its Docker installer. The desktop commands pin the SHA-256 values of the [agent-v1.0.0 release](https://github.com/shady-labs/cockblock-api/releases/tag/agent-v1.0.0) in src/ui/workspace/installation.ts. Update version and hashes together. Each command embeds a reversible, private enrollment payload. Never log it or include one in a screenshot.
+Infrastructure → Add server suggests an OS based on the browser. Choose the actual target machine. On the `windows-agent-service` branch Windows setup explains administrator consent and installs an automatic service for native host metrics and private checks. macOS uses Terminal and keeps optional Docker discovery. Linux keeps its Docker installer. Each command embeds a reversible, private enrollment payload. Never log it or include one in a screenshot.
 
-Backend [PR #5](https://github.com/shady-labs/cockblock-api/pull/5) is live. All four public desktop downloads matched the dashboard pins. Local checks passed for nine web tests, the TypeScript build, command generation with a simulated session in both themes and mobile layout, and checksum rejection under PowerShell and zsh. Windows native runtime and login startup on each desktop platform still need on-device confirmation.
+The Windows installer pins `agent-v1.1.0` and its x64 and ARM64 checksums in `src/ui/workspace/installation.ts`. macOS keeps its `agent-v1.0.0` pins. The staged Windows x64 build started as a service, sent a valid metrics report to a loopback receiver and uninstalled successfully. Boot and sign-out checks are follow-up work. Publish both matching Windows assets to GitHub before deploying this web change. Type checking, the production bundle and all 12 web tests passed. The generated command parsed in PowerShell and rejected a non-administrator shell before downloading.
 
 ## Shipping changes
 

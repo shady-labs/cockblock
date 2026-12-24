@@ -21,8 +21,8 @@ export function installOptions(data: FormData) {
 
 export const systems = {
   linux: { label: 'Linux', shell: 'Linux shell', hint: 'Requires curl and Docker. Container monitoring also needs cron.' },
-  windows: { label: 'Windows', shell: 'PowerShell', hint: 'Use PowerShell 5.1 or later on Windows x64 or ARM64. No WSL needed.' },
-  darwin: { label: 'macOS', shell: 'Terminal', hint: 'For Apple silicon and Intel Macs. Use Terminal as your regular user.' },
+  windows: { label: 'Windows', shell: 'PowerShell as Administrator', hint: 'Use PowerShell 5.1 or later on Windows x64 or ARM64. Down Bad Agent starts at boot and keeps reporting after sign-out. The download is checksum-verified and unsigned.' },
+  darwin: { label: 'macOS', shell: 'Terminal', hint: 'Use Terminal as your regular user on Apple silicon or Intel. The agent starts at sign-in. The download is checksum-verified and unsigned.' },
 };
 export type System = keyof typeof systems;
 
@@ -31,9 +31,10 @@ export function suggestedSystem(platform: string): System {
 }
 
 // Pin the SHA-256 digest separately from the GitHub release download.
-const release = 'https://github.com/shady-labs/cockblock-api/releases/download/agent-v1.0.0/downbad-agent-';
+const releases = 'https://github.com/shady-labs/cockblock-api/releases/download/';
+const versions = { windows: 'agent-v1.1.0', darwin: 'agent-v1.0.0' };
 const hashes = {
-  windows: { amd64: '9303b2f3f22ff819d88ee1c18b88410c664d44721f9aae9e87cd83922b66a69e', arm64: '0774df468f7fee045ea317c0c9fe5942a6c9563d7a0cca1597f196f983f63612' },
+  windows: { amd64: 'dc24bce992c90e6c6a0e72b61ec369448d1ebc0694ae99baf1c73f5aef766470', arm64: 'b4378c68e4e549d28b1b0c276fb43dc977f425218844d93eabacae251cb89ce3' },
   darwin: { amd64: '3dd96f02dff81d382f30ad92fea1b79bd299b219fd7a71ee243c1c86b78aea31', arm64: '8f65a9392b745fc5043f834564e74146730245e979e8bab298df0338cf5e0e67' },
 };
 
@@ -49,11 +50,14 @@ export function installCommand(system: System, origin: string, code: string | un
     const checks = options.checks ? " OVERLINE_CHECKS='" + btoa(options.checks) + "'" : '';
     return `curl -qfsS '${origin}/install.sh' | OVERLINE_URL='${origin}' OVERLINE_CODE='${code}'${docker}${checks} sh`;
   }
-  const input = btoa(JSON.stringify({ origin, code, ...options }));
+  const input = btoa(JSON.stringify({ origin, code, ...options, docker: system !== 'windows' && options.docker }));
+  const release = `${releases}${versions[system]}/downbad-agent-`;
   const sha = hashes[system];
   if (system === 'windows') {
     return [
       "& { $ErrorActionPreference='Stop';",
+      "$identity=[Security.Principal.WindowsIdentity]::GetCurrent();",
+      "if (!(New-Object Security.Principal.WindowsPrincipal $identity).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Open PowerShell as Administrator to install the Down Bad Agent service' };",
       "$a=if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE };",
       `$h=@{AMD64='${sha.amd64}';ARM64='${sha.arm64}'}[$a];`,
       "if (!$h) { throw 'Requires x64 or ARM64 Windows' };",

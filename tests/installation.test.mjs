@@ -27,11 +27,16 @@ test('desktop commands pin both architectures and encode checks as data', () => 
     assert.equal(cmd.match(/[a-f0-9]{64}/g)?.length,2);
     assert.ok(!cmd.includes('127.0.0.1'));
     const data=cmd.match(/'(eyJ[A-Za-z0-9+/=]+)'/)[1];
-    assert.deepEqual(JSON.parse(atob(data)), {origin,code,...options});
+    assert.deepEqual(JSON.parse(atob(data)), {origin,code,...options,docker: platform === 'darwin'});
     if (platform === 'windows') {
+      assert.match(cmd,/WindowsBuiltInRole\]::Administrator/);
+      assert.match(cmd,/agent-v1\.1\.0\/downbad-agent-windows-/);
       assert.match(cmd,/Get-FileHash.*\| & \$f install/);
       assert.doesNotMatch(cmd,/OVERLINE_URL=|\bsh\b/);
-    } else assert.match(cmd,/shasum .*\.\/agent install/);
+    } else {
+      assert.match(cmd,/agent-v1\.0\.0\/downbad-agent-darwin-/);
+      assert.match(cmd,/shasum .*\.\/agent install/);
+    }
   }
   const invalid = new FormData();
   invalid.set('checks','web https://example.com');
