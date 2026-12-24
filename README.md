@@ -46,6 +46,7 @@ cockblock/
 │   └── pages/                       # HTML templates, docs and changelog
 │       ├── help.mjs                 # Documentation and changelog layout
 │       └── status.mjs               # Public status page renderer
+├── deploy/pilot/config.json         # Stable pilot hostname routing rules
 ├── scripts/                         # Asset build and release checks
 ├── tests/                           # Demo, gateway and rendering tests
 ├── .github/

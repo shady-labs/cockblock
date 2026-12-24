@@ -1,0 +1,13 @@
+{
+  "version": 3,
+  "routes": [
+    {
+      "src": "^/((?:internal|v1|heartbeat|app/auth|app/api)/.*|health|install\\.sh)$",
+      "dest": "https://cockblock-api.vercel.app/$1"
+    },
+    {
+      "src": "^/(.*)$",
+      "dest": "https://cockblock.vercel.app/$1"
+    }
+  ]
+}
