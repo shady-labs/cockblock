@@ -55,6 +55,17 @@ Deleting a manual component removes it from the page and keeps past incident upd
 Published monitors show uptime based on completed check samples over the last 90 days. The public charts show today and the previous 89 UTC calendar days. Hover, tap, or use the arrow keys to inspect a day. Gaps indicate no completed checks. The line uses a square-root scale for downtime to make brief interruptions visible. The overall percentage uses the rolling 90-day sample count. Available API settings also include probe timeout and a slow-response threshold. Checks that fail count against uptime even before the incident threshold is reached.
 
 
+## Pull request workflow
+
+GitHub protects `master` for everyone, including admins. Direct pushes, force pushes and deletion of `master` are blocked.
+
+1. Start a short-lived branch from the latest `master`. Use a fork if you lack write access.
+2. Run the [local checks](CONTRIBUTING.md), update [HANDOFF.md](HANDOFF.md) before each push and push your branch.
+3. Open a pull request into `master`. Describe how you tested the change and review the Vercel preview. A contributor with merge access can merge their own PR without a second approval.
+4. Merge on GitHub and verify the [production release](RELEASING.md). GitHub automatically deletes eligible source branches in this repository after merge. Forks control their own cleanup.
+
+Use the preview demo for UI checks. Vercel publishes the frontend to production after a successful master build.
+
 ## Project guides
 
 [Contributing](CONTRIBUTING.md) · [Deployment](RELEASING.md) · [Handoff](HANDOFF.md) · [Security](SECURITY.md) · [MIT](LICENSE) · [Geist Mono license](src/ui/assets/geist-mono-LICENSE.txt)

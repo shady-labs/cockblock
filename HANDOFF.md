@@ -1,14 +1,20 @@
 # Down Bad web handoff
 
-## Down Bad branding and console theme · local
+## Shipping changes
+
+Follow the [pull request workflow](README.md#pull-request-workflow) for every change, including docs. Branch from current `master`, update this handoff before each push and open a PR targeting `master`. Direct pushes, force pushes and deletion of `master` are blocked even for admins. No reviewer approval is required. Run local checks and inspect the Vercel preview before merging.
+
+Check the preview at /demo. After merge, verify the production homepage and demo through the pilot hostname. Confirm the live deployment matches the merge commit. GitHub deletes eligible same-repository source branches automatically. After merge, switch to `master`, pull with `--ff-only` and prune stale remote references with `git fetch --prune`.
+
+## Down Bad branding and console theme
 
 The web app uses Down Bad branding, a pixel mark, Geist Mono, square status signals, and the same console tokens across the landing page, workspace, and public surfaces. Graphite is the default for fresh browser sessions. Saved preferences and public status page themes are respected. API and agent identifiers retain compatibility.
 
-## React and TypeScript migration · local
+## React and TypeScript migration
 
 - React now owns the web routes and workspace features. Express retains the same-origin API gateway and admin access checks. Browser entries and lazy chunks are generated with esbuild. The server bundle renders the homepage, guide pages and public status pages.
 - Zustand owns theme and sidebar preferences. Forms, dialogs and resource loading stay inside their owning React features. See [SKILLS.md](SKILLS.md) for types, state and build conventions.
-- Local verification covered type checking, automated tests including preview isolation and canonical passkey routing, demo isolation and mobile rendering, and passkey registration and sign-in with a disposable heartbeat monitor. Hosted deployment and authenticated God Mode browser verification are pending.
+- Local verification covered type checking, automated tests including preview isolation and canonical passkey routing, demo isolation and mobile rendering, and passkey registration and sign-in with a disposable heartbeat monitor. The React frontend is deployed. Authenticated God Mode browser verification remains pending.
 
 
 This is [shady-labs/cockblock](https://github.com/shady-labs/cockblock), the public frontend repository. See [the README structure](README.md#repository-structure) for the component map. The [API repository](https://github.com/shady-labs/cockblock-api) owns authentication, authorization, agent builds, monitoring, storage, webhooks, scheduled work and database changes.
@@ -33,11 +39,11 @@ Verified both GitHub repos by cloning master into separate local folders. Each h
 
 ## Native Git deployments
 
-Vercel builds `master` pushes and merges for production in `team-shady/cockblock`. Other branches get preview URLs. Keep `OVERLINE_WEB_CD` unset to avoid duplicate releases. GitHub Actions checks run independently and do not gate native builds. Set the preview API origin to an isolated API before testing the gateway. Keep pilot credentials out of previews.
+Vercel builds merges into `master` for production in `team-shady/cockblock`. Other branches get preview URLs. Keep `OVERLINE_WEB_CD` unset to avoid duplicate releases. GitHub Actions checks run independently and do not gate native builds. Set the preview API origin to an isolated API before testing the gateway. Keep pilot credentials out of previews.
 
 ## Live pilot routing
 
-Use [overline-pilot.vercel.app](https://overline-pilot.vercel.app) for sign-in, agents, webhooks and public links. The personal Vercel project now serves only routing rules. It sends API, auth, installer, heartbeat, health and internal requests directly to the team API and other requests to the team web project. Production pushes to either master affect the live pilot. Use a branch for review.
+Use [overline-pilot.vercel.app](https://overline-pilot.vercel.app) for sign-in, agents, webhooks and public links. The personal Vercel project now serves only routing rules. It sends API, auth, installer, heartbeat, health and internal requests directly to the team API and other requests to the team web project. Merges into either repository’s `master` affect the live pilot.
 
 The existing Supabase database and the single 30-second Cron job are unchanged. Cron still posts to the pilot's /internal/tick. Keep the original pilot origin for passkeys. The restricted database connection, CA and worker token are configured on the production API. Never put them in previews. After a release check /health for both services online, /app, /demo, /status/pilot and /install.sh. Verify the worker heartbeat advances.
 
