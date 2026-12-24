@@ -1,3 +1,4 @@
+import { systems } from './installation';
 import { useState } from 'react';
 import type { ServerSample } from '../shared/contracts';
 import { Pill, Table, time } from '../shared/components';
@@ -61,7 +62,7 @@ export function ServerMetrics({ sample, history, now, live }: {
   const uptime = Math.floor(sample.uptime / 3600);
   return <>
     <div className="telemetry-header">
-      <div><h3>Telemetry</h3><p className="hint">Linux {sample.kernel} · {sample.arch} · Up {uptime}h {Math.floor(sample.uptime / 60) % 60}m</p></div>
+      <div><h3>Telemetry</h3><p className="hint">{systems[sample.os ?? 'linux'].label} {sample.kernel} · {sample.arch} · Up {uptime}h {Math.floor(sample.uptime / 60) % 60}m</p></div>
       <div className="chart-mode" role="group" aria-label="Graph style">
         <button className="button compact" aria-pressed={mode === 'blocks'} onClick={() => setMode('blocks')}>Blocks</button>
         <button className="button compact" aria-pressed={mode === 'line'} onClick={() => setMode('line')}>Line</button>

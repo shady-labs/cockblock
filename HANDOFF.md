@@ -1,12 +1,18 @@
 # Down Bad web handoff
 
+## Cross-platform agent installation
+
+Infrastructure → Add server suggests an OS based on the browser. Choose the actual target machine. Windows uses PowerShell, macOS uses Terminal, and Linux keeps its Docker installer. The desktop commands pin the SHA-256 values of the [agent-v1.0.0 release](https://github.com/shady-labs/cockblock-api/releases/tag/agent-v1.0.0) in src/ui/workspace/installation.ts. Update version and hashes together. Each command embeds a reversible, private enrollment payload. Never log it or include one in a screenshot.
+
+Backend [PR #5](https://github.com/shady-labs/cockblock-api/pull/5) is live. All four public desktop downloads matched the dashboard pins. Local checks passed for nine web tests, the TypeScript build, command generation with a simulated session in both themes and mobile layout, and checksum rejection under PowerShell and zsh. Windows native runtime and login startup on each desktop platform still need on-device confirmation. The OS selector preserves the one-second dashboard polling and chart windows from PR #4. For release, verify /docs#servers, /install.sh and the pilot health endpoint after the frontend merge.
+
 ## Shipping changes
 
 Follow the [pull request workflow](README.md#pull-request-workflow) for every change, including docs. Branch from current `master`, update this handoff before each push and open a PR targeting `master`. Direct pushes, force pushes and deletion of `master` are blocked even for admins. No reviewer approval is required. Run local checks and inspect the Vercel preview before merging.
 
 Check the preview at /demo. After merge, verify the production homepage and demo through the pilot hostname. Confirm the live deployment matches the merge commit. GitHub deletes eligible same-repository source branches automatically. After merge, switch to `master`, pull with `--ff-only` and prune stale remote references with `git fetch --prune`.
 
-## Live telemetry and dashboard theme · local
+## Live telemetry and dashboard theme
 
 - Infrastructure polls `/app/api/servers` once per second while the tab is visible. Requests do not overlap, and navigation aborts an in-flight request. The agent retains its ordinary 30-second reporting interval.
 - Charts support one-, five-, and ten-minute windows based on actual sample timestamps. Blocks mode animates a separate latest-value column once a second between reports. Reduced-motion preferences disable the effect. Line mode shows the real samples.

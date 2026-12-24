@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Choose Windows, macOS or Linux in Infrastructure to copy the matching install command. Server telemetry identifies the reporting OS.
+
 - Poll Infrastructure every second while visible, with one-, five-, and ten-minute chart windows and a separate animated readout for the latest reported value.
 - Extend the purple console accents to cards, tables, section headings, and incident panels throughout the workspace.
 

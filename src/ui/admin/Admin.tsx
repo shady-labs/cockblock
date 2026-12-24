@@ -122,7 +122,7 @@ export default function Admin() {
               <div className="actions">{data.canManageAdmins && !row.suspended && control('grant-admin', row.id)}
                 {control('revoke', row.id)}{control(row.suspended ? 'restore' : 'suspend', row.id)}</div>,
           ] }))} />}
-        {tab === 'fleet' && <Table title="Linux servers" columns={['Server', 'Workspace', 'Agent', 'CPU', 'Memory', 'Disk', 'Last report', 'Manage']}
+        {tab === 'fleet' && <Table title="Servers" columns={['Server', 'Workspace', 'Agent', 'CPU', 'Memory', 'Disk', 'Last report', 'Manage']}
           rows={data.servers.filter(row => match(row, row.workspace)).map((row, index) => ({ id: row.id ?? String(index), cells: [
             row.name, workspaceName(row.workspace), <Pill state={!row.seen ? 'pending' : data.now - Number(row.seen) > 90000 ? 'offline' : 'online'} />,
             row.cpu == null ? '—' : row.cpu + '%', percent(row.used, row.memory), percent(row.disk_used, row.disk), time(row.seen), visit(row.workspace),
