@@ -1,3 +1,4 @@
+import { Textarea } from './controls';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { brandName } from './brand';
@@ -89,7 +90,7 @@ export const time = (value?: number | null) => value ? new Date(Number(value)).t
 export function CopyValue({ label, value }: { label: string; value: string }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [notice, setNotice] = useState('');
-  return <><label>{label}<textarea ref={ref} readOnly value={value} rows={3} /></label>
+  return <><label>{label}<Textarea ref={ref} readOnly value={value} rows={3} /></label>
     <button className="button secondary" onClick={async () => {
       try { await navigator.clipboard.writeText(value); setNotice('Copied'); }
       catch { ref.current?.select(); setNotice('Select and copy this value manually.'); }

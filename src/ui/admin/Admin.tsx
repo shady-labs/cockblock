@@ -1,3 +1,4 @@
+import { Input } from '../shared/controls';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActionForm, Brand, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components';
 import { HttpError, errorMessage, makeRequest } from '../shared/http';
@@ -96,7 +97,7 @@ export default function Admin() {
       </Heading>
       {(error || failure) && <p role="alert">{failure || error}</p>}
       {!data && !error && <Loading />}
-      {tab !== 'overview' && <label>Filter results<input id="search" type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>}
+      {tab !== 'overview' && <label>Filter results<Input id="search" type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>}
       {data && <section id="results">
         {tab === 'overview' && <>
           <div className="god-stats">{[['Users', data.users.length], ['Workspaces', data.workspaces.length], ['Monitors', data.monitors.length],
@@ -153,13 +154,13 @@ export default function Admin() {
         close(); refresh();
       }}>
         {action.kind === 'policy' && selected && <>
-          <label>Monitors<input type="number" name="monitors" min={0} max={100} required defaultValue={selected.monitor_limit} /></label>
-          <label>Servers<input type="number" name="servers" min={0} max={100} required defaultValue={selected.server_limit} /></label>
-          <label>Webhooks<input type="number" name="hooks" min={0} max={25} required defaultValue={selected.hook_limit} /></label>
-          <label className="checkbox"><input type="checkbox" name="agentSignup" defaultChecked={selected.agent_signup} />Allow new agents</label>
-          <label className="checkbox"><input type="checkbox" name="webhookSignup" defaultChecked={selected.webhook_signup} />Allow new webhooks</label>
+          <label>Monitors<Input type="number" name="monitors" min={0} max={100} required defaultValue={selected.monitor_limit} /></label>
+          <label>Servers<Input type="number" name="servers" min={0} max={100} required defaultValue={selected.server_limit} /></label>
+          <label>Webhooks<Input type="number" name="hooks" min={0} max={25} required defaultValue={selected.hook_limit} /></label>
+          <label className="checkbox"><Input type="checkbox" name="agentSignup" defaultChecked={selected.agent_signup} />Allow new agents</label>
+          <label className="checkbox"><Input type="checkbox" name="webhookSignup" defaultChecked={selected.webhook_signup} />Allow new webhooks</label>
         </>}
-        {action.kind === 'capacity' && <label>Maximum accounts<input type="number" name="value" min={0} max={10000} required defaultValue={data.settings.capacity} /></label>}
+        {action.kind === 'capacity' && <label>Maximum accounts<Input type="number" name="value" min={0} max={10000} required defaultValue={data.settings.capacity} /></label>}
         {subject && <p>This account change will appear in the audit log.</p>}
       </ActionForm>
     </Modal>}

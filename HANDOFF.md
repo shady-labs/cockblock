@@ -6,6 +6,12 @@ Follow the [pull request workflow](README.md#pull-request-workflow) for every ch
 
 Check the preview at /demo. After merge, verify the production homepage and demo through the pilot hostname. Confirm the live deployment matches the merge commit. GitHub deletes eligible same-repository source branches automatically. After merge, switch to `master`, pull with `--ff-only` and prune stale remote references with `git fetch --prune`.
 
+## Infrastructure console · local
+
+- Infrastructure lists servers in keyboard-navigable tabs. CPU, memory, disk, and network graphs show the latest agent reports. Blocks are the default and Line is available in the chart switcher. Docker and private checks are expandable sections.
+- The dashboard keeps Quick actions visible and places the rest of the sidebar controls in Workspace tools. Shared console dropdowns use keyboard navigation and CSS positioning under the existing content security policy. Console fields preserve native form validation and autofill. Yellow and purple distinguish actions and telemetry across both themes.
+- The workspace continues to poll API infrastructure data while visible. Demo samples are simulated. The local API remains the PostgreSQL-backed Node process because the Go migration does not yet cover every dashboard route. Verified API and worker health, the frontend build, all seven Node tests, and Chrome checks for server tabs, updating demo samples, chart switching, disclosures, monitor creation, and mobile overflow. Changes are local.
+
 ## Down Bad branding and console theme
 
 The web app uses Down Bad branding, a pixel mark, Geist Mono, square status signals, and the same console tokens across the landing page, workspace, and public surfaces. Graphite is the default for fresh browser sessions. Saved preferences and public status page themes are respected. API and agent identifiers retain compatibility.

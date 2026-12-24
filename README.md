@@ -17,6 +17,10 @@ Visit [the homepage](http://localhost:3000/), [interactive demo](http://localhos
 
 For real sessions start the API with PostgreSQL on port 4388. Open [the dashboard](http://localhost:3000/app). Set `OVERLINE_API_ORIGIN` on the web server to override the default `http://127.0.0.1:4388`. When using a local file, copy `.env.example` to `.env.local` and run `npm run build` followed by `node --env-file=.env.local src/index.mjs`. Configure the API to trust the exact browser origin. Never place credentials in the API origin or browser bundle.
 
+## Infrastructure console
+
+Select a server from the tabs in **Infrastructure**. Telemetry refreshes while the dashboard is visible. Switch between **Blocks** and **Line**, and expand **Docker** or **Private checks** to inspect the latest report. The demo simulates incoming samples. A real workspace displays data from its Linux agents.
+
 ## Repository structure
 
 | Path | Responsibility |

@@ -1,3 +1,4 @@
+import { Dropdown, Option, Input } from '../shared/controls';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components';
 import type { Check, List, Monitor } from '../shared/contracts';
@@ -38,19 +39,19 @@ function MonitorForm({ item, pilot, demo, close, save }: {
     published: data.has('published'), paused: data.has('paused'),
     ...(type === 'heartbeat' ? {} : { target: field(data, 'target') }),
   })}>
-    <label>Name<input name="name" required maxLength={80} defaultValue={item?.name} placeholder="Production API" /></label>
-    {!item && <label>Monitor type<select value={type} onChange={event => setType(event.target.value as Monitor['type'])}>
-      {Object.entries(monitorTypes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-    </select></label>}
-    {type !== 'heartbeat' && <label>Endpoint<input name="target" required maxLength={400} defaultValue={item?.target ?? ''}
+    <label>Name<Input name="name" required maxLength={80} defaultValue={item?.name} placeholder="Production API" /></label>
+    {!item && <label>Monitor type<Dropdown value={type} onValueChange={value => setType(value as Monitor['type'])}>
+      {Object.entries(monitorTypes).map(([key, label]) => <Option key={key} value={key}>{label}</Option>)}
+    </Dropdown></label>}
+    {type !== 'heartbeat' && <label>Endpoint<Input name="target" required maxLength={400} defaultValue={item?.target ?? ''}
       placeholder={type === 'tcp' ? 'example.com:443' : 'https://example.com/health'} /></label>}
     {demo && <p className="hint">Demo checks use sample data.</p>}
     <div className="two-fields">
-      <label>Interval in seconds<input name="intervalSeconds" type="number" min={min} max={86400} required defaultValue={item?.intervalSeconds ?? Math.max(60, min)} /></label>
-      <label>Failures before alert<input name="failureThreshold" type="number" min={1} max={10} required defaultValue={item?.failureThreshold ?? 2} /></label>
+      <label>Interval in seconds<Input name="intervalSeconds" type="number" min={min} max={86400} required defaultValue={item?.intervalSeconds ?? Math.max(60, min)} /></label>
+      <label>Failures before alert<Input name="failureThreshold" type="number" min={1} max={10} required defaultValue={item?.failureThreshold ?? 2} /></label>
     </div>
-    <label className="checkbox"><input name="published" type="checkbox" defaultChecked={item?.published} />Show on the public status page</label>
-    {item && <label className="checkbox"><input name="paused" type="checkbox" defaultChecked={item.paused} />Pause checks</label>}
+    <label className="checkbox"><Input name="published" type="checkbox" defaultChecked={item?.published} />Show on the public status page</label>
+    {item && <label className="checkbox"><Input name="paused" type="checkbox" defaultChecked={item.paused} />Pause checks</label>}
   </ActionForm>;
 }
 

@@ -1,3 +1,4 @@
+import { Dropdown, Option, Input } from '../shared/controls';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components';
 import type { Delivery, List, Monitor, Webhook } from '../shared/contracts';
@@ -13,24 +14,24 @@ const events: Record<string, string> = {
 export function AlertForm({ api, demo, monitors, infrastructure, close, saved }: Pick<FeatureProps, 'api' | 'demo'> & {
   monitors: Monitor[]; infrastructure?: boolean; close(): void; saved(): void;
 }) {
-  const [source, setSource] = useState(infrastructure ? 'servers' : '');
+  const [source, setSource] = useState(infrastructure ? 'servers' : 'all-monitors');
   return <ActionForm label="Create alert" close={close} submit={async data => {
     await api('/webhooks', 'POST', {
       name: field(data, 'name'), url: demo ? undefined : field(data, 'url'),
-      monitorId: source === 'servers' ? null : source || null,
+      monitorId: source === 'servers' || source === 'all-monitors' ? null : source,
       event: source === 'servers' ? 'infrastructure' : field(data, 'event'),
     });
     saved(); close();
   }}>
-    <label>Name<input name="name" maxLength={80} required placeholder="On-call notification" /></label>
+    <label>Name<Input name="name" maxLength={80} required placeholder="On-call notification" /></label>
     {demo ? <p className="hint">Webhook deliveries are simulated.</p> :
-      <label>Webhook URL<input name="url" type="url" required placeholder="https://example.com/webhook" /></label>}
-    <label>Source<select value={source} onChange={event => setSource(event.target.value)}>
-      {!infrastructure && <option value="">All monitors</option>}<option value="servers">All servers</option>
-      {monitors.map(monitor => <option key={monitor.id} value={monitor.id}>{monitor.name}</option>)}
-    </select></label>
+      <label>Webhook URL<Input name="url" type="url" required placeholder="https://example.com/webhook" /></label>}
+    <label>Source<Dropdown value={source} onValueChange={setSource}>
+      {!infrastructure && <Option value="all-monitors">All monitors</Option>}<Option value="servers">All servers</Option>
+      {monitors.map(monitor => <Option key={monitor.id} value={monitor.id}>{monitor.name}</Option>)}
+    </Dropdown></label>
     {source === 'servers' ? <p className="hint">Notify when a server goes offline, usage reaches 90%, or a private check or container fails.</p> :
-      <label>Events<select name="event">{['both', 'down', 'recovery'].map(event => <option key={event} value={event}>{events[event]}</option>)}</select></label>}
+      <label>Events<Dropdown name="event" defaultValue="both">{['both', 'down', 'recovery'].map(event => <Option key={event} value={event}>{events[event]}</Option>)}</Dropdown></label>}
   </ActionForm>;
 }
 

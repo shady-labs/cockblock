@@ -94,3 +94,56 @@
   .react-rail-actions { padding-top: .35rem; }
   .react-rail-actions .button { font-size: .7rem; }
 }
+
+.rail-menu summary, .service-stack summary { cursor: pointer; padding: .55rem .65rem; color: var(--text); }
+.rail-menu summary:hover, .service-stack summary:hover { background: var(--console-purple-panel); }
+.rail-menu-body { display: grid; gap: .35rem; padding-block: .35rem; }
+.rail-menu-body > a:not(.button) { font-size: .75rem; padding: .45rem; color: var(--muted); }
+.server-tabs {
+  display: flex;
+  overflow-x: auto;
+  gap: .35rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1rem;
+  padding: .2rem .2rem .45rem;
+}
+.server-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  flex: none;
+  padding: .65rem;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--panel);
+}
+.server-tabs button[aria-selected="true"] {
+  color: var(--text);
+  background: var(--console-purple-panel);
+  border-color: var(--console-purple);
+  box-shadow: inset 0 -2px var(--action-fill);
+}
+.telemetry-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .7rem; margin-top: 1.25rem; }
+.telemetry-header h3 { font-size: 1rem; }
+.chart-mode { display: flex; gap: .3rem; }
+.chart-mode button { background: var(--panel); color: var(--muted); border: 1px solid var(--line); }
+.chart-mode button[aria-pressed="true"] { color: var(--text); background: var(--console-purple-panel); border-color: var(--console-purple); }
+.telemetry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-block: .8rem; }
+.react-dashboard .metric-tile { margin: 0; padding: .9rem; min-width: 0; }
+.metric-tile header, .metric-tile footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .35rem .6rem; }
+.metric-tile header strong { color: var(--console-purple); font-size: clamp(1.1rem, 3vw, 1.6rem); }
+.metric-tile footer { font-size: .72rem; color: var(--muted); }
+.metric-plot { display: block; width: 100%; height: 6rem; margin: .65rem 0; }
+.block-idle { fill: var(--surface); }
+.block-lit { fill: var(--console-purple); }
+.metric-tile:nth-child(even) .block-lit, .metric-blocks.is-latest .block-lit { fill: var(--action-fill); }
+.metric-line polyline { fill: none; stroke: var(--console-purple); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.metric-blocks.is-latest .block-lit { animation: pixel-drop 360ms steps(4, end) both; transform-box: fill-box; transform-origin: bottom; }
+@keyframes pixel-drop { from { opacity: .45; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .metric-blocks.is-latest .block-lit { animation: none; } }
+.service-stack details { border: 1px solid var(--line); background: var(--panel); margin-top: .5rem; }
+.service-stack summary { padding: .8rem; }
+.service-stack summary span { margin-inline-start: .75rem; color: var(--muted); font-size: .75rem; }
+.service-stack details[open] summary { border-bottom: 1px solid var(--line); background: var(--console-purple-panel); }
+.service-stack .card { border: 0; box-shadow: none; margin: 0; }
+@media (max-width: 600px) { .telemetry-grid { grid-template-columns: minmax(0, 1fr); } }
