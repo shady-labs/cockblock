@@ -64,6 +64,7 @@ export interface Service {
   state: string;
   source?: string;
   daily?: Record<number, number>;
+  windows?: {days:number; until:number; total:number; passing:number; buckets:{slot:number;total:number;passing:number;degraded:boolean}[]}[];
   uptime?: number;
 }
 
@@ -173,4 +174,14 @@ export interface AdminOverview {
 
 export interface DemoSource {
   request(path: string, method?: Method, payload?: object): unknown;
+}
+
+export interface MonitorAnalytics {
+  until:number; width:number; slots:number; total:number; passing:number;
+  average:number|null; min:number|null; max:number|null; p95:number|null; p99:number|null;
+  buckets:RadarBucket[];
+}
+export interface MetricHistory {
+  until:number; width:number; slots:number;
+  items:{time:number;count:number;sums:number[];peaks:number[]}[];
 }

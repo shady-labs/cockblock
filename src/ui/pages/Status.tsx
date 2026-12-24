@@ -1,4 +1,7 @@
-import { BlockGraph } from '../shared/BlockGraph';
+import { useCallback, useEffect, useState } from 'react';
+import { Chart, Ranges, type Point } from '../shared/charts/Chart';
+import { useResource } from '../shared/useResource';
+import { HttpError, makeRequest } from '../shared/http';
 import type { StatusSnapshot, Service, Incident } from '../shared/contracts';
 import { stateNames } from '../shared/components';
 
@@ -20,22 +23,31 @@ function percentage(value: number) {
   return value === 100 ? '100%' : value > 99.995 ? '>99.99%' : value.toFixed(2) + '%';
 }
 
-function History({ item, today }: { item: Service; today: number }) {
-  const days = Array.from({ length: 90 }, (_, index) => today - 89 + index);
-  const values = days.map(day => item.daily?.[day]);
+const request = makeRequest();
+const utc = (time:number) => new Date(time).toISOString().slice(0,16).replace('T',' ')+' UTC';
+
+function History({ item, today, days }: { item: Service; today:number; days:number }) {
+  const w = item.windows?.find(entry=>entry.days===days);
+  const count = days===1 ? 24 : days===7 ? 28 : days;
+  const width = days*dayMs/count;
+  const start = w ? w.until-days*dayMs : (today-days+1)*dayMs;
+  const points = Array.from({length:count},(_,slot):Point=>{
+    const bin = w?.buckets.find(b=>b.slot===slot);
+    const legacy = !item.windows && days===90;
+    const value = bin ? 100*bin.passing/bin.total : legacy ? item.daily?.[today-89+slot] : undefined;
+    const time = start+slot*width;
+    return {
+      level:value==null?null:value===100?10:Math.max(1,10-Math.ceil(10*Math.sqrt(1-value/100))),
+      tone:bin && bin.passing<bin.total || value===0?'down':bin?.degraded || value!=null && value<100?'degraded':'healthy',
+      stamp:legacy?dateLabel.format(time)+' UTC':utc(time)+' – '+utc(time+width),
+      rows:value==null?[['History','No checks']]:bin?[['Uptime',percentage(value)],['Checks',bin.total],['Failed',bin.total-bin.passing]]:[['Uptime',percentage(value)]],
+    };
+  });
+  const uptime=w?100*w.passing/w.total:days===90?item.uptime:null;
   return <>
-    <div className="history" aria-label={item.name + ' daily uptime'}>
-      <BlockGraph columns={values.map(value => ({
-        // Keep small interruptions visible and leave unmeasured days blank.
-        level: value == null ? null : value === 100 ? 10 : Math.max(1, 10 - Math.ceil(10 * Math.sqrt(1 - value / 100))),
-        tone: value === 0 ? 'down' : value != null && value < 100 ? 'degraded' : 'healthy',
-      }))} />
-      {days.map((day, index) => <i key={day} data-info={dateLabel.format(day * dayMs) + ' UTC · ' +
-        (values[index] == null ? 'No checks' : percentage(values[index]) + ' uptime')} />)}
-      <span hidden aria-hidden="true" />
-    </div>
-    <div className="history-scale"><span>{dateLabel.format(days[0] * dayMs)}</span>
-      <strong>{item.uptime == null ? 'No check history' : percentage(item.uptime) + ' uptime'}</strong><span>Today</span></div>
+    <Chart key={days} points={points} label={item.name+' uptime'} className="history"/>
+    <div className="history-scale"><span>{dateLabel.format(start)}</span>
+      <strong>{uptime==null?'No check history':percentage(uptime)+' uptime'}</strong><span>Today</span></div>
   </>;
 }
 
@@ -68,7 +80,19 @@ function Notice({ item, affected }: { item: Incident; affected?: string }) {
   </article>;
 }
 
-export function Status({ page, slug }: { page: StatusSnapshot; slug: string }) {
+export function Status({ page:initial, slug }: { page: StatusSnapshot; slug: string }) {
+  const [days,setDays] = useState(90);
+  const load = useCallback((signal:AbortSignal)=>request<StatusSnapshot>('/status/'+encodeURIComponent(slug)+'/data?history=1','GET',undefined,signal).catch(error=>{
+    if(error instanceof HttpError && error.status===404)return null;
+    throw error;
+  }),[slug]);
+  const {data,error}=useResource(load,0,30000);
+  const page=data ?? initial;
+  useEffect(()=>{
+    document.documentElement.dataset.theme=page.theme;
+    document.title=page.title+' · Service status';
+  },[page]);
+  if(data===null)return <main><h1>Page unavailable</h1></main>;
   const timestamp = Date.parse(page.updatedAt);
   const today = Math.floor(timestamp / dayMs);
   const [tone, headline] = summary(page);
@@ -80,7 +104,7 @@ export function Status({ page, slug }: { page: StatusSnapshot; slug: string }) {
     <Notice key={item.id ?? index} item={item} affected={item.componentId ? names.get(item.componentId) : undefined} />;
   return <main>
     <header>
-      <div className="row eyebrow"><span>Service status</span><div>Snapshot <Timestamp time={timestamp} /></div></div>
+      <div className="row eyebrow"><span>Service status</span><div>{error ? "Stale · retrying" : data ? "Live" : "Snapshot"} <Timestamp time={timestamp} /></div></div>
       <h1 className="page-heading">{page.title}</h1>
       {page.description && <p>{page.description}</p>}
     </header>
@@ -100,14 +124,15 @@ export function Status({ page, slug }: { page: StatusSnapshot; slug: string }) {
     </section>}
     <section>
       <h2 className="card-title row">Services
-        {page.components.some(item => item.source !== 'manual') && <small>90 days · UTC</small>}
+        {page.components.some(item => item.source !== 'manual') && <small>{days===1 ? "24 hours" : days+" days"} · UTC</small>}
       </h2>
+      {page.components.some(i=>i.source!=='manual') && <Ranges options={[[1,'24h'],[7,'7d'],[30,'30d'],[90,'90d']]} value={days} onChange={setDays}/>}
       {page.components.length ? <ul>{page.components.map(item =>
         <li className="component" key={item.id}>
           <div className="row"><strong>{item.name}</strong>
             <span className={'pill ' + item.state}>{item.state === 'down' ? 'Unavailable' : stateNames[item.state] ?? item.state}</span>
           </div>
-          {item.source !== 'manual' && <History item={item} today={today} />}
+          {item.source !== 'manual' && <History item={item} today={today} days={days} />}
         </li>)}</ul> : <p>No services published.</p>}
     </section>
     <section>

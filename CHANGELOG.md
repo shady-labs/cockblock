@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Share lightweight stack inspection across charts. Add monitor percentiles, tiered infrastructure history, separate network directions, persistent Infrastructure style and public uptime windows with automatic refresh.
+
 - Default to Live and show range-specific historical graphs with interval coverage and hover, touch and keyboard inspection.
 
 - Drive the homepage hero with the live gateway. Show check ages and due times, animate new readings and cancel abandoned radar requests.

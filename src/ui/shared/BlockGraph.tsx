@@ -16,9 +16,10 @@ type Column = {
 const stacks = Array.from({ length: 11 }, (_, count) =>
   Array.from({ length: count }, (_, row) => 'M0 ' + (45 - row * 5) + 'h6v4H0Z').join(''));
 
-export function BlockGraph({ columns, label, className = '', animate = false }: {
+export function BlockGraph({ columns, label, active, className = '', animate = false }: {
   columns: Column[];
   label?: string;
+  active?: number;
   className?: string;
   animate?: boolean;
 }) {
@@ -29,7 +30,7 @@ export function BlockGraph({ columns, label, className = '', animate = false }: 
       const latest = index === columns.length - 1;
       const count = Math.min(10, Math.max(0, Math.ceil(level)));
       return <g key={key ?? index} transform={'translate(' + index * 8 + ' 0)'}
-        className={latest ? 'is-latest' + (animate ? ' drop' : '') : undefined} data-tone={tone}>
+        className={latest ? 'is-latest' + (animate ? ' drop' : '') : undefined} data-tone={tone} opacity={active !== undefined && index !== active ? .53 : undefined}>
         {title && <title>{title}</title>}
         <path className="block-idle" d={stacks[10]} />
         <path className="block-lit" d={stacks[count]} />

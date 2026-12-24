@@ -16,7 +16,7 @@ await Promise.all([
       home: 'src/ui/styles/home.css',
       status: 'src/ui/styles/status.css',
       workspace: 'src/ui/styles/workspace.css',
-      'status-history': 'src/ui/pages/status-history.ts',
+      'status-history': 'src/ui/pages/status-history.tsx',
       'geist-mono-LICENSE': 'src/ui/assets/geist-mono-LICENSE.txt',
       'down-bad': 'src/ui/assets/down-bad.svg',
     },

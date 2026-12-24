@@ -22,3 +22,11 @@ test('the theme initializer can run as a classic script before hydration', () =>
   const source = readFileSync('public/assets/theme-init.js','utf8');
   assert.doesNotMatch(source, /\b(import|export)\b/);
 });
+
+test('interactive product charts share the same inspection controls', () => {
+  for(const file of ['pages/RadarChart','pages/Status','workspace/MonitorAnalytics','workspace/ServerMetrics']){
+    const source=readFileSync('src/ui/'+file+'.tsx','utf8');
+    assert.ok(source.includes('shared/charts/Chart'),file);
+    assert.doesNotMatch(source, /<title>|onPointerMove=/);
+  }
+});

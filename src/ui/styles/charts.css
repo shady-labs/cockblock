@@ -1,0 +1,12 @@
+.inspect-chart {position:relative;min-width:0;cursor:crosshair;touch-action:pan-y}
+.inspect-chart>svg {display:block;width:100%;height:100%}
+.inspect-chart:focus-visible,.time-picker button:focus-visible {outline:2px solid var(--action-fill);outline-offset:3px}
+.reading-tip {margin:0;inset:auto;box-sizing:border-box;position:fixed;z-index:10000;pointer-events:none;width:max-content;min-width:min(11.5rem,85vw);max-width:calc(100vw - 16px);padding:.65rem .85rem;color:var(--text);background:var(--panel);border:1px solid var(--line-strong);box-shadow:var(--glass-shadow);font:500 .74rem/1.55 var(--mono);font-variant-numeric:tabular-nums;text-align:left}
+.reading-tip strong {display:block;font-size:.73rem;margin-bottom:.36rem}
+.reading-tip div {display:flex;gap:1rem;justify-content:space-between}
+.reading-tip div span {color:var(--muted)}
+.reading-tip div b {font-weight:600;text-align:right}
+.time-picker {display:flex;flex-wrap:wrap;gap:.25rem}
+.time-picker button {background:var(--panel);color:var(--muted);border:1px solid var(--line);padding:.45rem .6rem;font:inherit;font-size:.75rem;cursor:pointer}
+.time-picker button[aria-pressed=true] {color:var(--action-ink);background:var(--action-fill);font-weight:700}
+@media(prefers-reduced-motion:no-preference){.inspect-chart g {transition:opacity .12s}}

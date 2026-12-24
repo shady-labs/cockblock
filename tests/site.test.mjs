@@ -54,9 +54,9 @@ test('public renderer escapes titles and displays history only for monitored ser
   assert.doesNotMatch(manual,/data-info=/);
   const day = Math.floor(Date.now()/86400000);
   const chart = statusHtml({...page,theme:'light',components:[{name:'API',state:'down',daily:{[day]:98},uptime:98}]},'pilot');
-  assert.equal(chart.match(/data-info=/g).length,90);
-  assert.match(chart,/UTC · No checks/);
-  assert.match(chart,/UTC · [0-9.]+% uptime/);
+  assert.match(chart,/aria-valuemax="90"/);
+  assert.match(chart,/role="slider"/);
+  assert.match(chart,/UTC, Uptime [0-9.]+%/);
   assert.match(chart,/viewBox="0 0 720 50"/);
   assert.equal(chart.match(/class="block-lit"/g).length, 1);
   assert.match(chart,/data-tone="degraded"/);
@@ -72,12 +72,12 @@ test('status prioritizes open notices and links to collapsed resolved timelines'
   const html = statusHtml({...page, incidents: [
     {id:'old', title:'Earlier outage', state:'resolved', updates:[early]},
     {id:'current', title:'Current outage', state:'identified', impact:'major', updates:[early, later]}
-  ]},'pilot');
+  ]},'pilot').replaceAll('<!-- -->','');
   assert.match(html, /Service disruption/);
   assert.match(html, /1 active incident/);
   assert.match(html, /href="#incident-current"/);
   assert.match(html, /Active incidents.*Latest message.*First message.*Services.*Incident history.*id="incident-old".*<details>/s);
-  assert.equal(html.split('Current outage').length, 2);
+  assert.equal(html.slice(html.indexOf('<main')).split('Current outage').length, 2);
 });
 
 test('paused checks prevent an all-clear and empty pages stay neutral', () => {
@@ -176,4 +176,15 @@ test('abandoning a radar poll cancels the pending upstream request', {timeout:50
   await assert.rejects(pending, {name:'AbortError'});
   await stopped.promise;
   assert.equal(await (await fetch(site+'/health')).text(), 'ok');
+});
+
+test('public status keeps the 90-day default, supports shorter ranges and escapes hydration content', () => {
+  const html=statusHtml({...page,title:'<script>sample</script>',components:[
+    {id:'one',name:'API',state:'operational',windows:[{days:90,until:1800000000000,total:4,passing:3,buckets:[{slot:89,total:4,passing:3,degraded:false}]}]}
+  ]},'pilot');
+  assert.match(html,/aria-pressed="true">90d/);
+  for (const range of ['24h','7d','30d']) assert.ok(html.includes('>'+range+'</button>'));
+  assert.match(html,/75.00%/);
+  assert.doesNotMatch(html,/<script>sample/);
+  assert.match(html,/type="module" src="\/assets\/status-history.js"/);
 });

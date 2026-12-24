@@ -14,7 +14,7 @@ function documentPage(title: string, body: ReactNode, options: {
   page?: PageKind; theme?: Theme; styles?: string[]; noindex?: boolean; guide?: boolean; status?: boolean; appOrigin?: string;
 } = {}) {
   const theme = options.theme ?? 'graphite';
-  const render = options.page === 'home' ? renderToString : renderToStaticMarkup;
+  const render = options.page === 'home' || options.status ? renderToString : renderToStaticMarkup;
   return '<!doctype html>' + render(
     <html lang="en" data-theme={theme}>
       <head>
@@ -24,11 +24,11 @@ function documentPage(title: string, body: ReactNode, options: {
         {options.page === 'home' && <meta name="description" content={brandTagline} />}
         {options.page === 'home' && <link rel="license" href="/assets/geist-mono-LICENSE.txt" />}
         {options.noindex && <meta name="robots" content="noindex,nofollow" />}
-        {options.status && <meta httpEquiv="refresh" content="60" />}
+        {options.status && <noscript><meta httpEquiv="refresh" content="60" /></noscript>}
         <link rel="stylesheet" href="/assets/theme.css" />
         {(options.styles ?? []).map(style => <link key={style} rel="stylesheet" href={'/assets/' + style + '.css'} />)}
         {!options.status && <script src="/assets/theme-init.js" />}
-        {options.status && <script src="/assets/status-history.js" defer />}
+        {options.status && <script type="module" src="/assets/status-history.js" />}
         {options.page && <script type="module" src="/assets/main.js" />}
       </head>
       <body data-app-origin={options.appOrigin} data-surface={options.status ? 'status' : options.guide ? 'guide' : options.page} className={options.guide ? 'guide' : options.page === 'admin' ? 'god' : undefined} data-demo={options.page === 'demo' ? '' : undefined}>
@@ -60,6 +60,6 @@ export function helpHtml(page: 'docs' | 'changelog') {
 }
 
 export function statusHtml(page: StatusSnapshot, slug: string) {
-  return documentPage(page.title + ' · Service status', <Status page={page} slug={slug} />,
+  return documentPage(page.title + ' · Service status', <div id="status-root" data-snapshot={JSON.stringify(page)} data-slug={slug}><Status page={page} slug={slug} /></div>,
     { theme: page.theme === 'graphite' ? 'graphite' : 'light', styles: ['status'], status: true });
 }

@@ -179,3 +179,12 @@
 .react-dashboard .data-table tbody tr:hover { background: var(--console-purple-panel); }
 .react-dashboard .incident-entry { border-inline-start: 2px solid var(--console-purple); }
 .telemetry-window { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .85rem; margin-top: .75rem; }
+
+.monitor-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:1rem 0}
+.monitor-stats div {padding:.55rem;background:var(--panel)}
+.monitor-stats dt {font-size:.72rem;color:var(--muted)}
+.monitor-stats dd {margin:0;font-weight:700}
+.telemetry-window {margin-bottom:1rem}
+.metric-tile footer {flex-wrap:wrap;gap:.3rem}
+
+@media(max-width:32rem){.monitor-stats {grid-template-columns:repeat(2,minmax(0,1fr))}}

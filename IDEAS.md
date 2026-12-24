@@ -13,7 +13,6 @@ Start with the problem a visitor or operator has. This is a working list, not a 
 - **Custom domains and branding.** Verify domain ownership, provision HTTPS and preview a logo and support link in both themes. Preserve the original page URL.
 - **Service groups and regions.** Group related services and let visitors filter by location. Keep page-wide incidents visible across filters.
 - **Incident archive.** Give each incident its own permanent page with duration, postmortem link and searchable history beyond the current snapshot.
-- **Freshness while watching.** Offer automatic refresh with a stale-data warning on failure. Preserve keyboard focus, expanded timelines and the last successful snapshot.
 - **Shareable reliability reports.** Compare monthly availability against a target. Report sample coverage and gaps separately so missing data can’t inflate confidence.
 - **Embeddable badge.** Let a team display one service’s health in a README or app and link directly to the status page. Show an unknown state when stale.
 
@@ -25,6 +24,8 @@ Start with the problem a visitor or operator has. This is a working list, not a 
 - **API and MCP access.** Start with workspace-scoped, revocable read access for listing monitors and incidents. Require explicit permissions and audit entries before adding writes.
 
 ## Shipped
+
+- Sprint 3.5 brings shared chart inspection, monitor analytics, infrastructure trends and refreshing public uptime windows. [API PR #15](https://github.com/shady-labs/cockblock-api/pull/15).
 
 - Compare radar response times across Live, 24h, 7d, 30d and 90d. [History API](https://github.com/shady-labs/cockblock-api/pull/14).
 

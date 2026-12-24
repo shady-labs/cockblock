@@ -30,6 +30,7 @@ export function Documentation() {
 <p>{"The hosted checker requires a publicly reachable destination for HTTP and TCP. For a private VPS, use the outbound "}<a href={"#servers"}>{"agent"}</a>{" to track resource usage and run "}<a href={"#private"}>{"private checks"}</a>{"."}</p>
 <p>{"Choose the interval and number of consecutive failures before an alert. Pilot accounts start with up to three monitors and a two-minute minimum interval. Save and open "}<strong>{"Details"}</strong>{" to inspect recent checks. The newest check is on the right."}</p>
 </section>
+<p>Open Details for uptime, successful and failed checks and latency statistics. P95 and P99 show the response times that 95% and 99% of measured checks completed within. Choose Live or a historical interval up to 90 days.</p>
 <section><h2>Who can see a monitor?</h2><p>Check the label under the monitor name. Private checks stay in your workspace. Public checks can appear on your status page, on radar or on both. Only selected pilot checks qualify for radar. Removing one from the status page can leave it on radar. Pause it to remove it from radar after the feed refreshes.</p></section>
 <section id={"servers"}>
 <h2>Connect a machine</h2>
@@ -50,7 +51,7 @@ export function Documentation() {
 <h3>Linux · Shell</h3>
 <p>Use curl and Docker on the target machine. Docker Hub must be reachable. The <a href="/install.sh">installer</a> builds a read-only container with host networking and automatic restart. Disk usage refers to the volume containing <code>~/.overline-disk</code>. Docker administrators can inspect the reporting token.</p>
 <h3>Check reports</h3>
-<p>{"Return to Infrastructure and select the server. Blocks shows the last 24 reports. CPU, RAM and disk turn purple at 70% and coral at 90%. Yellow means normal. These colors do not change alert settings. Network rates stay gray because the agent does not report link capacity. Switch to Line or select a time window below the charts. Infrastructure checks for new reports every five seconds while visible and retains the last 60 reports, normally 30 minutes. Check CPU, RAM, disk usage, and combined network traffic. Network totals include virtual interfaces, so bridged traffic can be counted twice."}</p>
+<p>{"Return to Infrastructure and select the server. Blocks shows the last 24 reports. CPU, RAM and disk turn purple at 70% and coral at 90%. Yellow means normal. These colors do not change alert settings. Network rates stay gray because the agent does not report link capacity. Switch to Line or select a window up to 90 days. Your browser remembers the chart style. Historical stacks show averages and peak severity. Infrastructure checks for new reports every five seconds while visible and retains the last 60 reports, normally 30 minutes. Check CPU, RAM, disk usage, and inbound and outbound network traffic. Network totals include virtual interfaces, so bridged traffic can be counted twice."}</p>
 <h3>{"Read the server state"}</h3>
 <ul>
 <li><strong>{"Waiting"}</strong>{" means the first report has yet to arrive. Check outbound HTTPS and confirm the agent is running. On Linux use "}<code>{"docker logs overline-agent"}</code>{" to inspect logs."}</li>
@@ -89,7 +90,7 @@ export function Documentation() {
 <li>{"In "}<strong>{"Page settings"}</strong>{", edit the title and description, choose Light or Graphite, and check "}<strong>{"Publish this status page"}</strong>{". Save and use "}<strong>{"Open status page"}</strong>{" to copy the URL for visitors."}</li>
 <li>{"Choose "}<strong>{"Post incident"}</strong>{" for an outage or maintenance. Select an affected component and write a public message. Use "}<strong>{"Details"}</strong>{" to add updates and resolve it. Update a manual component’s status separately."}</li>
 </ol>
-<p>{"Each public stack represents one UTC day. Shorter stacks indicate interruptions. Yellow means all checks passed, purple means some failed, and a coral bottom block means all completed checks failed. Hover, tap, or use the arrow keys to inspect a UTC day. Gaps mean no completed checks. The overall percentage uses all completed samples from the last 90 days."}</p>
+<p>Select 24h, 7d, 30d or 90d on the public page. Each stack shows an hourly, six-hour or daily interval in UTC. Yellow means healthy, purple means degraded and coral marks failed checks. Empty intervals have no readings. Inspect a stack for check counts and uptime. The page refreshes every 30 seconds and marks stale snapshots.</p>
 </section>
 <section id={"mcp"}>
 <h2>{"Model Context Protocol (MCP)"}</h2>
