@@ -12,7 +12,7 @@ type Dialog = 'add' | 'remove' | 'alert' | { name: string; command: string };
 
 export default function Infrastructure({ api, demo, revision, command, consumeCommand }: FeatureProps) {
   const load = useCallback((signal: AbortSignal) => api<List<Server>>('/servers', 'GET', undefined, signal), [api]);
-  const { data, error, refresh } = useResource(load, revision);
+  const { data, error, receivedAt, refresh } = useResource(load, revision, 1000);
   const [selection, setSelection] = useState<string>();
   const [dialog, setDialog] = useState<Dialog>();
   useEffect(() => {
@@ -51,11 +51,12 @@ export default function Infrastructure({ api, demo, revision, command, consumeCo
       </div>
       <div id="server-telemetry" role="tabpanel" aria-labelledby={'server-tab-' + selected.id}>
         <header className="server-heading">
-          <div><h2>{selected.name}</h2>{sample && <p className="hint">Last report {time(sample.time)}</p>}</div>
+          <div><h2>{selected.name}</h2>{sample && <p className="hint">Last agent report {time(sample.time)}</p>}</div>
           <div className="actions"><button className="button secondary compact" onClick={() => setDialog('alert')}>Set up alerts</button>
             <button className="button quiet compact" onClick={() => setDialog('remove')}>Remove server</button></div>
         </header>
-        {sample ? <ServerMetrics sample={sample} history={selected.history} /> : <p className="hint">Waiting for the Linux agent’s first report.</p>}
+        {sample ? <ServerMetrics sample={sample} history={selected.history} now={receivedAt ?? sample.time}
+          live={!error && selected.state !== 'offline'} /> : <p className="hint">Waiting for the Linux agent’s first report.</p>}
       </div>
     </section>}
     {dialog === 'add' && <Modal title={demo ? 'Add simulated server' : 'Add server'} close={close}>

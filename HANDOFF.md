@@ -6,6 +6,12 @@ Follow the [pull request workflow](README.md#pull-request-workflow) for every ch
 
 Check the preview at /demo. After merge, verify the production homepage and demo through the pilot hostname. Confirm the live deployment matches the merge commit. GitHub deletes eligible same-repository source branches automatically. After merge, switch to `master`, pull with `--ff-only` and prune stale remote references with `git fetch --prune`.
 
+## Live telemetry and dashboard theme · local
+
+- Infrastructure polls `/app/api/servers` once per second while the tab is visible. Requests do not overlap, and navigation aborts an in-flight request. The agent retains its ordinary 30-second reporting interval.
+- Charts support one-, five-, and ten-minute windows based on actual sample timestamps. Blocks mode animates a separate latest-value column once a second between reports. Reduced-motion preferences disable the effect. Line mode shows the real samples.
+- Applied the yellow, graphite, and purple treatment to shared workspace headings, cards, tables, and incident panels. No API or database changes. A clean build and seven tests passed. Chrome verified polling in a signed-in disposable workspace, where two reports submitted through the agent endpoint changed CPU from 37% to 61% without a reload.
+
 ## Infrastructure console · local
 
 - Infrastructure lists servers in keyboard-navigable tabs. CPU, memory, disk, and network graphs show the latest agent reports. Blocks are the default and Line is available in the chart switcher. Docker and private checks are expandable sections.
