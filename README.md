@@ -25,7 +25,11 @@ In **Infrastructure → Add server**, choose the target OS. Windows uses PowerSh
 
 [Light setup preview](docs/agent/light.png) · [Graphite setup preview](docs/agent/graphite.png)
 
-Select a server from the tabs in **Infrastructure**. The visible dashboard checks for new agent reports every five seconds. The agent normally sends one report every 30 seconds. Switch between **Bars** and **Line** and choose a **1**, **5**, or **10 minute** window ending at the latest report. The default window is five minutes. Each bar represents one report, and the chart stays still until new data arrives. Expand **Docker** or **Private checks** to inspect the latest report. The demo simulates incoming samples. A real workspace displays data from its agents.
+Select a server from the tabs in **Infrastructure**. The visible dashboard checks for new agent reports every five seconds. The agent normally sends one report every 30 seconds. Switch between **Blocks** and **Line** and choose a **1**, **5**, or **10 minute** window ending at the latest report. The default window is five minutes. The ten-row grid fills the chart edge to edge. Each report spans an equal width and may cover several tiles. The separate yellow column shows the latest reading and drops into place when a report arrives. Hover over any historical stack for its timestamp and value.
+
+[Light graphs](docs/telemetry/light.png) · [Graphite graphs](docs/telemetry/graphite.png)
+
+Expand **Docker** or **Private checks** to inspect the latest report. The demo simulates incoming samples. A real workspace displays data from its agents.
 
 ## Repository structure
 

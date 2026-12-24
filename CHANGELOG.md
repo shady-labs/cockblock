@@ -1,5 +1,9 @@
 # Changelog
 
+## Infrastructure graphs
+
+- The default graph now packs ten-row stacks edge to edge, even with few reports. Neutral history and a yellow latest reading replace solid purple bars. Reduced motion disables the drop effect.
+
 ## Public status pages
 
 - See the current UTC snapshot, operational counts and active incidents before the service list. Paused monitors prevent an all-clear.
