@@ -114,7 +114,7 @@ export function Status({ page, slug }: { page: StatusSnapshot; slug: string }) {
       <h2 className="card-title">Incident history</h2>
       {past.length ? past.map(notice) : <p>No resolved incidents to show.</p>}
     </section>
-    <footer><span className="signature">Powered by Down Bad</span>
+    <footer><span className="signature">Powered by down bad</span>
       <a href={'/status/' + encodeURIComponent(slug) + '/data'}>Status API ↗</a></footer>
   </main>;
 }

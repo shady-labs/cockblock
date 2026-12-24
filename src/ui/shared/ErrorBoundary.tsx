@@ -8,7 +8,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
 
   render() {
     if (!this.state.failed) return this.props.children;
-    return <main className="loading"><p role="alert">Down Bad could not load this page.</p>
+    return <main className="loading"><p role="alert">down bad could not load this page.</p>
       <button className="button secondary" onClick={() => location.reload()}>Reload</button></main>;
   }
 }

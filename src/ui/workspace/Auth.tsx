@@ -9,12 +9,12 @@ export default function Auth({ request, complete, initialLogin, admin, error }: 
   request: Request; complete(): void; initialLogin: boolean; admin: boolean; error?: string;
 }) {
   const [login, setLogin] = useState(initialLogin || admin);
-  const title = admin ? 'Confirm admin access' : login ? 'Sign in to Down Bad' : 'Create your workspace';
+  const title = admin ? 'Confirm admin access' : login ? 'Sign in to down bad' : 'Create your workspace';
 
   async function authenticate(form: FormData) {
     const key = window.PublicKeyCredential;
     if (!key?.parseCreationOptionsFromJSON || !key.parseRequestOptionsFromJSON || !navigator.credentials) {
-      throw new Error('Open Down Bad in a current browser that supports passkeys.');
+      throw new Error('Open down bad in a current browser that supports passkeys.');
     }
     const route = login ? '/app/auth/login' : '/app/auth/register';
     const payload = Object.fromEntries(form);

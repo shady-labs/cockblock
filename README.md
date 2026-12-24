@@ -1,6 +1,10 @@
-# Down Bad web
+# down bad web
 
-The web application for Down Bad monitoring, incidents, private infrastructure and public status pages. This public repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and monitoring agent](https://github.com/shady-labs/cockblock-api) run separately.
+[Open down bad radar](https://overline-pilot.vercel.app/radar) to compare real endpoint observations. The homepage shows four monitors, /radar shows the full selection and /radar/github opens one history. The browser reads /v1/radar every 30 seconds while visible. Configure the companion API for live results. Keep /demo isolated with simulated data.
+
+[Graphite preview](docs/radar/graphite.png) · [Light mobile preview](docs/radar/light.png)
+
+The web application for down bad monitoring, incidents, private infrastructure and public status pages. This public repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and monitoring agent](https://github.com/shady-labs/cockblock-api) run separately.
 
 [Hosted pilot](https://overline-pilot.vercel.app/) · [Try the demo](https://overline-pilot.vercel.app/demo) · [User guide](https://overline-pilot.vercel.app/docs)
 
@@ -21,7 +25,7 @@ For real sessions start the API with PostgreSQL on port 4388. Open [the dashboar
 
 ## Infrastructure console
 
-In **Infrastructure → Add server**, choose the target OS. On Windows, run PowerShell as Administrator to install the **Down Bad Agent** service. It starts at boot and continues after sign-out. On macOS, use Terminal to install the per-user agent, which starts at sign-in. Both desktop commands verify their [release assets](https://github.com/shady-labs/cockblock-api/releases). Linux uses a shell with curl and Docker. Keep each one-time command private. The in-app **Infrastructure** docs explain data collection, Windows Services, Event Viewer and removal.
+In **Infrastructure → Add server**, choose the target OS. On Windows, run PowerShell as Administrator to install the **down bad Agent** service. It starts at boot and continues after sign-out. On macOS, use Terminal to install the per-user agent, which starts at sign-in. Both desktop commands verify their [release assets](https://github.com/shady-labs/cockblock-api/releases). Linux uses a shell with curl and Docker. Keep each one-time command private. The in-app **Infrastructure** docs explain data collection, Windows Services, Event Viewer and removal.
 
 [Light setup preview](docs/agent/light.png) · [Graphite setup preview](docs/agent/graphite.png)
 
@@ -41,7 +45,7 @@ Expand **Docker** or **Private checks** to inspect the latest report. The demo s
 | --- | --- |
 | `src/ui/workspace` | Passkey entry, workspace layout, feature screens, and isolated demo data |
 | `src/ui/admin` | Platform administration and audited workspace visits |
-| `src/ui/pages` | Homepage, docs, changelog, and public status React pages |
+| `src/ui/pages` | Homepage, radar, docs, changelog and public status React pages |
 | `src/ui/shared` | API types, request client, React primitives, and preferences |
 | `src/ui/styles` and `src/ui/assets` | Shared CSS, theme tokens, brand, and font source |
 | `src/ui/main.tsx` and `src/ui/render.tsx` | Browser route entry and React server rendering |
@@ -52,7 +56,7 @@ Read [SKILLS.md](SKILLS.md) for rendering, state, build, and verification conven
 
 The server checks the API before sending admin or workspace visit HTML. Only the API grants access. Browser requests use relative paths so passkeys and cookies remain on the web origin. Public HTML uses the API’s published status snapshot. The compact JSON feed remains at `/status/{slug}/data`.
 
-## Use Down Bad
+## Use down bad
 
 ### Publish a standalone status page
 
@@ -69,7 +73,7 @@ Deleting a manual component removes it from the page and keeps past incident upd
 
 ### Add monitoring or connect it to a page
 
-- For an **HTTP** monitor, enter the URL to check. Down Bad sends a GET and expects a 2xx response. For **TCP**, enter `host:port`.
+- For an **HTTP** monitor, enter the URL to check. down bad sends a GET and expects a 2xx response. For **TCP**, enter `host:port`.
 - For a **heartbeat** monitor, save its private URL when you create it. Send a POST to that URL after every successful scheduled job. The interval and grace period determine when a heartbeat is missed.
 - Add a webhook in **Alerts** for outage, recovery, or both. Test it from the dashboard and inspect **Recent deliveries**. Webhook receivers can deduplicate using the `X-Overline-Delivery` header.
 - Enable **Show on the public status page** on a monitor to add it alongside manual components. Its state follows the checks, and its automatic incidents follow the worker’s outage and recovery transitions.

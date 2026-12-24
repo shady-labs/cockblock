@@ -1,6 +1,10 @@
 export function Changelog() {
   return <>
-<p>{"What’s new in Down Bad"}</p>
+<p>{"What’s new in down bad"}</p>
+<section>
+<h2>down bad radar</h2>
+<p>Follow ten live endpoints on <a href="/radar">radar</a>. Compare uptime across four time windows, then open a service to see the last 24 checks and recent outages.</p>
+</section>
 <section>
 <h2>Stacked graphs</h2>
 <p>Infrastructure opens with the last 24 samples. Each stack keeps its health color. Yellow means normal, purple means warning and coral means critical. Network rates stay gray. Monitor history and public uptime use the same blocks, with warning colors for interruptions.</p>
@@ -14,7 +18,7 @@ export function Changelog() {
 <p>Choose your target OS in <a href="/app#infrastructure">Infrastructure</a>. Copy a PowerShell, Mac Terminal or Linux shell command. Desktop agents run at login and support Docker inventory and private checks. <a href="/docs#servers">Installation guide ↗</a></p>
 </section>
 <section>
-<h2>{"Explore Down Bad without signing up"}</h2>
+<h2>{"Explore down bad without signing up"}</h2>
 <p>{"Switch themes on the "}<a href={"/"}>{"homepage"}</a>{" or open the "}<a href={"/demo"}>{"interactive demo"}</a>{". Simulate an API outage, follow the alert and preview a status page. The demo runs locally in your browser and resets on reload."}</p>
 </section>
 <section>

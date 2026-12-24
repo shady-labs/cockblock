@@ -17,7 +17,7 @@ test('public UI and demo work without an API or secrets', async t => {
   const home = await fetch(base, {headers:{accept:'text/html'}});
   assert.match(home.headers.get('vary'), /Accept/);
   const html = await home.text();
-  assert.match(html, /<title>Down Bad · Uptime monitoring/);
+  assert.match(html, /<title>down bad · Uptime monitoring/);
   for (const text of ['Try live demo','Simulate outage','/docs#mcp']) assert.ok(html.includes(text));
   assert.match(await (await fetch(base + '/app')).text(), /data-page="workspace"/);
   const docs = await (await fetch(base + '/docs')).text();
@@ -136,4 +136,22 @@ test('hosted login uses the configured passkey origin and leaves the demo indepe
   assert.ok((await app.text()).includes('data-app-origin="' + origin + '"'));
   assert.doesNotMatch(await (await fetch(base + '/demo')).text(), /data-app-origin/);
   assert.throws(() => createSite(upstream, undefined, 'https://other.example.org/app'));
+});
+
+test('radar pages render without credentials and read through the public gateway', async t => {
+  const api = await listen(t, (req, res) => {
+    assert.equal(req.url, '/v1/radar');
+    assert.equal(req.headers.authorization, undefined);
+    res.setHeader('Content-Type','application/json');
+    res.end('{"items":[]}');
+  });
+  const site = await listen(t, createSite(api));
+  for (const path of ['/radar','/radar/github']) {
+    const html = await (await fetch(site + path)).text();
+    assert.ok(html.includes('data-radar="' + path + '"'));
+    assert.ok(html.includes('down bad radar'));
+    assert.doesNotMatch(html, /Down Bad|Overline/);
+  }
+  assert.equal((await fetch(site + '/radar/github/private')).status, 404);
+  assert.deepEqual(await (await fetch(site + '/v1/radar')).json(), {items:[]});
 });

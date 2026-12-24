@@ -32,7 +32,7 @@ export default function Infrastructure({ api, demo, revision, command, consumeCo
     </Heading>
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
     {!data && !error && <Loading label="Loading infrastructure…" />}
-    {data && !selected && <p className="hint">Install the Down Bad agent to track CPU, memory, disk and network traffic.</p>}
+    {data && !selected && <p className="hint">Install the down bad agent to track CPU, memory, disk and network traffic.</p>}
     {selected && <section className="server-console" aria-label="Server telemetry">
       <div className="server-tabs" role="tablist" aria-label="Servers" onKeyDown={event => {
         const index = servers.findIndex(server => server.id === selected.id);
@@ -87,7 +87,7 @@ export default function Infrastructure({ api, demo, revision, command, consumeCo
     </Modal>}
     {typeof dialog === 'object' && <Modal title={'Connect ' + dialog.name} close={close}>
       <p>Run in <strong>{systems[dialog.system].shell}</strong> on the target {systems[dialog.system].label} machine. This private command works once and expires in 15 minutes.</p>
-      {dialog.system === 'windows' && <p>Installs <strong>Down Bad Agent</strong> in Windows Services. It starts at boot and sends host metrics in the background, including after you sign out.</p>}
+      {dialog.system === 'windows' && <p>Installs <strong>down bad Agent</strong> in Windows Services. It starts at boot and sends host metrics in the background, including after you sign out.</p>}
       <CopyValue label="Install command" value={dialog.command} />
       <p className="hint">Keep this command out of chat and logs. <a href="/docs#servers" target="_blank" rel="noreferrer">Setup and removal guide ↗</a></p>
     </Modal>}

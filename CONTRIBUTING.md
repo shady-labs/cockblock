@@ -1,4 +1,4 @@
-# Contributing to Down Bad web
+# Contributing to down bad web
 
 Create a short-lived branch from `master`. Use a fork if you lack write access. For larger changes, discuss the user problem in an issue first. Report vulnerabilities [privately](SECURITY.md).
 
