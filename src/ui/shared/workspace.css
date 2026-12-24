@@ -1,0 +1,96 @@
+.react-dashboard {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+.react-dashboard.compact-rail { grid-template-columns: 10rem minmax(0, 1fr); }
+.react-dashboard > .rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  border-inline-end: 1px solid var(--line);
+  background: var(--panel);
+}
+.react-dashboard > main { min-width: 0; width: min(100%, 92rem); margin-inline: auto; padding: clamp(1rem, 3vw, 2.5rem); }
+.react-dashboard .workspace-control select { width: 100%; }
+.react-nav, .react-rail-actions { display: grid; gap: .35rem; }
+.react-nav a, .react-rail-actions > a:not(.button) { padding: .55rem .65rem; border-radius: .4rem; }
+.react-nav a[aria-current="page"] { background: var(--surface); font-weight: 650; }
+.react-rail-actions { margin-top: auto; }
+.react-dashboard .actions { flex-wrap: wrap; }
+.react-dashboard .status-layout, .react-dashboard .publishing-strip, .react-dashboard .card { margin-block: .75rem; }
+.react-dashboard .resource { padding: .75rem; }
+.react-dashboard .data-table small { display: block; }
+.react-dashboard .report-time { margin-block: .75rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 760px) {
+  .react-dashboard, .react-dashboard.compact-rail { display: block; }
+  .react-dashboard > .rail { position: static; height: auto; border-inline-end: 0; border-bottom: 1px solid var(--line); }
+  .react-nav, .react-rail-actions { display: flex; flex-wrap: wrap; align-items: center; }
+  .react-dashboard .fleet, .react-dashboard .status-layout { grid-template-columns: minmax(0, 1fr); }
+}
+.dialog-body > *, .dialog-body form > * { margin-block-end: .75rem; }
+.react-nav a:focus-visible, .react-rail-actions a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.react-dashboard .table-wrap { max-width: 100%; }
+.react-dashboard .resource strong { font-variant-numeric: tabular-nums; }
+
+.auth-card > p, .auth-card form { margin-block: 1rem; }
+.auth-card form { display: grid; gap: 1rem; }
+
+.react-dashboard { grid-template-columns: 14.75rem minmax(0, 1fr); }
+.react-dashboard > .rail { gap: 1.15rem; padding: 1.4rem 1rem 1rem; }
+.react-dashboard > main { padding-top: clamp(1.2rem, 3vw, 2.5rem); }
+.react-dashboard .page-title { padding-block-end: 1.15rem; border-bottom: 1px solid var(--line); }
+.react-nav a {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 2.45rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font-size: .82rem;
+}
+.react-nav a:hover { background: var(--surface); color: var(--text); }
+.react-nav a[aria-current="page"] {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--line);
+  border-inline-start: 3px solid var(--action-fill);
+  padding-inline-start: calc(.65rem - 2px);
+}
+.console-icon {
+  width: .95rem;
+  height: .95rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+.react-nav a[aria-current="page"] .console-icon { color: var(--green); }
+.react-rail-actions { border-top: 1px solid var(--line); padding-top: .75rem; }
+.react-rail-actions > a:not(.button) { color: var(--muted); font-size: .75rem; }
+.react-dashboard .resource svg { color: var(--signal-up); }
+.react-dashboard .console-checks {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: clamp(2px, .35vw, 6px);
+  width: min(100%, 18rem);
+}
+.react-dashboard .console-checks span { min-width: 0; }
+.react-dashboard .console-checks i { width: 100%; height: .72rem; border-radius: 0; }
+.react-dashboard .demo-tools { border-inline-start: 3px solid var(--signal-up); background: var(--panel); }
+
+@media (max-width: 760px) {
+  .react-dashboard > .rail { gap: .65rem; padding: .85rem 1rem; }
+  .react-nav { gap: .2rem; }
+  .react-nav a { padding: .35rem; font-size: .74rem; }
+  .react-nav a[aria-current="page"] { padding-inline-start: calc(.35rem - 2px); }
+  .react-rail-actions { padding-top: .35rem; }
+  .react-rail-actions .button { font-size: .7rem; }
+}

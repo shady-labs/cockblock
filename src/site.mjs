@@ -1,16 +1,16 @@
 import express from 'express';
 import { fileURLToPath } from 'node:url';
-import { readFileSync } from 'node:fs';
-import { statusHtml } from './pages/status.mjs';
-import { helpPage } from './pages/help.mjs';
+import { appHtml, helpHtml, homeHtml, statusHtml } from '../dist/render.mjs';
 import { apiOrigin, gateway } from './lib/gateway.mjs';
 
-const client = fileURLToPath(new URL('./client/', import.meta.url));
-const home = readFileSync(new URL('./pages/home.html', import.meta.url), 'utf8');
-const dashboard = readFileSync(new URL('./pages/index.html', import.meta.url), 'utf8');
-const admin = readFileSync(new URL('./pages/admin.html', import.meta.url), 'utf8');
-const docs = helpPage('Documentation', readFileSync(new URL('./pages/docs.html', import.meta.url), 'utf8'));
-const changelog = helpPage('Changelog', readFileSync(new URL('./pages/changelog.html', import.meta.url), 'utf8'));
+const assets = fileURLToPath(new URL('../public/assets/', import.meta.url));
+const home = homeHtml();
+const docs = helpHtml('docs');
+const changelog = helpHtml('changelog');
+const workspace = appHtml('workspace');
+const demo = appHtml('demo');
+const admin = appHtml('admin');
+const visit = appHtml('visit');
 const policy = "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'";
 
 export function createSite(api = process.env.OVERLINE_API_ORIGIN) {
@@ -29,27 +29,30 @@ export function createSite(api = process.env.OVERLINE_API_ORIGIN) {
     res.vary('Accept');
     return req.get('accept')?.includes('text/html') ? res.send(home) : forward(req, res);
   });
-  app.get('/app', (_, res) => res.send(dashboard));
+  app.get('/app', (_, res) => res.send(workspace));
   app.get('/demo', (_, res) => {
     res.set('Content-Security-Policy', policy + "; connect-src 'none'");
-    res.send(dashboard.replace('<body>', '<body data-demo>').replace('Overline · Workspace', 'Overline · Interactive demo'));
+    res.send(demo);
   });
   app.get('/docs', (_, res) => res.send(docs));
   app.get('/changelog', (_, res) => res.send(changelog));
   app.get('/admin', (req, res) => forward(req, res, () => res.send(admin)));
-  app.get('/admin/workspace/:visit', (req, res) => forward(req, res, () =>
-    res.send(dashboard.replace('<body>', '<body data-visit>'))));
+  app.get('/admin/workspace/:visit', (req, res) => forward(req, res, () => res.send(visit)));
   app.get(/^\/status\/([a-z][a-z0-9-]{2,39})\/?$/, (req, res) => forward(req, res, async response =>
     res.send(statusHtml(await response.json(), req.params[0]))));
-  app.use('/app', express.static(client, {redirect:false, index:false}));
-  for (const [path, file] of Object.entries({
-    '/theme.css':'styles/theme.css', '/status.css':'styles/status.css',
-    '/status-history.js':'pages/status-history.js', '/overline.svg':'assets/overline.svg'
-  })) app.get(path, (_, res) => res.sendFile(file, {root:client}));
+  app.use('/assets', express.static(assets, {
+    redirect: false, index: false,
+    setHeaders(res, path) {
+      if (/[-/][A-Z0-9]{8}\./.test(path) || /\/chunks\//.test(path)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    },
+  }));
+  app.get('/overline.svg', (_, res) => res.sendFile('down-bad.svg', { root: assets }));
   app.use((req, res) => forward(req, res));
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
-    res.status(502).json({error:'Overline API unavailable.'});
+    res.status(502).json({error:'Down Bad API unavailable.'});
   });
   return app;
 }

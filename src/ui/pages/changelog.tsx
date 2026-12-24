@@ -1,0 +1,33 @@
+export function Changelog() {
+  return <>
+<p>{"What’s new in Down Bad"}</p>
+<section>
+<h2>{"Explore Down Bad without signing up"}</h2>
+<p>{"Switch themes on the "}<a href={"/"}>{"homepage"}</a>{" or open the "}<a href={"/demo"}>{"interactive demo"}</a>{". Simulate an API outage, follow the alert and preview a status page. The demo runs locally in your browser and resets on reload."}</p>
+</section>
+<section>
+<h2>{"Docker, private checks and server alerts"}</h2>
+<p>{"Open "}<a href={"/app#infrastructure"}>{"Infrastructure"}</a>{" and choose "}<strong>{"Add server"}</strong>{" to enable Docker discovery and set up private HTTP, HTTPS or TCP checks. Results appear alongside your resource charts."}</p>
+<p>{"In "}<a href={"/app#alerts"}>{"Alerts"}</a>{", choose "}<strong>{"All servers"}</strong>{" for webhook notifications about high usage, offline servers, failed checks, container problems and recovery."}</p>
+<p>{"Existing agents keep reporting host metrics. "}<a href={"/docs#private"}>{"Install the updated agent"}</a>{" to see containers and private checks. Docker discovery requires cron."}</p>
+</section>
+<section>
+<h2>{"Install the agent with one command"}</h2>
+<p>{"Choose "}<strong>{"Add server"}</strong>{" in "}<a href={"/app#infrastructure"}>{"Infrastructure"}</a>{" and paste the command into your Linux terminal. Each install code works once and expires after 15 minutes. "}<a href={"/docs#servers"}>{"Setup guide →"}</a></p>
+</section>
+<section>
+<h2>{"Linux server monitoring"}</h2>
+<p>{"Connect a Linux VPS from "}<a href={"/app#infrastructure"}>{"Infrastructure"}</a>{". The new agent reports CPU, memory, disk and network activity every 30 seconds. Select a server to inspect its recent history, uptime and kernel version."}</p>
+<p>{"High usage and offline badges help you spot servers that need attention. "}<a href={"/docs#servers"}>{"Connect your first server →"}</a></p>
+</section>
+<section>
+<h2>{"Faster navigation and uptime charts"}</h2>
+<p>{"Use "}<kbd>{"⌘ K"}</kbd>{" or "}<kbd>{"Ctrl K"}</kbd>{" for quick actions. Collapse the sidebar on desktop or switch sections from the bottom navigation on mobile. Monitoring now shows recent check traces and public pages include interactive 90-day uptime charts."}</p>
+</section>
+<section>
+<h2>{"Standalone status pages"}</h2>
+<p>{"Publish manual components, incidents and maintenance updates. You can also link monitors to automate status changes. Choose Light or Graphite independently for your workspace and public page. "}<a href={"/docs#status"}>{"Set up a page →"}</a></p>
+</section>
+
+  </>;
+}

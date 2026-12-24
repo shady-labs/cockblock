@@ -14,13 +14,13 @@ async function check(path, status) {
     const health = await response.json();
     assert.equal(health.api, 'online');
     assert.equal(health.worker, 'online');
-  } else if (path.startsWith('/app/')) {
-    assert.ok((await response.text()) === readFileSync('./src/client/' + path.slice(5), 'utf8'), 'Old asset at ' + path);
+  } else if (path.startsWith('/assets/')) {
+    assert.equal(await response.text(), readFileSync('./public' + path, 'utf8'), 'Unexpected asset at ' + path);
   } else await response.body?.cancel();
 }
 for (let attempt = 1; ; attempt++) {
   try {
-    for (const path of ['/health', '/app', '/demo', '/app/app.mjs', '/app/features/admin.mjs', '/app/styles/app.css'])
+    for (const path of ['/health', '/app', '/demo', '/assets/main.js', '/assets/app.css', '/assets/theme.css'])
       await check(path, 200);
     await check('/admin', 302);
     await check('/admin/overview', 401);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createDemo } from '../src/client/pages/demo.mjs';
+import { createDemo } from '../src/ui/workspace/demo-model.mjs';
 
 test('an outage in one demo updates only its own monitors, servers, alerts and status page', () => {
   const demo = createDemo();

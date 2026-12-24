@@ -1,6 +1,6 @@
-# Overline web
+# Down Bad web
 
-The web application for Overline monitoring, incidents, private infrastructure and public status pages. This private repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and Linux agent](https://github.com/shady-labs/cockblock-api) run separately.
+The web application for Down Bad monitoring, incidents, private infrastructure and public status pages. This private repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and Linux agent](https://github.com/shady-labs/cockblock-api) run separately.
 
 ## Run locally
 
@@ -15,23 +15,25 @@ npm start
 
 Visit [the homepage](http://localhost:3000/), [interactive demo](http://localhost:3000/demo), [docs](http://localhost:3000/docs) or [changelog](http://localhost:3000/changelog). Demo changes reset on reload.
 
-For real sessions start the API with PostgreSQL on port 4388. Open [the dashboard](http://localhost:3000/app). Set `OVERLINE_API_ORIGIN` on the web server to override the default `http://127.0.0.1:4388`. When using a local file, copy `.env.example` to `.env.local` and run `node --env-file=.env.local src/index.mjs`. Configure the API to trust the exact browser origin. Never place credentials in the API origin or browser bundle.
+For real sessions start the API with PostgreSQL on port 4388. Open [the dashboard](http://localhost:3000/app). Set `OVERLINE_API_ORIGIN` on the web server to override the default `http://127.0.0.1:4388`. When using a local file, copy `.env.example` to `.env.local` and run `npm run build` followed by `node --env-file=.env.local src/index.mjs`. Configure the API to trust the exact browser origin. Never place credentials in the API origin or browser bundle.
 
 ## Source map
 
 | Path | Responsibility |
 | --- | --- |
-| `src/client/components` | Charts, tables, dialogs, controls and navigation |
-| `src/client/features` | Authentication, monitoring, infrastructure, alerts, incidents, status pages, preferences and God Mode |
-| `src/client/pages` | Dashboard orchestration, action handling, homepage, demo and history interaction |
-| `src/client/lib` | Session state and browser API client |
-| `src/client/styles` | Graphite and Light tokens and shared CSS |
-| `src/pages` | HTML shells, documentation and public status renderer |
-| `src/site.mjs` and `src/lib/gateway.mjs` | Express entry routes and API forwarding |
+| `src/ui/workspace` | Passkey entry, workspace layout, feature screens, and isolated demo data |
+| `src/ui/admin` | Platform administration and audited workspace visits |
+| `src/ui/pages` | Homepage, docs, changelog, and public status React pages |
+| `src/ui/shared` | API types, request client, React primitives, and preferences |
+| `src/ui/styles` and `src/ui/assets` | Shared CSS, theme tokens, brand, and font source |
+| `src/ui/main.tsx` and `src/ui/render.tsx` | Browser route entry and React server rendering |
+| `src/site.mjs` and `src/lib/gateway.mjs` | Express routes and same-origin API forwarding |
+
+Read [SKILLS.md](SKILLS.md) for rendering, state, build, and verification conventions. The build generates browser assets in `public/assets` and the server renderer in `dist`.
 
 The server checks the API before sending admin or workspace visit HTML. Only the API grants access. Browser requests use relative paths so passkeys and cookies remain on the web origin. Public HTML uses the API’s published status snapshot. The compact JSON feed remains at `/status/{slug}/data`.
 
-## Use Overline
+## Use Down Bad
 
 ### Publish a standalone status page
 
@@ -44,7 +46,7 @@ Deleting a manual component removes it from the page and keeps past incident upd
 
 ### Add monitoring or connect it to a page
 
-- For an **HTTP** monitor, enter the URL to check. Overline sends a GET and expects a 2xx response. For **TCP**, enter `host:port`.
+- For an **HTTP** monitor, enter the URL to check. Down Bad sends a GET and expects a 2xx response. For **TCP**, enter `host:port`.
 - For a **heartbeat** monitor, save its private URL when you create it. Send a POST to that URL after every successful scheduled job. The interval and grace period determine when a heartbeat is missed.
 - Add a webhook in **Alerts** for outage, recovery, or both. Test it from the dashboard and inspect **Recent deliveries**. Webhook receivers can deduplicate using the `X-Overline-Delivery` header.
 - Enable **Show on the public status page** on a monitor to add it alongside manual components. Its state follows the checks, and its automatic incidents follow the worker’s outage and recovery transitions.
@@ -54,4 +56,4 @@ Published monitors show uptime based on completed check samples over the last 90
 
 ## Project guides
 
-[Contributing](CONTRIBUTING.md) · [Deployment](RELEASING.md) · [Handoff](HANDOFF.md) · [Security](SECURITY.md) · [MIT](LICENSE) · [Geist Mono license](src/client/assets/geist-mono-LICENSE.txt)
+[Contributing](CONTRIBUTING.md) · [Deployment](RELEASING.md) · [Handoff](HANDOFF.md) · [Security](SECURITY.md) · [MIT](LICENSE) · [Geist Mono license](src/ui/assets/geist-mono-LICENSE.txt)

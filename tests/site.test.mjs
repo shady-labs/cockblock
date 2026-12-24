@@ -3,7 +3,7 @@ import test from 'node:test';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { createSite } from '../src/site.mjs';
-import { statusHtml } from '../src/pages/status.mjs';
+import { statusHtml } from '../dist/render.mjs';
 
 async function listen(t, handler) {
   const server = createServer(handler).listen(0, '127.0.0.1');
@@ -17,19 +17,25 @@ test('public UI and demo work without an API or secrets', async t => {
   const home = await fetch(base, {headers:{accept:'text/html'}});
   assert.match(home.headers.get('vary'), /Accept/);
   const html = await home.text();
+  assert.match(html, /<title>Down Bad · Uptime monitoring/);
   for (const text of ['Try live demo','Simulate outage','/docs#mcp']) assert.ok(html.includes(text));
-  assert.match(await (await fetch(base + '/app')).text(), /Create your workspace/);
+  assert.match(await (await fetch(base + '/app')).text(), /data-page="workspace"/);
   const docs = await (await fetch(base + '/docs')).text();
   for (const id of ['api','mcp']) assert.ok(docs.includes('id="' + id + '"'));
   const demo = await fetch(base + '/demo');
   assert.match(demo.headers.get('content-security-policy'), /connect-src 'none'/);
-  assert.match(await demo.text(), /<body data-demo>/);
+  assert.match(await demo.text(), /<body\b[^>]*data-demo="">/);
   assert.equal(demo.headers.get('set-cookie'), null);
-  const font = await fetch(base + '/app/assets/geist-mono.woff2');
-  assert.equal(Buffer.from(await font.arrayBuffer()).subarray(0,4).toString(), 'wOF2');
-  for (const path of ['/app/app.mjs','/app/pages/home.mjs','/app/styles/app.css','/app/features/admin.mjs','/theme.css','/status-history.js','/overline.svg'])
+  const css = await (await fetch(base + '/assets/theme.css')).text();
+  const fontName = css.match(/geist-mono-[A-Z0-9]+\.woff2/)[0];
+  const font = await fetch(base + '/assets/' + fontName);
+  assert.equal(Buffer.from(await font.arrayBuffer()).subarray(0, 4).toString(), 'wOF2');
+  const main = await (await fetch(base + '/assets/main.js')).text();
+  const lazy = main.match(/\.\/chunks\/[^"']+\.js/)[0];
+  assert.equal((await fetch(base + '/assets/' + lazy.slice(2))).status, 200);
+  for (const path of ['/assets/main.js', '/assets/app.css', '/assets/theme.css', '/assets/status-history.js', '/assets/down-bad.svg', '/overline.svg'])
     assert.equal((await fetch(base + path)).status, 200, path);
-  for (const path of ['/.env','/src/site.mjs','/internal/tick','/app/admin.html'])
+  for (const path of ['/.env','/src/site.mjs','/internal/tick','/app/admin.html','/dist/render.mjs','/assets/../src/ui/main.tsx'])
     assert.equal((await fetch(base + path)).status, 404, path);
 });
 

@@ -1,0 +1,126 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ActionForm, Heading, Loading, Modal, Pill, Table, field, stateNames, time } from '../shared/components';
+import type { Incident, List, Page, Service, Services } from '../shared/contracts';
+import { useResource } from './resources';
+import type { FeatureProps } from './resources';
+
+const serviceStates = ['operational', 'degraded', 'down', 'maintenance'];
+const incidentStates = ['investigating', 'identified', 'monitoring', 'resolved'];
+type Mode = { kind: 'component' | 'remove'; item?: Service } | { kind: 'incident'; item?: Incident } | { kind: 'settings' | 'preview' };
+
+function StateOptions({ values }: { values: string[] }) {
+  return <>{values.map(state => <option key={state} value={state}>{stateNames[state]}</option>)}</>;
+}
+
+export default function StatusPages({ api, revision, demo, command, consumeCommand }: FeatureProps) {
+  const load = useCallback(async (signal: AbortSignal) => {
+    const [page, services, incidents] = await Promise.all([
+      api<Page>('/status-page', 'GET', undefined, signal),
+      api<Services>('/status-page/components', 'GET', undefined, signal),
+      api<List<Incident>>('/incidents?published=true', 'GET', undefined, signal),
+    ]);
+    return { page, services, incidents: incidents.items };
+  }, [api]);
+  const { data, error, refresh } = useResource(load, revision);
+  const [mode, setMode] = useState<Mode>();
+  useEffect(() => {
+    if (!data || !command) return;
+    if (command === 'new-component') setMode({ kind: 'component' });
+    else if (command === 'post-incident') setMode({ kind: 'incident' });
+    else if (command === 'page-settings') setMode({ kind: 'settings' });
+    else return;
+    consumeCommand?.();
+  }, [data, command, consumeCommand]);
+  const close = () => setMode(undefined);
+  const done = () => { close(); refresh(); };
+  if (!data) return error ? <p role="alert">{error} <button onClick={refresh}>Retry</button></p> : <Loading label="Loading status page…" />;
+  const { page, services, incidents } = data;
+  return <>
+    <Heading title="Status Pages" description="Publish component status and keep visitors informed during incidents.">
+      <button className="button primary" onClick={() => setMode({ kind: 'incident' })}>Post incident</button>
+    </Heading>
+    {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
+    <section className="publishing-strip" aria-label="Public status page">
+      <div className="publishing-identity"><h2>{page.title}</h2><span className="metric">{page.path}</span></div>
+      <div className="publishing-actions"><Pill state={page.enabled ? 'operational' : 'paused'}>
+        {page.enabled ? (demo ? 'Preview' : 'Published') : 'Draft'}</Pill>
+        {demo ? <button className="button quiet compact" onClick={() => setMode({ kind: 'preview' })}>Preview status page</button>
+          : page.enabled && <a className="button quiet compact" href={page.path}>Open status page</a>}
+        <button className="button secondary compact" onClick={() => setMode({ kind: 'settings' })}>Page settings</button>
+      </div>
+    </section>
+    <div className="actions"><button className="button secondary" onClick={() => setMode({ kind: 'component' })}>Add component</button></div>
+    <div className="status-layout">
+      <Table title="Components" columns={['Component', 'Status', 'Source', 'Actions']} rows={[
+        ...services.items.map(item => ({ id: item.id, cells: [item.name, <Pill state={item.state} />, 'Manual',
+          <div className="actions"><button className="button secondary compact" onClick={() => setMode({ kind: 'component', item })}>Edit</button>
+            <button className="button quiet compact" onClick={() => setMode({ kind: 'remove', item })}>Remove</button></div>] })),
+        ...services.monitors.map(item => ({ id: item.id, cells: [item.name, <Pill state={item.state} />, 'Monitor', <a href="#monitors">Manage in Monitoring</a>] })),
+      ]} />
+      <section className="card"><div className="table-header"><h2 className="card-title">Incident log</h2></div>
+        {incidents.length ? <ul className="incident-feed">{incidents.map(item => <li className="incident-entry" key={item.id}>
+          <div className="incident-entry-header"><Pill state={item.state} /><h3>{item.title}</h3></div>
+          <div className="incident-entry-meta">{time(item.opened)} <button className="button quiet compact" onClick={() => setMode({ kind: 'incident', item })}>Details</button></div>
+        </li>)}</ul> : <p className="card-body hint">No incidents posted yet.</p>}
+      </section>
+    </div>
+    {mode?.kind === 'component' && <Modal title={mode.item ? 'Edit component' : 'Add component'} close={close}>
+      <ActionForm label={mode.item ? 'Save component' : 'Add component'} close={close} submit={async form => {
+        await api('/status-page/components' + (mode.item ? '/' + mode.item.id : ''), mode.item ? 'PATCH' : 'POST', Object.fromEntries(form));
+        done();
+      }}>
+        <label>Name<input name="name" required maxLength={80} defaultValue={mode.item?.name} /></label>
+        <label>Status<select name="state" defaultValue={mode.item?.state ?? 'operational'}><StateOptions values={serviceStates} /></select></label>
+      </ActionForm>
+    </Modal>}
+    {mode?.kind === 'remove' && mode.item && <Modal title="Remove component?" close={close}>
+      <ActionForm label="Remove component" close={close} submit={async () => { await api('/status-page/components/' + mode.item?.id, 'DELETE'); done(); }}>
+        <p>Posted incidents stay in the history.</p>
+      </ActionForm>
+    </Modal>}
+    {mode?.kind === 'settings' && <Modal title="Page settings" close={close}>
+      <ActionForm label="Save settings" close={close} submit={async form => {
+        await api('/status-page', 'PATCH', { ...Object.fromEntries(form), enabled: form.has('enabled') }); done();
+      }}>
+        <label>Page title<input name="title" required maxLength={80} defaultValue={page.title} /></label>
+        <label>Description<textarea name="description" rows={3} maxLength={240} defaultValue={page.description} /></label>
+        <label>Public page theme<select name="theme" defaultValue={page.theme}><option value="light">Light</option><option value="graphite">Graphite</option></select></label>
+        <label className="checkbox"><input name="enabled" type="checkbox" defaultChecked={page.enabled} />Publish this status page</label>
+      </ActionForm>
+    </Modal>}
+    {mode?.kind === 'incident' && <Modal title={mode.item?.title ?? 'Post incident'} close={close}>
+      {mode.item && <ol className="incident-timeline">{mode.item.updates.map((update, index) =>
+        <li key={update.time + ':' + index}><strong>{stateNames[update.state] ?? update.state}</strong> <small>{time(update.time)}</small><p>{update.message}</p></li>)}</ol>}
+      {mode.item?.automatic ? <p className="hint">Monitoring updates this incident automatically.</p> :
+        <ActionForm label={mode.item ? 'Post update' : 'Post incident'} close={close} submit={async form => {
+          const state = field(form, 'state');
+          const message = field(form, 'message');
+          if (mode.item) await api('/incidents/' + mode.item.id + '/updates', 'POST', { state, message });
+          else {
+            const [kind, id] = field(form, 'affected').split(':');
+            await api('/incidents', 'POST', { title: field(form, 'title'), impact: field(form, 'impact'), state, message, published: true,
+              componentId: kind === 'component' ? id : undefined, monitorId: kind === 'monitor' ? id : undefined });
+          }
+          done();
+        }}>
+          {!mode.item && <>
+            <label>Title<input name="title" required maxLength={100} /></label>
+            <label>Affected component<select name="affected"><option value="">Page-wide</option>
+              {services.items.map(item => <option key={item.id} value={'component:' + item.id}>{item.name}</option>)}
+              {services.monitors.map(item => <option key={item.id} value={'monitor:' + item.id}>{item.name}</option>)}
+            </select></label>
+            <label>Impact<select name="impact"><option value="minor">Minor</option><option value="major">Major</option><option value="maintenance">Maintenance</option></select></label>
+          </>}
+          <label>State<select name="state" defaultValue={mode.item?.state ?? 'investigating'}><StateOptions values={incidentStates} /></select></label>
+          <label>Message<textarea name="message" rows={4} required maxLength={1500} /></label>
+        </ActionForm>}
+    </Modal>}
+    {mode?.kind === 'preview' && <Modal title="Status page preview" close={close}>
+      <section className="demo-preview" data-theme={page.theme}><h2>{page.title}</h2><p>{page.description}</p>
+        {[...services.items, ...services.monitors].map(item => <div key={item.id}><strong>{item.name}</strong><Pill state={item.state} /></div>)}
+        <h3>Incident history</h3>{incidents.map(item => <div key={item.id}><strong>{item.title}</strong><Pill state={item.state} />
+          <p>{item.updates.at(-1)?.message}</p></div>)}
+      </section>
+    </Modal>}
+  </>;
+}
