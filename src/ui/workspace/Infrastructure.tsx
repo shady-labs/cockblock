@@ -1,46 +1,12 @@
+import { Input, Textarea } from '../shared/controls';
 import { useCallback, useEffect, useState } from 'react';
-import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components';
-import type { List, Server, ServerSample } from '../shared/contracts';
+import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, field, time } from '../shared/components';
+import type { List, Server } from '../shared/contracts';
+import { ServerMetrics } from './ServerMetrics';
 import { AlertForm } from './Alerts';
 import { installOptions } from './installation';
 import { useResource } from './resources';
 import type { FeatureProps } from './resources';
-
-function ratio(used: number, total: number) {
-  return total > 0 ? 100 * used / total : 0;
-}
-
-function Chart({ title, points, unit }: { title: string; points: number[]; unit: string }) {
-  const max = Math.max(1, ...points, unit === '%' ? 100 : 0);
-  const path = points.map((point, index) => `${index === 0 ? 'M' : 'L'}${index * 100 / Math.max(1, points.length - 1)},${32 - 30 * point / max}`).join(' ');
-  return <section className="card resource">
-    <h3>{title}</h3><strong>{Math.round(points.at(-1) ?? 0)}{unit}</strong>
-    <svg width="100%" height="56" viewBox="0 0 100 34" preserveAspectRatio="none" role="img" aria-label={title + ' recent history'}>
-      <path d={path} fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" />
-    </svg>
-  </section>;
-}
-
-function ServerDetails({ sample, history }: { sample: ServerSample; history: ServerSample[] }) {
-  const services = sample.services;
-  return <>
-    <p className="report-time">Linux {sample.kernel} · {sample.arch} · Last report {time(sample.time)}</p>
-    <div className="resources">
-      <Chart title="CPU" points={history.map(item => item.cpu)} unit="%" />
-      <Chart title="Memory" points={history.map(item => ratio(item.memoryUsed, item.memory))} unit="%" />
-      <Chart title="Disk" points={history.map(item => ratio(item.diskUsed, item.disk))} unit="%" />
-      <Chart title="Network" points={history.map(item => (item.rx + item.tx) / 1000)} unit=" kB/s" />
-    </div>
-    {services ? <div className="service-panels">
-      <Table title="Docker" columns={['Container', 'State', 'Health']} rows={services.containers.map(item => ({
-        id: item.name, cells: [item.name, item.state, item.health],
-      }))} />
-      <Table title="Private checks" columns={['Check', 'Protocol', 'Result', 'Latency']} rows={services.checks.map(item => ({
-        id: item.name, cells: [item.name, item.type.toUpperCase(), <Pill state={item.up ? 'operational' : 'down'} />, item.latency + ' ms'],
-      }))} />
-    </div> : <p><a className="link-inline" href="/docs#private">Agent setup for Docker and private checks</a></p>}
-  </>;
-}
 
 type Dialog = 'add' | 'remove' | 'alert' | { name: string; command: string };
 
@@ -66,19 +32,32 @@ export default function Infrastructure({ api, demo, revision, command, consumeCo
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
     {!data && !error && <Loading label="Loading infrastructure…" />}
     {data && !selected && <p className="hint">Install the Down Bad agent to track CPU, memory, disk and network traffic.</p>}
-    {selected && <div className="fleet">
-      <section className="card server-list"><div className="table-header"><h2 className="card-title">Servers</h2></div>
-        {servers.map(server => <button className="server-choice" key={server.id} aria-pressed={selected.id === server.id} onClick={() => setSelection(server.id)}>
-          <span>{server.name}</span><Pill state={server.state} />
+    {selected && <section className="server-console" aria-label="Server telemetry">
+      <div className="server-tabs" role="tablist" aria-label="Servers" onKeyDown={event => {
+        const index = servers.findIndex(server => server.id === selected.id);
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? servers.length - 1
+          : event.key === 'ArrowLeft' ? (index + servers.length - 1) % servers.length
+          : event.key === 'ArrowRight' ? (index + 1) % servers.length : undefined;
+        if (next === undefined) return;
+        event.preventDefault();
+        setSelection(servers[next].id);
+        event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+      }}>
+        {servers.map(server => <button type="button" role="tab" id={'server-tab-' + server.id} key={server.id}
+          aria-selected={selected.id === server.id} aria-controls="server-telemetry"
+          tabIndex={selected.id === server.id ? 0 : -1} onClick={() => setSelection(server.id)}>
+          {server.name}<Pill state={server.state} />
         </button>)}
-      </section>
-      <section className="server-detail">
-        <div className="server-heading"><h2>{selected.name}</h2><Pill state={selected.state} />
-          <button className="button secondary compact" onClick={() => setDialog('alert')}>Set up alerts</button></div>
-        {sample ? <ServerDetails sample={sample} history={selected.history} /> : <p className="hint">Waiting for the Linux agent’s first report.</p>}
-        <button className="button quiet compact" onClick={() => setDialog('remove')}>Remove server</button>
-      </section>
-    </div>}
+      </div>
+      <div id="server-telemetry" role="tabpanel" aria-labelledby={'server-tab-' + selected.id}>
+        <header className="server-heading">
+          <div><h2>{selected.name}</h2>{sample && <p className="hint">Last report {time(sample.time)}</p>}</div>
+          <div className="actions"><button className="button secondary compact" onClick={() => setDialog('alert')}>Set up alerts</button>
+            <button className="button quiet compact" onClick={() => setDialog('remove')}>Remove server</button></div>
+        </header>
+        {sample ? <ServerMetrics sample={sample} history={selected.history} /> : <p className="hint">Waiting for the Linux agent’s first report.</p>}
+      </div>
+    </section>}
     {dialog === 'add' && <Modal title={demo ? 'Add simulated server' : 'Add server'} close={close}>
       <ActionForm label={demo ? 'Add server' : 'Get install command'} close={close} submit={async form => {
         const options = demo ? '' : installOptions(form);
@@ -88,10 +67,10 @@ export default function Infrastructure({ api, demo, revision, command, consumeCo
         else setDialog({ name: result.name, command: `curl -qfsS '${location.origin}/install.sh' | OVERLINE_URL='${location.origin}' OVERLINE_CODE='${result.code}'${options} sh` });
         refresh();
       }}>
-        <label>Server name<input name="name" required maxLength={64} placeholder="production-01" /></label>
+        <label>Server name<Input name="name" required maxLength={64} placeholder="production-01" /></label>
         {!demo && <>
-          <label className="checkbox"><input name="docker" type="checkbox" />Monitor Docker containers</label>
-          <label>Private checks<textarea name="checks" rows={3} spellCheck={false} placeholder="api http://127.0.0.1:8080/health" /></label>
+          <label className="checkbox"><Input name="docker" type="checkbox" />Monitor Docker containers</label>
+          <label>Private checks<Textarea name="checks" rows={3} spellCheck={false} placeholder="api http://127.0.0.1:8080/health" /></label>
           <p className="hint">Use up to eight checks, one name and private IP or localhost URL per line.</p>
         </>}
       </ActionForm>

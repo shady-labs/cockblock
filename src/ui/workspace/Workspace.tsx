@@ -1,3 +1,4 @@
+import { Dropdown, Option, Input } from '../shared/controls';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActionForm, Brand, Loading, Modal, field } from '../shared/components';
 import type { Account, Session } from '../shared/contracts';
@@ -102,10 +103,10 @@ function WorkspaceLayout({ account, request, demo, visit, reload }: {
       <Brand href={demo ? '/demo' : '/app'} />
       <div className="workspace-control">
         <label><span className="visually-hidden">Workspace</span>
-          <select aria-label="Workspace" value={account.workspace.slug} disabled={Boolean(demo || visit || busy)}
-            onChange={event => void accountAction('/workspace/select', { slug: event.target.value })}>
-            {account.workspaces.map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}
-          </select></label>
+          <Dropdown aria-label="Workspace" value={account.workspace.slug} disabled={Boolean(demo || visit || busy)}
+            onValueChange={slug => void accountAction('/workspace/select', { slug })}>
+            {account.workspaces.map(item => <Option key={item.slug} value={item.slug}>{item.name}</Option>)}
+          </Dropdown></label>
       </div>
       <nav className="react-nav" aria-label="Workspace">
         {(Object.keys(sections) as Section[]).map(key => <a key={key} href={'#' + key}
@@ -116,12 +117,14 @@ function WorkspaceLayout({ account, request, demo, visit, reload }: {
       </nav>
       <div className="react-rail-actions">
         <button className="button secondary compact" onClick={() => { setSearch(''); setDialog('quick'); }}>Quick actions</button>
+        <details className="rail-menu"><summary>Workspace tools</summary><div className="rail-menu-body">
         {account.admin && !visit && <a className="button quiet compact" href="/admin">God Mode</a>}
         {!demo && !visit && <button className="button quiet compact" onClick={() => setDialog('link')}>Link workspace</button>}
         <ThemeButton />
         <button className="button quiet compact" onClick={toggleCompact}>{compact ? 'Expand sidebar' : 'Collapse sidebar'}</button>
         {demo ? <a className="button quiet compact" href="/">Exit demo</a> : <button className="button quiet compact" disabled={busy} onClick={() => void accountAction('/sign-out')}>Sign out</button>}
         <a href="/docs">Documentation</a>
+        </div></details>
       </div>
     </aside>
     <main ref={main} id="main-content" tabIndex={-1}>
@@ -147,11 +150,11 @@ function WorkspaceLayout({ account, request, demo, visit, reload }: {
         await request('/app/auth/workspace/link', 'POST', { key: field(data, 'key').trim() });
         reload();
       }}>
-        <label>Workspace API key<input name="key" type="password" autoComplete="off" maxLength={47} required /></label>
+        <label>Workspace API key<Input name="key" type="password" autoComplete="off" maxLength={47} required /></label>
       </ActionForm>
     </Modal>}
     {dialog === 'quick' && <Modal title="Quick actions" close={() => setDialog(undefined)}>
-      <label>Find a section<input type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
+      <label>Find a section<Input type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
       <div className="actions">{(Object.keys(sections) as Section[])
         .filter(key => sections[key].label.toLowerCase().includes(search.trim().toLowerCase()))
         .map(key => <a className="button secondary compact" key={key} href={'#' + key} onClick={() => setDialog(undefined)}>{sections[key].label}</a>)}

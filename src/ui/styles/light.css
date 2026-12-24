@@ -30,3 +30,4 @@
   --signal-down: #bb5144;
   --graph: #866700;
 }
+:root[data-theme="light"] { --console-purple: #583a89; --console-purple-panel: #e9def5; }

@@ -37,3 +37,4 @@
   --radius-panel: 2px;
   --fast: 110ms steps(2, end);
 }
+:root { --console-purple: #ba9bf5; --console-purple-panel: #2a233a; }

@@ -1,3 +1,4 @@
+import { Dropdown, Option, Input, Textarea } from '../shared/controls';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, Heading, Loading, Modal, Pill, Table, field, stateNames, time } from '../shared/components';
 import type { Incident, List, Page, Service, Services } from '../shared/contracts';
@@ -9,7 +10,7 @@ const incidentStates = ['investigating', 'identified', 'monitoring', 'resolved']
 type Mode = { kind: 'component' | 'remove'; item?: Service } | { kind: 'incident'; item?: Incident } | { kind: 'settings' | 'preview' };
 
 function StateOptions({ values }: { values: string[] }) {
-  return <>{values.map(state => <option key={state} value={state}>{stateNames[state]}</option>)}</>;
+  return <>{values.map(state => <Option key={state} value={state}>{stateNames[state]}</Option>)}</>;
 }
 
 export default function StatusPages({ api, revision, demo, command, consumeCommand }: FeatureProps) {
@@ -69,8 +70,8 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
         await api('/status-page/components' + (mode.item ? '/' + mode.item.id : ''), mode.item ? 'PATCH' : 'POST', Object.fromEntries(form));
         done();
       }}>
-        <label>Name<input name="name" required maxLength={80} defaultValue={mode.item?.name} /></label>
-        <label>Status<select name="state" defaultValue={mode.item?.state ?? 'operational'}><StateOptions values={serviceStates} /></select></label>
+        <label>Name<Input name="name" required maxLength={80} defaultValue={mode.item?.name} /></label>
+        <label>Status<Dropdown name="state" defaultValue={mode.item?.state ?? 'operational'}><StateOptions values={serviceStates} /></Dropdown></label>
       </ActionForm>
     </Modal>}
     {mode?.kind === 'remove' && mode.item && <Modal title="Remove component?" close={close}>
@@ -82,10 +83,10 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
       <ActionForm label="Save settings" close={close} submit={async form => {
         await api('/status-page', 'PATCH', { ...Object.fromEntries(form), enabled: form.has('enabled') }); done();
       }}>
-        <label>Page title<input name="title" required maxLength={80} defaultValue={page.title} /></label>
-        <label>Description<textarea name="description" rows={3} maxLength={240} defaultValue={page.description} /></label>
-        <label>Public page theme<select name="theme" defaultValue={page.theme}><option value="light">Light</option><option value="graphite">Graphite</option></select></label>
-        <label className="checkbox"><input name="enabled" type="checkbox" defaultChecked={page.enabled} />Publish this status page</label>
+        <label>Page title<Input name="title" required maxLength={80} defaultValue={page.title} /></label>
+        <label>Description<Textarea name="description" rows={3} maxLength={240} defaultValue={page.description} /></label>
+        <label>Public page theme<Dropdown name="theme" defaultValue={page.theme}><Option value="light">Light</Option><Option value="graphite">Graphite</Option></Dropdown></label>
+        <label className="checkbox"><Input name="enabled" type="checkbox" defaultChecked={page.enabled} />Publish this status page</label>
       </ActionForm>
     </Modal>}
     {mode?.kind === 'incident' && <Modal title={mode.item?.title ?? 'Post incident'} close={close}>
@@ -104,15 +105,15 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
           done();
         }}>
           {!mode.item && <>
-            <label>Title<input name="title" required maxLength={100} /></label>
-            <label>Affected component<select name="affected"><option value="">Page-wide</option>
-              {services.items.map(item => <option key={item.id} value={'component:' + item.id}>{item.name}</option>)}
-              {services.monitors.map(item => <option key={item.id} value={'monitor:' + item.id}>{item.name}</option>)}
-            </select></label>
-            <label>Impact<select name="impact"><option value="minor">Minor</option><option value="major">Major</option><option value="maintenance">Maintenance</option></select></label>
+            <label>Title<Input name="title" required maxLength={100} /></label>
+            <label>Affected component<Dropdown name="affected" defaultValue="page"><Option value="page">Page-wide</Option>
+              {services.items.map(item => <Option key={item.id} value={'component:' + item.id}>{item.name}</Option>)}
+              {services.monitors.map(item => <Option key={item.id} value={'monitor:' + item.id}>{item.name}</Option>)}
+            </Dropdown></label>
+            <label>Impact<Dropdown name="impact"><Option value="minor">Minor</Option><Option value="major">Major</Option><Option value="maintenance">Maintenance</Option></Dropdown></label>
           </>}
-          <label>State<select name="state" defaultValue={mode.item?.state ?? 'investigating'}><StateOptions values={incidentStates} /></select></label>
-          <label>Message<textarea name="message" rows={4} required maxLength={1500} /></label>
+          <label>State<Dropdown name="state" defaultValue={mode.item?.state ?? 'investigating'}><StateOptions values={incidentStates} /></Dropdown></label>
+          <label>Message<Textarea name="message" rows={4} required maxLength={1500} /></label>
         </ActionForm>}
     </Modal>}
     {mode?.kind === 'preview' && <Modal title="Status page preview" close={close}>

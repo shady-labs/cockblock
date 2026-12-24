@@ -1,3 +1,4 @@
+import { Input } from '../shared/controls';
 import { useState } from 'react';
 import { ActionForm, Brand } from '../shared/components';
 import { ThemeButton } from '../shared/preferences';
@@ -50,8 +51,8 @@ export default function Auth({ request, complete, initialLogin, admin, error }: 
       {error && <p className="error-message" role="alert">{error}</p>}
       <ActionForm key={String(login)} label={login ? 'Sign in with a passkey' : 'Create account with a passkey'} submit={authenticate}>
         {!login && <>
-          <label>Workspace name<input name="name" maxLength={60} placeholder="Acme Engineering" required /></label>
-          <label>Username<input name="handle" maxLength={32} minLength={3} spellCheck={false} autoComplete="username webauthn" placeholder="acme-eng" required /></label>
+          <label>Workspace name<Input name="name" maxLength={60} placeholder="Acme Engineering" required /></label>
+          <label>Username<Input name="handle" maxLength={32} minLength={3} spellCheck={false} autoComplete="username webauthn" placeholder="acme-eng" required /></label>
         </>}
       </ActionForm>
       <p><a className="link-inline" href="/demo">Try the interactive demo</a></p>
