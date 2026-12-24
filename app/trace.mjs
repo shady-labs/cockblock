@@ -1,4 +1,4 @@
-export function traceSvg(points, index) {
+export function traceSvg(points, index, showStates = true) {
   let start = 0;
   let line = '';
   let area = '';
@@ -17,7 +17,7 @@ export function traceSvg(points, index) {
       line += 'h5';
       area += 'h5V54H' + start + 'Z';
     }
-    if (y > 10 || i === points.length - 1) {
+    if (showStates && (y > 10 || i === points.length - 1)) {
       const tone = y === 10 ? 'up' : y === 44 ? 'down' : 'partial';
       markers += '<path class="' + tone + '" d="M' + x + ' ' + y + 'h0"/>';
     }

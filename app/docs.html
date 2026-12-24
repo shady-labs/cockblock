@@ -1,0 +1,61 @@
+<p>Start with a website, a Linux server, or a public status page. You can set up each one independently.</p>
+<nav aria-label="On this page">
+  <a href="#account">Account</a>
+  <a href="#monitors">Monitors</a>
+  <a href="#servers">Linux servers</a>
+  <a href="#alerts">Alerts</a>
+  <a href="#status">Status pages</a>
+</nav>
+<section id="account">
+  <h2>Set up your workspace</h2>
+  <p>Open Overline, choose <strong>Create account</strong>, enter a workspace name and username, and save your passkey. To return, choose <strong>Sign in</strong> with that passkey. Use the workspace selector to switch projects.</p>
+  <p>Press <kbd>⌘ K</kbd> or <kbd>Ctrl K</kbd> to find an action. On mobile, tap the search icon. The <strong>⋯</strong> menu switches between Light and Graphite.</p>
+</section>
+<section id="monitors">
+  <h2>Monitor a website or port</h2>
+  <p>Go to <a href="/app#monitors">Monitors</a> and choose <strong>New monitor</strong>. Give it a name, then pick a check.</p>
+  <ul>
+    <li><strong>HTTP</strong> checks a URL such as <code>https://example.com/</code> or <code>http://PUBLIC_IP:3000/</code>. Use a path that returns a 2xx response to a GET request. A redirect or sign-in challenge counts as a failure.</li>
+    <li><strong>TCP</strong> checks whether a port accepts a connection. Replace <code>PUBLIC_IP</code> in <code>PUBLIC_IP:3000</code> with your public IP. A domain and a health route are optional. For Docker, use the published host port.</li>
+    <li><strong>Heartbeat</strong> gives you a private URL. Send a POST to it after each successful job run. A missed heartbeat can trigger an outage.</li>
+  </ul>
+  <p>The hosted checker requires a publicly reachable destination for HTTP and TCP. For a private VPS, use the outbound <a href="#servers">Linux agent</a> to track resource usage.</p>
+  <p>Choose the interval and number of consecutive failures before an alert. Pilot accounts start with up to three monitors and a two-minute minimum interval. Save and open <strong>Details</strong> to inspect recent checks. The newest check is on the right.</p>
+</section>
+<section id="servers">
+  <h2>Connect a Linux server</h2>
+  <p>Use a Linux host with Docker and the Overline Agent ZIP supplied by the pilot owner. The agent sends metrics over outbound HTTPS. You can use a VPS without a domain or inbound monitoring port.</p>
+  <ol>
+    <li>Extract the ZIP on the server and open a terminal in the directory containing the <code>agent</code> folder.</li>
+    <li>In <a href="/app#infrastructure">Infrastructure</a> (Servers on mobile), choose <strong>Add server</strong>. Enter a name and choose <strong>Create token</strong>.</li>
+    <li>Choose <strong>Copy configuration</strong>. Save both lines in a private file called <code>overline.env</code> beside the <code>agent</code> folder. Keep this token private. It appears once and belongs to this server.</li>
+    <li>Run the following commands from that directory. The empty directory selects the filesystem whose disk usage you want to see.</li>
+  </ol>
+  <pre><code>chmod 600 overline.env
+mkdir -p .overline-disk
+docker build -t overline-agent ./agent
+docker run -d --name overline-agent --restart unless-stopped \
+  --network host --read-only --cap-drop ALL --env-file overline.env \
+  -e OVERLINE_DISK_PATH=/disk -v "$PWD/.overline-disk:/disk:ro" overline-agent</code></pre>
+  <p>Return to Infrastructure and select the server. The dashboard refreshes every 20 seconds and retains the last 60 reports, normally 30 minutes. Check CPU, RAM, disk usage, and combined network traffic. Network totals include virtual interfaces, so bridged traffic can be counted twice.</p>
+  <h3>Read the server state</h3>
+  <ul>
+    <li><strong>Waiting</strong> means the first report has yet to arrive. Check <code>docker logs overline-agent</code> and the HTTPS address in your configuration.</li>
+    <li><strong>High usage</strong> means CPU, memory, or disk reached 90% in the latest sample.</li>
+    <li><strong>Offline</strong> means reports stopped for over 90 seconds. Check the agent and its network connection. The charts show the last known values.</li>
+  </ul>
+  <p>These states are private dashboard indicators. Webhook alerts apply to monitors. To retire a server, stop its agent with <code>docker stop overline-agent</code>, then select <strong>Remove server</strong> to revoke the token and erase its history.</p>
+</section>
+<section id="alerts">
+  <h2>Send alerts to a webhook</h2>
+  <p>Choose <a href="/app#alerts">Alerts</a> → <strong>New alert</strong>. Enter a public webhook URL that accepts JSON, select one monitor or all monitors, and choose outage, recovery, or both. Save, select <strong>Send test</strong>, and check Recent deliveries for the result.</p>
+</section>
+<section id="status">
+  <h2>Publish a status page</h2>
+  <ol>
+    <li>Open <a href="/app#status">Status Pages</a> and choose <strong>Add component</strong>. Set its name and status. For automatic updates, enable <strong>Show on the public status page</strong> on an existing monitor.</li>
+    <li>In <strong>Page settings</strong>, edit the title and description, choose Light or Graphite, and check <strong>Publish this status page</strong>. Save and use <strong>Open status page</strong> to copy the URL for visitors.</li>
+    <li>Choose <strong>Post incident</strong> for an outage or maintenance. Select an affected component and write a public message. Use <strong>Details</strong> to add updates and resolve it. Update a manual component’s status separately.</li>
+  </ol>
+  <p>Published monitors show daily uptime. Hover, tap, or use the arrow keys to inspect a UTC day. Gaps mean no completed checks. The overall percentage uses all completed samples from the last 90 days.</p>
+</section>

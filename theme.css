@@ -116,7 +116,7 @@
 .pill:is(.down, .failed) { background: var(--red-surface); color: var(--red); }
 .pill:is(.degraded, .pending, .queued, .investigating, .identified) { background: var(--amber-surface); color: var(--amber); }
 
-:is(.history, .check-strip) svg {
+:is(.history, .check-strip, .resource-chart) svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -124,7 +124,7 @@
   pointer-events: none;
   color: var(--signal-up);
 }
-:is(.history, .check-strip) path { vector-effect: non-scaling-stroke; }
+:is(.history, .check-strip, .resource-chart) path { vector-effect: non-scaling-stroke; }
 .trace { fill: none; stroke: currentColor; stroke-width: 2; }
 .markers { stroke: currentColor; stroke-width: 6; stroke-linecap: round; }
 .markers .partial { stroke: var(--signal-degraded); }

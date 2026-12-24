@@ -6,8 +6,6 @@ const dialog = byId('dialog');
 const dialogBody = byId('dialog-body');
 const workspaceActions = byId('workspace-actions');
 const themeButtons = document.querySelectorAll('[data-theme-toggle]');
-const themeKey = 'overline.theme';
-
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   for (const button of themeButtons) {
@@ -15,15 +13,7 @@ function applyTheme(theme) {
   }
 }
 
-function savedTheme() {
-  try {
-    return localStorage.getItem(themeKey) === 'graphite' ? 'graphite' : 'light';
-  } catch {
-    return 'light';
-  }
-}
-
-applyTheme(savedTheme());
+applyTheme(document.documentElement.dataset.theme);
 for (const button of themeButtons) {
   button.addEventListener('click', () => {
     const theme = document.documentElement.dataset.theme === 'light' ? 'graphite' : 'light';
@@ -33,14 +23,14 @@ for (const button of themeButtons) {
       workspaceActions.querySelector('summary').focus();
     }
     try {
-      localStorage.setItem(themeKey, theme);
+      localStorage.setItem('overline.theme', theme);
     } catch {
       // The current page can still switch themes when storage is disabled.
     }
   });
 }
 
-const views = { monitors: 'Monitors', alerts: 'Alerts', status: 'Status Pages' };
+const views = { monitors: 'Monitors', infrastructure: 'Infrastructure', alerts: 'Alerts', status: 'Status Pages' };
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const componentStates = { operational: 'Operational', degraded: 'Degraded', down: 'Down', maintenance: 'Under maintenance' };
 const incidentStates = { investigating: 'Investigating', identified: 'Identified', monitoring: 'Monitoring', resolved: 'Resolved' };
@@ -50,7 +40,8 @@ const typeNames = { http: 'HTTP', tcp: 'TCP', heartbeat: 'Heartbeat' };
 const eventNames = { both: 'Outage and recovery', down: 'Outage', recovery: 'Recovery', test: 'Test' };
 const historyLimit = 20;
 const checkStates = { operational: 'Operational', degraded: 'Degraded', down: 'Failed', pending: 'Pending' };
-const items = { monitors: [], hooks: [], deliveries: [], page: null, components: [], publishedMonitors: [], incidents: [] };
+let selectedServer;
+const items = { servers: [], monitors: [], hooks: [], deliveries: [], page: null, components: [], publishedMonitors: [], incidents: [] };
 let account;
 let activeView = 'monitors';
 let refreshNumber = 0;
@@ -219,6 +210,123 @@ function monitorsView() {
   return heading + summary + table('Check activity', ['Monitor', 'Recent checks', 'Status', 'Schedule', 'Actions'], rows, legend);
 }
 
+const serverLabels = {
+  pending: ['pending', 'Waiting'], online: ['operational', 'Online'],
+  warning: ['degraded', 'High usage'], offline: ['down', 'Offline']
+};
+
+function capacity(bytes) {
+  const unit = bytes >= 2 ** 30 ? 'GiB' : 'MiB';
+  return Number((bytes / (unit === 'GiB' ? 2 ** 30 : 2 ** 20)).toFixed(1)) + ' ' + unit;
+}
+
+function throughput(bytes) {
+  return bytes >= 1_000_000 ? (bytes / 1_000_000).toFixed(2) + ' MB/s' : Math.round(bytes / 1000) + ' kB/s';
+}
+
+function resourceChart(id, name, samples, read, format, detail) {
+  const values = samples.map(read);
+  const max = id === 'network' ? Math.max(1, ...values) : 100;
+  const points = [];
+  const targets = [];
+  samples.forEach((sample, index) => {
+    if (index && sample.time - samples[index - 1].time > 90_000) {
+      points.push(null);
+      targets.push('<i></i>');
+    }
+    points.push(48 - 42 * values[index] / max);
+    targets.push('<i title="' + escape(time(sample.time) + ' · ' + format(values[index])) + '"></i>');
+  });
+  const padding = Math.max(0, 60 - points.length);
+  const graph = traceSvg(Array(padding).fill(null).concat(points), id, false);
+  return '<section class="card resource ' + id + '"><h3>' + name + '</h3><strong>' +
+    format(values.at(-1)) + '</strong><p>' + detail + '</p><div class="resource-chart" aria-hidden="true">' +
+    graph + '<i></i>'.repeat(padding) + targets.join('') + '</div></section>';
+}
+
+function serverDetails(server) {
+  const samples = server.history;
+  const last = samples.at(-1);
+  const header = '<div class="server-heading"><h2>' + escape(server.name) + '</h2>' + pill(...serverLabels[server.state]) + '</div>';
+  const remove = button('remove-server', 'Remove server', 'quiet compact', server.id);
+  if (!last) return header + '<p class="hint">Waiting for the Linux agent to send its first report.</p>' + remove;
+  const hours = Math.floor(last.uptime / 3600);
+  const uptime = hours >= 24 ? Math.floor(hours / 24) + 'd ' + hours % 24 + 'h' :
+    hours + 'h ' + Math.floor(last.uptime / 60) % 60 + 'm';
+  const percent = value => Math.floor(value) + '%';
+  const used = key => sample => 100 * sample[key + 'Used'] / sample[key];
+  const usage = key => capacity(last[key + 'Used']) + ' of ' + capacity(last[key]);
+  const offline = server.state === 'offline';
+  const high = ['cpu', 'memory', 'disk'].filter(key => (key === 'cpu' ? last.cpu : used(key)(last)) >= 90);
+  return header + '<div class="server-meta">' + metric('Linux ' + last.kernel + ' · ' + last.arch) +
+    metric('Uptime ' + uptime) + '</div><p class="report-time">' +
+    (offline ? 'Offline · Last known metrics' : 'Last report') + ' · ' + escape(time(last.time)) + '</p>' +
+    (server.state === 'warning' ? '<p class="usage-notice">At or above 90% · ' + high.join(', ').toUpperCase() + '</p>' : '') +
+    '<div class="resources">' +
+    resourceChart('cpu', 'CPU', samples, sample => sample.cpu, percent, last.cores + (last.cores === 1 ? ' logical core' : ' logical cores')) +
+    resourceChart('memory', 'Memory', samples, used('memory'), percent, usage('memory')) +
+    resourceChart('disk', 'Disk', samples, used('disk'), percent, usage('disk')) +
+    resourceChart('network', 'Network', samples, sample => sample.rx + sample.tx, throughput,
+      '↓ ' + throughput(last.rx) + '   ↑ ' + throughput(last.tx)) +
+    '</div><div class="server-footer"><span>' + samples.length + ' recent ' +
+    (samples.length === 1 ? 'report' : 'reports') + ' · 30s interval</span>' + remove + '</div>';
+}
+
+function infrastructureView() {
+  const servers = items.servers;
+  const add = button('add-server', 'Add server', 'primary');
+  const heading = title('Infrastructure', 'Resource usage and connectivity across your Linux servers.', servers.length ? add : '');
+  if (!servers.length) return heading + empty('Connect your first server',
+    'Install the Overline agent to track CPU, memory, disk and network traffic. The agent sends reports over an outbound connection.', add);
+  const current = servers.find(server => server.id === selectedServer) ?? servers[0];
+  const choices = servers.map(server =>
+    '<button class="server-choice" data-action="select-server" data-id="' + escape(server.id) +
+    '" aria-pressed="' + (server === current) + '">' + icon('infrastructure') + '<span>' + escape(server.name) +
+    '</span>' + pill(...serverLabels[server.state]) + '</button>'
+  ).join('');
+  return heading + '<div class="fleet"><section class="card server-list"><div class="table-header">' +
+    '<h2 class="card-title">Servers</h2>' + metric(servers.length) + '</div>' + choices +
+    '</section><section class="server-detail">' + serverDetails(current) + '</section></div>';
+}
+
+function serverForm() {
+  modal('Add server', '<form><label>Server name<input name="name" maxlength="64" placeholder="production-01" required></label>' +
+    '<p class="hint">Each Linux server gets its own token for sending metrics to this workspace.</p>' +
+    formError + footer('Create token') + '</form>', async data => {
+      const server = await api('/servers', 'POST', { name: data.get('name') });
+      selectedServer = server.id;
+      const config = 'OVERLINE_URL=' + location.origin + '\nOVERLINE_TOKEN=' + server.token + '\n';
+      modal('Connect ' + server.name, '<p>Save this private configuration now. The token is shown only once.</p>' +
+        '<label>Agent configuration<textarea readonly rows="4">' + escape(config) + '</textarea></label>' +
+        '<p class="hint">On Linux, extract the agent ZIP. Save the configuration as overline.env beside the agent folder, then run these commands. <a class="link-inline" href="/docs#servers" target="_blank" rel="noopener">Setup guide</a></p>' +
+        '<pre class="agent-run">chmod 600 overline.env\n' +
+        'mkdir -p .overline-disk\ndocker build -t overline-agent ./agent\n' +
+        'docker run -d --name overline-agent --restart unless-stopped --network host --read-only --cap-drop ALL --env-file overline.env -e OVERLINE_DISK_PATH=/disk -v "$PWD/.overline-disk:/disk:ro" overline-agent</pre>' +
+        '<div class="actions end"><button class="button secondary" id="copy-config">Copy configuration</button>' +
+        button('close-modal', 'Done', 'primary') + '</div>');
+      byId('copy-config').addEventListener('click', async event => {
+        const button = event.currentTarget;
+        try {
+          await navigator.clipboard.writeText(config);
+          button.textContent = 'Copied';
+        } catch {
+          dialogBody.querySelector('textarea').select();
+        }
+      });
+      dialog.addEventListener('close', () => dialogBody.replaceChildren(), { once: true });
+      await refresh(false);
+    });
+}
+
+function removeServer(server) {
+  modal('Remove ' + server.name + '?', '<form><p>This revokes the agent token and permanently removes its metrics. Stop the agent on the host as well.</p>' +
+    formError + footer('Remove server') + '</form>', async () => {
+      await api('/servers/' + server.id, 'DELETE');
+      dialog.close();
+      await refresh(false);
+    });
+}
+
 function alertsView() {
   const add = button('new-alert', 'New alert', 'primary');
   let html = title('Alerts', 'Send and verify webhook notifications for outages and recovery.', items.hooks.length ? add : '');
@@ -297,9 +405,12 @@ async function refresh(showLoading = true) {
       '"><span></span><span></span><span></span></div>';
   }
   try {
-    const requestData = activeView === 'status'
-      ? [api('/status-page/components'), api('/status-page'), api('/incidents?published=true')]
-      : [api(activeView === 'monitors' ? '/monitors?recentChecks=' + historyLimit : '/monitors'), api('/status-page')];
+    const endpoints = {
+      status: '/status-page/components', infrastructure: '/servers',
+      monitors: '/monitors?recentChecks=' + historyLimit, alerts: '/monitors'
+    };
+    const requestData = [api(endpoints[activeView]), api('/status-page')];
+    if (activeView === 'status') requestData.push(api('/incidents?published=true'));
     if (activeView === 'alerts') requestData.push(api('/webhooks'), api('/deliveries'));
     const [resources, page, extra, deliveries] = await Promise.all(requestData);
     if (revision !== refreshNumber || !account) return;
@@ -308,13 +419,18 @@ async function refresh(showLoading = true) {
       items.components = resources.items;
       items.publishedMonitors = resources.monitors;
       items.incidents = extra.items;
+    } else if (activeView === 'infrastructure') {
+      items.servers = resources.items;
     } else {
       items.monitors = resources.items;
       if (extra) items.hooks = extra.items;
       if (deliveries) items.deliveries = deliveries.items;
     }
     updateNavigation();
-    view.innerHTML = activeView === 'alerts' ? alertsView() : activeView === 'status' ? statusView() : monitorsView();
+    const render = { alerts: alertsView, status: statusView, monitors: monitorsView, infrastructure: infrastructureView };
+    const focusedServer = view.contains(document.activeElement) && document.activeElement.dataset.action === 'select-server';
+    view.innerHTML = render[activeView]();
+    if (focusedServer) view.querySelector('.server-choice[aria-pressed="true"]')?.focus({ preventScroll: true });
     return true;
   } catch (error) {
     if (revision !== refreshNumber) return;
@@ -575,6 +691,13 @@ async function runAction(control) {
   const incident = items.incidents.find(item => item.id === id);
   if (action === 'close-modal') dialog.close();
   if (action === 'retry') await refresh();
+  if (action === 'add-server') serverForm();
+  if (action === 'select-server') {
+    selectedServer = id;
+    view.innerHTML = infrastructureView();
+    view.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+  }
+  if (action === 'remove-server') removeServer(items.servers.find(server => server.id === id));
   if (action === 'new-monitor') monitorForm();
   if (action === 'edit-monitor' && monitor) monitorForm(monitor);
   if (action === 'monitor-details' && monitor) await monitorDetails(monitor);
@@ -657,6 +780,7 @@ const commands = byId('commands');
 const shortcuts = [
   ...Object.entries(views).map(([page, label]) => ({ page, label })),
   { page: 'monitors', label: 'New monitor', action: 'new-monitor' },
+  { page: 'infrastructure', label: 'Add server', action: 'add-server' },
   { page: 'alerts', label: 'New alert', action: 'new-alert' },
   { page: 'status', label: 'Add component', action: 'new-component' },
   { page: 'status', label: 'Post incident', action: 'new-incident' },

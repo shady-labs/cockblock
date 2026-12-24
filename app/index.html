@@ -9,11 +9,13 @@
   <title>Overline · Workspace</title>
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/app/app.css">
+  <script src="/app/appearance.js"></script>
   <script type="module" src="/app/app.mjs"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" width="0" height="0">
     <symbol id="icon-monitors" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+    <symbol id="icon-infrastructure" viewBox="0 0 24 24"><path d="M5 3h14q2 0 2 2v5H3V5q0-2 2-2ZM3 14h18v5q0 2-2 2H5q-2 0-2-2ZM7 6.5h1M7 17.5h1"/></symbol>
     <symbol id="icon-alerts" viewBox="0 0 24 24"><path d="M5 16h14l-1.8-3V9a5.2 5.2 0 1 0-10.4 0v4L5 16Zm5 3a2.4 2.4 0 0 0 4 0"/></symbol>
     <symbol id="icon-status" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM3 9h18M7 14h4M7 17h7"/></symbol>
     <symbol id="icon-search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></symbol>
@@ -73,9 +75,14 @@
         <div class="monitor-nav" role="group" aria-label="Monitoring">
           <span class="rail-label" aria-hidden="true">Monitoring</span>
           <a href="#monitors" data-view="monitors" aria-label="Monitors" title="Monitors"><svg class="glyph" aria-hidden="true"><use href="#icon-monitors"/></svg><span>Monitors</span></a>
+          <a href="#infrastructure" data-view="infrastructure" aria-label="Infrastructure" title="Infrastructure"><svg class="glyph" aria-hidden="true"><use href="#icon-infrastructure"/></svg><span>Infrastructure</span></a>
           <a href="#alerts" data-view="alerts" aria-label="Alerts" title="Alerts"><svg class="glyph" aria-hidden="true"><use href="#icon-alerts"/></svg><span>Alerts</span></a>
         </div>
         <a href="#status" data-view="status" aria-label="Status Pages" title="Status Pages"><svg class="glyph" aria-hidden="true"><use href="#icon-status"/></svg><span>Status Pages</span></a>
+      </nav>
+      <nav class="help-links" aria-label="Resources">
+        <a href="/docs" target="_blank" rel="noopener" title="Documentation" aria-label="Documentation"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg><span>Documentation</span></a>
+        <a href="/changelog" target="_blank" rel="noopener" title="Changelog" aria-label="Changelog"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2"/></svg><span>Changelog</span></a>
       </nav>
       <div class="workspace-tools">
         <a id="public-link" class="button secondary compact" aria-label="Open status page" hidden target="_blank" rel="noopener noreferrer">
@@ -84,6 +91,8 @@
         <details id="workspace-actions" class="workspace-actions">
           <summary class="icon-button" aria-label="Workspace actions">⋯</summary>
           <div class="workspace-actions-panel">
+            <a href="/docs" target="_blank" rel="noopener">Documentation</a>
+            <a href="/changelog" target="_blank" rel="noopener">Changelog</a>
             <button type="button" data-theme-toggle>Use graphite theme</button>
             <button type="button" data-action="link">Link a workspace</button>
             <button type="button" id="signout">Sign out</button>
