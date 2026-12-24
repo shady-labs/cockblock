@@ -1,11 +1,11 @@
 export function Documentation() {
   return <>
-<p>{"Start with a website, a Linux server, or a public status page. You can set up each one independently."}</p>
+<p>{"Start with a website, a monitored machine, or a public status page. You can set up each one independently."}</p>
 <p><a href={"/demo"}>{"Try the demo without an account"}</a>{". Choose "}<strong>{"Simulate outage"}</strong>{", check Alerts and Status Pages, then choose "}<strong>{"Restore API"}</strong>{". The demo uses sample data and sends no requests to your endpoints. Reload to reset your changes."}</p>
 <nav aria-label={"On this page"}>
 <a href={"#account"}>{"Account"}</a>
 <a href={"#monitors"}>{"Monitors"}</a>
-<a href={"#servers"}>{"Linux servers"}</a>
+<a href={"#servers"}>{"Infrastructure"}</a>
 <a href={"#private"}>{"Docker and private checks"}</a>
 <a href={"#alerts"}>{"Alerts"}</a>
 <a href={"#status"}>{"Status pages"}</a>
@@ -25,39 +25,44 @@ export function Documentation() {
 <li><strong>{"TCP"}</strong>{" checks whether a port accepts a connection. Replace "}<code>{"PUBLIC_IP"}</code>{" in "}<code>{"PUBLIC_IP:3000"}</code>{" with your public IP. A domain and a health route are optional. For Docker, use the published host port."}</li>
 <li><strong>{"Heartbeat"}</strong>{" gives you a private URL. Send a POST to it after each successful job run. A missed heartbeat can trigger an outage."}</li>
 </ul>
-<p>{"The hosted checker requires a publicly reachable destination for HTTP and TCP. For a private VPS, use the outbound "}<a href={"#servers"}>{"Linux agent"}</a>{" to track resource usage and run "}<a href={"#private"}>{"private checks"}</a>{"."}</p>
+<p>{"The hosted checker requires a publicly reachable destination for HTTP and TCP. For a private VPS, use the outbound "}<a href={"#servers"}>{"agent"}</a>{" to track resource usage and run "}<a href={"#private"}>{"private checks"}</a>{"."}</p>
 <p>{"Choose the interval and number of consecutive failures before an alert. Pilot accounts start with up to three monitors and a two-minute minimum interval. Save and open "}<strong>{"Details"}</strong>{" to inspect recent checks. The newest check is on the right."}</p>
 </section>
 <section id={"servers"}>
-<h2>{"Connect a Linux server"}</h2>
-<p>{"You need a Linux server with curl, permission to run Docker, and outbound access to Down Bad and Docker Hub. No domain or inbound monitoring port is required."}</p>
-<ol>
-<li>{"In "}<a href={"/app#infrastructure"}>{"Infrastructure"}</a>{" (Servers on mobile), choose "}<strong>{"Add server"}</strong>{". Enter a name, optionally enable Docker monitoring or add "}<a href={"#private"}>{"private checks"}</a>{", then choose "}<strong>{"Get install command"}</strong>{"."}</li>
-<li>{"Choose "}<strong>{"Copy command"}</strong>{" and paste it into a terminal on the server. Keep it private. The code works once and expires in 15 minutes. If it expires or you lose it, remove the waiting server and add it again."}</li>
-<li>{"Wait for Docker to build and start the agent. The first build can take a few minutes. You can "}<a href={"/install.sh"}>{"inspect the installer"}</a>{" before running it."}</li>
-</ol>
-<p>{"The installer creates an empty "}<code>{"~/.overline-disk"}</code>{" directory to measure its filesystem. It runs "}<code>{"overline-agent"}</code>{" with host networking and automatic restart. Docker administrators can inspect the reporting token."}</p>
+<h2>Connect a machine</h2>
+<p>In <a href="/app#infrastructure">Infrastructure → Add server</a>, choose the operating system of the machine you want to monitor. Give it a name, optionally enable Docker or <a href="#private">private checks</a>, then choose <strong>Get install command</strong>.</p>
+<p>Copy the entire command into the matching terminal on that machine. Treat the command as a password. It works once for 15 minutes. If it expires, remove the waiting entry and add it again. All agents use outbound HTTPS.</p>
+<h3>Windows · PowerShell</h3>
+<p>Use PowerShell 5.1 or newer on Windows x64 or ARM64. Run as your regular user. The agent lives in <code>{'%LOCALAPPDATA%\\DownBadAgent'}</code> and starts at sign-in through a Startup shortcut. Leave the minimized agent running. To uninstall, run the following in PowerShell.</p>
+<pre><code>{'& "$env:LOCALAPPDATA\\DownBadAgent\\downbad-agent.exe" uninstall'}</code></pre>
+<h3>macOS · Terminal</h3>
+<p>On Intel or Apple silicon, use Terminal without sudo. A LaunchAgent starts monitoring when you sign in. To uninstall, run the following in Terminal.</p>
+<pre><code>{'"$HOME/Library/Application Support/DownBadAgent/downbad-agent" uninstall'}</code></pre>
+<p>Both desktop commands verify SHA-256 before installing the unsigned <a href="https://github.com/shady-labs/cockblock-api/releases/tag/agent-v1.0.0">GitHub release</a>. Follow your device policy for unsigned applications. Keep agent.json private. If login setup fails after enrollment, use <code>start</code> instead of <code>uninstall</code> to retry. The host can appear offline when asleep or signed out. After uninstalling, delete the agent folder and remove the server from Infrastructure to revoke its token and delete its history.</p>
+<h3>Linux · Shell</h3>
+<p>Use curl and Docker on the target machine. Docker Hub must be reachable. The <a href="/install.sh">installer</a> builds a read-only container with host networking and automatic restart. Disk usage refers to the volume containing <code>~/.overline-disk</code>. Docker administrators can inspect the reporting token.</p>
+<h3>Check reports</h3>
 <p>{"Return to Infrastructure and select the server. The dashboard refreshes every 20 seconds and retains the last 60 reports, normally 30 minutes. Check CPU, RAM, disk usage, and combined network traffic. Network totals include virtual interfaces, so bridged traffic can be counted twice."}</p>
 <h3>{"Read the server state"}</h3>
 <ul>
-<li><strong>{"Waiting"}</strong>{" means the first report has yet to arrive. Check "}<code>{"docker logs overline-agent"}</code>{" and outbound HTTPS connectivity."}</li>
+<li><strong>{"Waiting"}</strong>{" means the first report has yet to arrive. Check outbound HTTPS and confirm the agent is running. On Linux use "}<code>{"docker logs overline-agent"}</code>{" to inspect logs."}</li>
 <li><strong>{"High usage"}</strong>{" means CPU, memory, or disk reached 90% in the latest sample."}</li>
 <li><strong>{"Needs attention"}</strong>{" means a local check, container or collection process needs review. Scroll past the resource charts for details."}</li>
 <li><strong>{"Offline"}</strong>{" means reports stopped for over 90 seconds. Check the agent and its network connection. The charts show the last known values."}</li>
 </ul>
-<p>{"These details stay off your public status page. To retire a server, remove the line marked "}<code>{"# overline-docker"}</code>{" using "}<code>{"crontab -e"}</code>{" if enabled. Stop its agent with "}<code>{"docker rm -f overline-agent"}</code>{", then select "}<strong>{"Remove server"}</strong>{" to revoke the token and erase its history."}</p>
+<p>{"These details stay off your public status page. To retire a Linux server, remove the line marked "}<code>{"# overline-docker"}</code>{" using "}<code>{"crontab -e"}</code>{" if enabled. Stop its agent with "}<code>{"docker rm -f overline-agent"}</code>{", then select "}<strong>{"Remove server"}</strong>{" to revoke the token and erase its history."}</p>
 </section>
 <section id={"private"}>
 <h2>{"Monitor Docker and private services"}</h2>
 <p>{"Open "}<a href={"/app#infrastructure"}>{"Infrastructure → Add server"}</a>{" to get the current one-line installer. If you have the original metrics-only agent, stop and remove its container with "}<code>{"docker rm -f overline-agent"}</code>{". Add a new server with the options below, confirm its first report, then retire the old entry when you no longer need its history. Removing an entry deletes its history."}</p>
 <h3>{"Docker discovery"}</h3>
-<p>{"Select "}<strong>{"Monitor Docker containers"}</strong>{" when adding the server. You need a running cron service and Docker access for the installing user. A user cron job takes a snapshot every minute. The agent reports the first 50 containers, including stopped ones. The agent reads the snapshot through a read-only mount. It has no Docker socket access."}</p>
-<p>{"Running means the process is up. Healthy means a configured Docker health check passed. If the snapshot is over 150 seconds old, check "}<code>{"crontab -l"}</code>{" and run "}<code>{"sh ~/.overline/snapshot"}</code>{" to test collection."}</p>
+<p>{"Select "}<strong>{"Monitor Docker containers"}</strong>{" when adding the server. On Windows and macOS the agent reads the Docker CLI directly. Start Docker Desktop and check that docker ps works under the installing account. On Linux you need a running cron service and Docker access for the installing user. A user cron job takes a snapshot every minute. The agent reports the first 50 containers, including stopped ones. The Linux agent reads the snapshot through a read-only mount. It has no Docker socket access."}</p>
+<p>{"Running means the process is up. Healthy means a configured Docker health check passed. On Linux, if the snapshot is over 150 seconds old, check "}<code>{"crontab -l"}</code>{" and run "}<code>{"sh ~/.overline/snapshot"}</code>{" to test collection."}</p>
 <h3>{"Private checks"}</h3>
 <p>{"Enter up to eight lines in "}<strong>{"Private checks"}</strong>{". Use a unique name and an HTTP, HTTPS or TCP URL with localhost or a private IP. Only check services you control. Use read-only health endpoints and keep secrets out of URLs."}</p>
 <pre><code>{"api http://127.0.0.1:8080/health\ncache tcp://192.168.1.8:6379"}</code></pre>
 <p>{"Each check runs every 30 seconds with a four-second timeout. HTTP 200–399 counts as up. Redirects are never followed. TCP checks test connection only. The agent sends names, protocols, results, status codes and latency. Targets stay in your copied command and local configuration. The command may remain in shell history."}</p>
-<p>{"To change checks later, edit "}<code>{"~/.overline/services/checks"}</code>{" on the server, one line per check. Run "}<code>{"chmod 644 ~/.overline/services/checks"}</code>{" so the agent can read it. Keep the parent "}<code>{"~/.overline"}</code>{" private. Changes take effect on the next report."}</p>
+<p>{"On desktops edit the checks file beside agent.json. On Linux edit "}<code>{"~/.overline/services/checks"}</code>{" on the server, one line per check. Run "}<code>{"chmod 644 ~/.overline/services/checks"}</code>{" so the agent can read it. Keep the parent "}<code>{"~/.overline"}</code>{" private. Changes take effect on the next report."}</p>
 </section>
 <section id={"alerts"}>
 <h2>{"Send alerts to a webhook"}</h2>
@@ -82,7 +87,7 @@ export function Documentation() {
 <p><strong>{"Planned."}</strong>{" Down Bad has no hosted MCP server yet. There’s no server URL or setup command for Claude, Cursor or Codex. A request to "}<code>{"/mcp"}</code>{" returns 404. Changing your key won’t fix that."}</p>
 <p><a href={"https://modelcontextprotocol.io/docs/getting-started/intro"}>{"MCP"}</a>{" lets AI assistants use tools provided by a connected service. Down Bad’s first planned tools would let you ask read-only questions such as “Which servers are offline?” or “When did the API start failing?”"}</p>
 <h3>{"What can I use today?"}</h3>
-<p>{"Explore a "}<a href={"/demo?outage=1#alerts"}>{"simulated outage"}</a>{" without signing in, or use the "}<a href={"#api"}>{"REST API"}</a>{" from a script. Installing the Linux agent collects metrics but does not connect an assistant."}</p>
+<p>{"Explore a "}<a href={"/demo?outage=1#alerts"}>{"simulated outage"}</a>{" without signing in, or use the "}<a href={"#api"}>{"REST API"}</a>{" from a script. Installing the agent collects metrics but does not connect an assistant."}</p>
 <p>{"Keep workspace keys, agent tokens and installation commands out of chats and MCP configuration files. We’ll post connection instructions here when the integration is available."}</p>
 </section>
 <section id={"api"}>

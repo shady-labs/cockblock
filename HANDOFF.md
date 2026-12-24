@@ -1,5 +1,11 @@
 # Down Bad web handoff
 
+## Cross-platform agent installation
+
+Infrastructure → Add server suggests an OS based on the browser. Choose the actual target machine. Windows uses PowerShell, macOS uses Terminal, and Linux keeps its Docker installer. The desktop commands pin the SHA-256 values of the [agent-v1.0.0 release](https://github.com/shady-labs/cockblock-api/releases/tag/agent-v1.0.0) in src/ui/workspace/installation.ts. Update version and hashes together. Each command embeds a reversible, private enrollment payload. Never log it or include one in a screenshot.
+
+Backend [PR #5](https://github.com/shady-labs/cockblock-api/pull/5) is live. All four public desktop downloads matched the dashboard pins. Local checks passed for nine web tests, the TypeScript build, command generation with a simulated session in both themes and mobile layout, and checksum rejection under PowerShell and zsh. Windows native runtime and login startup on each desktop platform still need on-device confirmation. For release, verify /docs#servers, /install.sh and the pilot health endpoint after the frontend merge.
+
 ## Shipping changes
 
 Follow the [pull request workflow](README.md#pull-request-workflow) for every change, including docs. Branch from current `master`, update this handoff before each push and open a PR targeting `master`. Direct pushes, force pushes and deletion of `master` are blocked even for admins. No reviewer approval is required. Run local checks and inspect the Vercel preview before merging.

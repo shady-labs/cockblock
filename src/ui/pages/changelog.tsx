@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in Down Bad"}</p>
 <section>
+<h2>Windows and macOS agents</h2>
+<p>Choose your target OS in <a href="/app#infrastructure">Infrastructure</a>. Copy a PowerShell, Mac Terminal or Linux shell command. Desktop agents run at login and support Docker inventory and private checks. <a href="/docs#servers">Installation guide ↗</a></p>
+</section>
+<section>
 <h2>{"Explore Down Bad without signing up"}</h2>
 <p>{"Switch themes on the "}<a href={"/"}>{"homepage"}</a>{" or open the "}<a href={"/demo"}>{"interactive demo"}</a>{". Simulate an API outage, follow the alert and preview a status page. The demo runs locally in your browser and resets on reload."}</p>
 </section>

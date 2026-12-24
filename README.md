@@ -1,6 +1,6 @@
 # Down Bad web
 
-The web application for Down Bad monitoring, incidents, private infrastructure and public status pages. This public repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and Linux agent](https://github.com/shady-labs/cockblock-api) run separately.
+The web application for Down Bad monitoring, incidents, private infrastructure and public status pages. This public repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and monitoring agent](https://github.com/shady-labs/cockblock-api) run separately.
 
 ## Run locally
 
@@ -18,6 +18,10 @@ Visit [the homepage](http://localhost:3000/), [interactive demo](http://localhos
 For real sessions start the API with PostgreSQL on port 4388. Open [the dashboard](http://localhost:3000/app). Set `OVERLINE_API_ORIGIN` on the web server to override the default `http://127.0.0.1:4388`. When using a local file, copy `.env.example` to `.env.local` and run `npm run build` followed by `node --env-file=.env.local src/index.mjs`. Configure the API to trust the exact browser origin. Never place credentials in the API origin or browser bundle.
 
 ## Infrastructure console
+
+In **Infrastructure → Add server**, choose the target OS. Windows uses PowerShell and macOS uses Terminal. Both install per-user agents from the [verified release assets](https://github.com/shady-labs/cockblock-api/releases/tag/agent-v1.0.0) and start at login. Linux uses a shell with curl and Docker. Keep each one-time command private.
+
+[Light setup preview](docs/agent/light.png) · [Graphite setup preview](docs/agent/graphite.png)
 
 Select a server from the tabs in **Infrastructure**. Telemetry refreshes while the dashboard is visible. Switch between **Blocks** and **Line**, and expand **Docker** or **Private checks** to inspect the latest report. The demo simulates incoming samples. A real workspace displays data from its Linux agents.
 
