@@ -3,6 +3,7 @@ const byId = id => document.getElementById(id);
 const view = byId('view');
 const dialog = byId('dialog');
 const dialogBody = byId('dialog-body');
+const workspaceActions = byId('workspace-actions');
 const views = { monitors: 'Monitors', alerts: 'Alerts', status: 'Status Pages' };
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const componentStates = { operational: 'Operational', degraded: 'Degraded', down: 'Down', maintenance: 'Under maintenance' };
@@ -31,6 +32,7 @@ async function request(path, method = 'GET', payload) {
 const api = (path, method, data) => request('/app/api' + path, method, data);
 const auth = (path, method, data) => request('/app/auth' + path, method, data);
 const pill = (state, label = stateNames[state] ?? state) => '<span class="pill ' + escape(Object.hasOwn(stateNames, state) ? state : 'pending') + '">' + escape(label) + '</span>';
+const metric = value => '<span class="metric">' + escape(value) + '</span>';
 const time = value => value ? new Date(value).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Waiting for check';
 const interval = seconds => seconds % 60 === 0 ? (seconds / 60) + ' min' : seconds + ' sec';
 
@@ -54,6 +56,7 @@ function showAuth() {
   account = null;
   refreshNumber++;
   if (dialog.open) dialog.close();
+  workspaceActions.open = false;
   byId('auth').hidden = false;
   byId('dashboard').hidden = true;
   byId('loading').hidden = true;
@@ -116,43 +119,55 @@ function statistics(entries) {
 }
 
 function table(titleText, columns, rows, action = '') {
+  const body = rows.map(cells => '<tr role="row">' + cells.map((cell, index) =>
+    '<td role="cell"' + (columns[index] === 'Actions' ? ' class="action-col"' : '') +
+    '><span class="cell-label" aria-hidden="true">' + escape(columns[index]) + '</span><div class="cell-value">' + cell + '</div></td>'
+  ).join('') + '</tr>').join('');
   return '<section class="card"><div class="table-header"><h2 class="card-title">' + escape(titleText) + '</h2>' +
-    action + '</div><div class="table-wrap"><table><thead><tr>' +
-    columns.map(column => '<th scope="col">' + escape(column) + '</th>').join('') +
-    '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div></section>';
+    action + '</div><div class="table-wrap"><table class="data-table" role="table" aria-label="' + escape(titleText) + '"><thead role="rowgroup"><tr role="row">' +
+    columns.map(column => '<th role="columnheader" scope="col"' + (column === 'Actions' ? ' class="action-col"' : '') +
+      '>' + escape(column) + '</th>').join('') +
+    '</tr></thead><tbody role="rowgroup">' + body + '</tbody></table></div></section>';
 }
 
 function monitorsView() {
-  const add = button('new-monitor', '＋ New monitor', 'primary');
+  const add = button('new-monitor', 'New monitor', 'primary');
   const monitors = items.monitors;
-  let html = title('Monitors', 'Check websites, TCP services, and scheduled jobs.', add) + statistics([
+  const heading = title('Monitors', 'Check websites, TCP services, and scheduled jobs.', monitors.length ? add : '');
+  if (!monitors.length) return heading + empty('Add your first monitor', 'Enter a website, TCP address, or a scheduled job you want Overline to watch.', add);
+  const summary = statistics([
     ['Configured monitors', monitors.length], ['Operational', monitors.filter(item => item.status === 'operational').length],
     ['On status page', monitors.filter(item => item.published).length]
   ]);
-  if (!monitors.length) return html + empty('Add your first monitor', 'Enter a website, TCP address, or a scheduled job you want Overline to watch.', add);
-  const rows = monitors.map(m => '<tr><td><strong>' + escape(m.name) + '</strong><small>' + escape(m.target ?? typeNames[m.type]) + '</small></td><td>' +
-    pill(m.status) + '</td><td>' + escape(interval(m.intervalSeconds)) + '</td><td>' + escape(time(m.checkedAt)) + '</td><td>' +
-    escape(m.published ? 'Published' : 'Private') + '</td><td class="action-col">' +
-    button('monitor-details', 'Details', 'quiet compact', m.id) + ' ' + button('edit-monitor', 'Edit', 'secondary compact', m.id) + '</td></tr>');
-  return html + table('All monitors', ['Monitor', 'Status', 'Interval', 'Latest check', 'Visibility', 'Actions'], rows);
+  const rows = monitors.map(m => [
+    '<strong>' + escape(m.name) + '</strong><small>' + metric(m.target ?? typeNames[m.type]) + '</small>',
+    pill(m.status), metric(interval(m.intervalSeconds)), metric(time(m.checkedAt)),
+    m.published ? 'Published' : 'Private',
+    button('monitor-details', 'Details', 'quiet compact', m.id) + button('edit-monitor', 'Edit', 'secondary compact', m.id)
+  ]);
+  return heading + summary + table('All monitors', ['Monitor', 'Status', 'Interval', 'Latest check', 'Visibility', 'Actions'], rows);
 }
 
 function alertsView() {
-  const add = button('new-alert', '＋ New alert', 'primary');
-  let html = title('Alerts', 'Send and verify webhook notifications for outages and recovery.', add);
+  const add = button('new-alert', 'New alert', 'primary');
+  let html = title('Alerts', 'Send and verify webhook notifications for outages and recovery.', items.hooks.length ? add : '');
   if (!items.hooks.length) html += empty('Create your first alert', 'Choose a monitor and give Overline a webhook endpoint that accepts JSON.', add);
   else {
-    const rows = items.hooks.map(h => '<tr><td><strong>' + escape(h.name) + '</strong></td><td>' +
-      escape(items.monitors.find(m => m.id === h.monitor)?.name ?? 'All monitors') + '</td><td>' + escape(eventNames[h.event] ?? h.event) + '</td><td>' +
-      (h.enabled ? pill('operational', 'Enabled') : pill('paused', 'Disabled')) + '</td><td class="action-col">' +
-      button('test-alert', 'Send test', 'secondary compact', h.id) + ' ' + button('toggle-alert', h.enabled ? 'Disable' : 'Enable', 'quiet compact', h.id) + ' ' +
-      button('delete-alert', 'Delete', 'quiet compact', h.id) + '</td></tr>');
+    const rows = items.hooks.map(h => [
+      '<strong>' + escape(h.name) + '</strong>',
+      escape(items.monitors.find(m => m.id === h.monitor)?.name ?? 'All monitors'), escape(eventNames[h.event] ?? h.event),
+      h.enabled ? pill('operational', 'Enabled') : pill('paused', 'Disabled'),
+      button('test-alert', 'Send test', 'secondary compact', h.id) +
+        button('toggle-alert', h.enabled ? 'Disable' : 'Enable', 'quiet compact', h.id) +
+        button('delete-alert', 'Delete', 'quiet compact', h.id)
+    ]);
     html += table('Alert rules', ['Rule', 'Monitor', 'Events', 'State', 'Actions'], rows);
   }
   if (items.deliveries.length) {
-    const rows = items.deliveries.slice(0, 25).map(d => '<tr><td>' + escape(items.hooks.find(h => h.id === d.subscription)?.name ?? 'Webhook') +
-      '</td><td>' + escape(eventNames[d.event] ?? d.event) + '</td><td>' + pill(d.state) + '</td><td>' + escape(d.detail ?? 'Waiting') +
-      '</td><td>' + escape(time(d.created)) + '</td></tr>');
+    const rows = items.deliveries.slice(0, 25).map(d => [
+      escape(items.hooks.find(h => h.id === d.subscription)?.name ?? 'Webhook'),
+      escape(eventNames[d.event] ?? d.event), pill(d.state), metric(d.detail ?? 'Waiting'), metric(time(d.created))
+    ]);
     html += table('Recent deliveries', ['Rule', 'Event', 'Result', 'Details', 'Time'], rows);
   }
   return html;
@@ -161,41 +176,43 @@ function alertsView() {
 function statusView() {
   const p = items.page;
   const addComponent = button('new-component', 'Add component', 'secondary compact');
-  const postIncident = button('new-incident', 'Post incident', 'secondary compact');
+  const postIncident = button('new-incident', 'Post incident', 'primary');
   const componentRows = [
-    ...items.components.map(item => '<tr><td>' + escape(item.name) + '</td><td>' + pill(item.state) +
-      '</td><td>Manual</td><td class="action-col">' + button('edit-component', 'Edit', 'secondary compact', item.id) +
-      ' ' + button('delete-component', 'Remove', 'quiet compact', item.id) + '</td></tr>'),
-    ...items.publishedMonitors.map(item => '<tr><td>' + escape(item.name) + '</td><td>' + pill(item.state) +
-      '</td><td>Monitor</td><td class="action-col"><a class="link-inline" href="#monitors">Manage in Monitoring</a></td></tr>')
+    ...items.components.map(item => [
+      '<strong>' + escape(item.name) + '</strong>', pill(item.state), 'Manual',
+      button('edit-component', 'Edit', 'secondary compact', item.id) + button('delete-component', 'Remove', 'quiet compact', item.id)
+    ]),
+    ...items.publishedMonitors.map(item => [
+      '<strong>' + escape(item.name) + '</strong>', pill(item.state), 'Monitor',
+      '<a class="link-inline" href="#monitors">Manage in Monitoring</a>'
+    ])
   ];
-  const incidentRows = items.incidents.map(item => '<tr><td><strong>' + escape(item.title) + '</strong></td><td>' +
-    pill(item.state) + '</td><td>' + escape(impactNames[item.impact]) + '</td><td>' + escape(time(item.opened)) +
-    '</td><td class="action-col">' + button('incident-details', 'Details', 'secondary compact', item.id) + '</td></tr>');
+  const incidentEntries = items.incidents.map(item =>
+    '<li class="incident-entry"><div class="incident-entry-header">' + pill(item.state) +
+    '<h3>' + escape(item.title) + '</h3></div><div class="incident-entry-meta">' +
+    metric(impactNames[item.impact] + ' · ' + time(item.opened)) +
+    button('incident-details', 'Details', 'quiet compact', item.id) + '</div></li>'
+  );
+  const components = componentRows.length ? table('Components', ['Component', 'Status', 'Source', 'Actions'], componentRows, addComponent) :
+    empty('Add your first component', 'Set its status here, or publish an existing monitor from Monitoring.', addComponent);
+  const incidents = '<section class="card"><div class="table-header"><h2 class="card-title">Incident log</h2></div>' +
+    (incidentEntries.length ? '<ul class="incident-feed">' + incidentEntries.join('') + '</ul>' :
+      '<p class="card-body hint">No incidents posted yet.</p>') + '</section>';
+  const publishing = '<section class="publishing-strip" aria-label="Public status page"><div class="publishing-identity">' +
+    '<h2>' + escape(p.title) + '</h2>' + metric(p.path) + '</div><div class="publishing-actions">' +
+    (p.enabled ? pill('operational', 'Published') : pill('paused', 'Draft')) +
+    button('page-settings', 'Page settings', 'secondary compact') + '</div></section>';
 
-  return title('Status Pages', 'Publish component status and keep visitors informed during incidents.') +
-    (componentRows.length ? table('Components', ['Component', 'Status', 'Source', 'Actions'], componentRows, addComponent) :
-      empty('Add your first component', 'Set its status here, or publish an existing monitor from Monitoring.', addComponent)) +
-    (incidentRows.length ? table('Incidents', ['Incident', 'State', 'Impact', 'Opened', 'Actions'], incidentRows, postIncident) :
-      empty('No incidents yet', 'Post an incident or a maintenance notice when visitors need an update.', postIncident)) +
-    '<section class="card"><h2 class="card-title">Page settings</h2><div class="card-body"><form id="page-form">' +
-    '<label>Page title<input name="title" required maxlength="80" value="' + escape(p.title) + '"></label>' +
-    '<label>Description<textarea name="description" maxlength="240" rows="3">' + escape(p.description) + '</textarea></label>' +
-    '<label class="checkbox"><input type="checkbox" name="enabled"' + (p.enabled ? ' checked' : '') + '>Publish this status page</label>' +
-    '<p class="hint">Publishing makes the components and posted incidents above visible at ' + escape(p.path) + '.</p>' +
-    '<div class="actions"><button type="submit" class="button primary">Save settings</button>' +
-    (p.enabled ? '<a class="link-inline" href="' + escape(p.path) + '" target="_blank" rel="noopener noreferrer">Open public page ↗</a>' : '') +
-    '</div></form></div></section>';
+  return title('Status Pages', 'Publish component status and keep visitors informed during incidents.', postIncident) +
+    publishing + '<div class="status-layout">' + components + incidents + '</div>';
 }
 
 function updateNavigation() {
   for (const a of document.querySelectorAll('[data-view]')) {
     const active = a.dataset.view === activeView;
-    a.classList.toggle('active', active);
     if (active) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  byId('breadcrumb').textContent = account.workspace.name + ' / ' + views[activeView];
   const link = byId('public-link');
   link.hidden = !items.page?.enabled;
   if (!link.hidden) link.href = items.page.path;
@@ -289,6 +306,19 @@ const formError = '<p class="error-message" role="alert" hidden></p>';
 const footer = label => '<div class="actions end">' + button('close-modal', 'Cancel', 'quiet') +
   '<button class="button primary" type="submit">' + escape(label) + '</button></div>';
 const selectOptions = (options, current) => Object.entries(options).map(([value, label]) => option(value, label, current)).join('');
+
+function pageSettingsForm(page) {
+  modal('Page settings', '<form>' +
+    '<label>Page title<input name="title" required maxlength="80" value="' + escape(page.title) + '"></label>' +
+    '<label>Description<textarea name="description" maxlength="240" rows="3">' + escape(page.description) + '</textarea></label>' +
+    '<label class="checkbox"><input type="checkbox" name="enabled"' + (page.enabled ? ' checked' : '') + '>Publish this status page</label>' +
+    formError + footer('Save settings') + '</form>', async data => {
+      await api('/status-page', 'PATCH', { title: data.get('title'), description: data.get('description'), enabled: data.has('enabled') });
+      dialog.close();
+      toast('Status page updated.');
+      await refresh(false);
+    });
+}
 
 function componentForm(component) {
   const path = '/status-page/components' + (component ? '/' + component.id : '');
@@ -464,13 +494,18 @@ async function runAction(control) {
   if (action === 'edit-monitor' && monitor) monitorForm(monitor);
   if (action === 'monitor-details' && monitor) await monitorDetails(monitor);
   if (action === 'new-alert') alertForm();
-  if (action === 'link') linkWorkspace();
+  if (action === 'link') {
+    workspaceActions.open = false;
+    workspaceActions.querySelector('summary').focus();
+    linkWorkspace();
+  }
   if (action === 'delete-monitor' && monitor) confirmDelete('monitor', id);
   if (action === 'delete-alert' && hook) confirmDelete('webhook', id);
   if (action === 'new-component') componentForm();
   if (action === 'edit-component' && component) componentForm(component);
   if (action === 'delete-component' && component) confirmDelete('component', id);
   if (action === 'new-incident') incidentForm();
+  if (action === 'page-settings' && items.page) pageSettingsForm(items.page);
   if (action === 'incident-details' && incident) incidentDetails(incident);
   if (action === 'test-alert' && hook) {
     await api('/webhooks/' + id + '/test', 'POST');
@@ -485,6 +520,7 @@ async function runAction(control) {
 }
 
 document.addEventListener('click', async event => {
+  if (workspaceActions.open && !workspaceActions.contains(event.target)) workspaceActions.open = false;
   const tab = event.target.closest('[data-auth-tab]');
   if (tab) selectAuth(tab.dataset.authTab);
   const control = event.target.closest('[data-action]');
@@ -499,7 +535,17 @@ document.addEventListener('click', async event => {
 
 byId('signup').addEventListener('submit', event => { event.preventDefault(); void authenticate(event.currentTarget, 'register'); });
 byId('signin').addEventListener('submit', event => { event.preventDefault(); void authenticate(event.currentTarget, 'login'); });
+byId('skip-link').addEventListener('click', event => {
+  event.preventDefault();
+  byId('main-content').focus();
+});
 byId('dialog-close').addEventListener('click', () => dialog.close());
+workspaceActions.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !workspaceActions.open) return;
+  event.preventDefault();
+  workspaceActions.open = false;
+  workspaceActions.querySelector('summary').focus();
+});
 byId('signout').addEventListener('click', async () => {
   try {
     await auth('/sign-out', 'POST');
@@ -518,21 +564,6 @@ byId('workspace-select').addEventListener('change', async event => {
     control.value = account.workspace.slug;
     toast(error.message, true);
   } finally { control.disabled = false; }
-});
-
-view.addEventListener('submit', async event => {
-  if (event.target.id !== 'page-form') return;
-  event.preventDefault();
-  const form = event.target;
-  const submit = form.querySelector('[type=submit]');
-  submit.disabled = true;
-  try {
-    const data = new FormData(form);
-    await api('/status-page', 'PATCH', { title: data.get('title'), description: data.get('description'), enabled: data.has('enabled') });
-    toast('Status page updated.');
-    await refresh(false);
-  } catch (error) { toast(error.message, true); }
-  finally { submit.disabled = false; }
 });
 
 addEventListener('hashchange', () => { activeView = destination(); updateNavigationIfSignedIn(); });

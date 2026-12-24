@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Overline · Workspace</title>
+  <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/app/app.css">
   <script type="module" src="/app/app.mjs"></script>
 </head>
@@ -18,7 +19,7 @@
         <h1>Know when your services need you.</h1>
         <p>Monitor endpoints and get alerts, or keep people informed with a standalone status page.</p>
       </div>
-      <div class="auth-pattern" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="auth-signal" aria-hidden="true"></div>
     </section>
     <section class="auth-content">
       <div class="auth-card">
@@ -44,32 +45,33 @@
   </main>
 
   <div id="dashboard" class="shell" hidden>
-    <aside class="sidebar" aria-label="Workspace navigation">
-      <a class="brand" href="#monitors"><span class="brand-mark" aria-hidden="true"></span>Overline</a>
-      <label class="workspace-picker">
-        <span class="nav-caption">Workspace</span>
+    <a class="skip-link" id="skip-link" href="#main-content">Skip to main content</a>
+    <header class="workspace-chrome">
+      <div class="workspace-identity">
+        <a class="brand" href="#monitors"><span class="brand-mark" aria-hidden="true"></span>Overline</a>
         <select id="workspace-select" aria-label="Switch workspace"></select>
-      </label>
-      <div class="product-navigation">
-        <nav class="side-navigation" aria-label="Monitoring">
-          <span class="nav-caption" aria-hidden="true">Monitoring</span>
-          <a href="#monitors" data-view="monitors"><span class="nav-glyph" aria-hidden="true">◉</span>Monitors</a>
-          <a href="#alerts" data-view="alerts"><span class="nav-glyph" aria-hidden="true">♢</span>Alerts</a>
-        </nav>
-        <nav class="side-navigation" aria-label="Status Pages">
-          <a href="#status" data-view="status"><span class="nav-glyph" aria-hidden="true">◫</span>Status Pages</a>
-        </nav>
       </div>
-      <div class="sidebar-bottom">
-        <button type="button" data-action="link"><span class="nav-glyph" aria-hidden="true">↗</span>Link a workspace</button>
-        <button type="button" id="signout"><span class="nav-glyph" aria-hidden="true">⎋</span>Sign out</button>
+      <nav class="workspace-nav" aria-label="Overline products">
+        <div class="monitor-nav" role="group" aria-label="Monitoring">
+          <a href="#monitors" data-view="monitors">Monitors</a>
+          <a href="#alerts" data-view="alerts">Alerts</a>
+        </div>
+        <a href="#status" data-view="status">Status Pages</a>
+      </nav>
+      <div class="workspace-tools">
+        <a id="public-link" class="button secondary compact" aria-label="Open status page" hidden target="_blank" rel="noopener noreferrer">
+          <span class="public-link-text">Open status page</span><span aria-hidden="true">↗</span>
+        </a>
+        <details id="workspace-actions" class="workspace-actions">
+          <summary class="icon-button" aria-label="Workspace actions">⋯</summary>
+          <div class="workspace-actions-panel">
+            <button type="button" data-action="link">Link a workspace</button>
+            <button type="button" id="signout">Sign out</button>
+          </div>
+        </details>
       </div>
-    </aside>
-    <main class="main-content">
-      <header class="top-bar">
-        <p id="breadcrumb">Workspace</p>
-        <a id="public-link" class="button secondary compact" hidden target="_blank" rel="noopener noreferrer">Open status page <span aria-hidden="true">↗</span></a>
-      </header>
+    </header>
+    <main class="main-content" id="main-content" tabindex="-1">
       <section class="page-content" id="view" aria-live="off"></section>
     </main>
   </div>

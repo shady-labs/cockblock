@@ -47,7 +47,8 @@ export function statusHtml(page, slug) {
       ).join('') + '</ol></article>';
   }).join('');
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<meta http-equiv="refresh" content="60"><title>' + esc(page.title) + ' · Service status</title><link rel="stylesheet" href="/status.css"></head><body><main>' +
+    '<meta name="color-scheme" content="dark"><meta http-equiv="refresh" content="60"><title>' + esc(page.title) + ' · Service status</title>' +
+    '<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/status.css"></head><body><main>' +
     '<header><h1>' + esc(page.title) + '</h1>' + (page.description ? '<p>' + esc(page.description) + '</p>' : '') + '</header>' +
     '<div class="summary ' + tone + '"><span aria-hidden="true"></span>' + headline + '</div>' +
     '<section><h2>Services</h2>' + (components ? '<ul>' + components + '</ul>' : '<p>No services published.</p>') + '</section>' +
