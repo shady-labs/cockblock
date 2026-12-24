@@ -4,6 +4,8 @@ const demo = document.body.hasAttribute('data-demo')
   ? (await import('./demo.mjs')).createDemo(new URLSearchParams(location.search).has('outage'))
   : null;
 
+const visit = document.body.hasAttribute('data-visit') ? location.pathname.replace(/\/$/, '') : '';
+const adminLogin = !demo && !visit && new URLSearchParams(location.search).has('admin-login');
 const byId = id => document.getElementById(id);
 const view = byId('view');
 const dialog = byId('dialog');
@@ -58,12 +60,16 @@ async function request(path, method = 'GET', payload) {
     headers: payload === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: payload === undefined ? undefined : JSON.stringify(payload)
   });
+  if (visit && [401,403].includes(response.status) && response.headers.get('x-visit-ended')) {
+    location.replace('/admin');
+    throw new Error('Admin visit ended.');
+  }
   const body = response.status !== 204 && response.headers.get('content-type')?.includes('json') ? await response.json() : null;
   if (!response.ok) throw Object.assign(new Error(body?.error || 'The request could not be completed.'), { status: response.status });
   return body;
 }
 
-const api = (path, method, data) => request('/app/api' + path, method, data);
+const api = (path, method, data) => request((visit ? visit + '/api' : '/app/api') + path, method, data);
 const auth = (path, method, data) => request('/app/auth' + path, method, data);
 const pill = (state, label = stateNames[state] ?? state) => '<span class="pill ' + escape(Object.hasOwn(stateNames, state) ? state : 'pending') + '">' + escape(label) + '</span>';
 const metric = value => '<span class="metric">' + escape(value) + '</span>';
@@ -131,6 +137,7 @@ async function authenticate(form, action) {
       : await navigator.credentials.get({ publicKey: credentialType.parseRequestOptionsFromJSON(options) });
     if (!credential) throw new Error('A passkey was not selected. Try again.');
     await auth('/' + action + '/verify', 'POST', credential.toJSON());
+    if (adminLogin) return location.replace('/admin');
     await init();
   } catch (error) {
     errorBox.textContent = passkeyError(error);
@@ -523,7 +530,30 @@ function destination() {
 
 async function init() {
   try {
-    const current = await auth('/session');
+    if (adminLogin) {
+      showAuth();
+      selectAuth('login');
+      byId('signin').querySelector('h2').textContent = 'Confirm admin access';
+      document.querySelector('.switcher').hidden = true;
+      return;
+    }
+    const current = visit ? await request(visit + '/context') : await auth('/session');
+    for (const link of document.querySelectorAll('[data-admin]')) link.hidden = !current.admin;
+    if (visit) {
+      byId('workspace-select').disabled = true;
+      workspaceActions.querySelector('[data-action=link]').hidden = true;
+      const banner = document.createElement('div');
+      banner.className = 'admin-visit';
+      banner.innerHTML = '<strong>God Mode · ' + escape(current.workspace.name) + '</strong><span>' +
+        escape(current.workspace.slug) + ' · Changes are live and logged</span><button class="button compact secondary">Exit workspace</button>';
+      byId('main-content').prepend(banner);
+      const exit = async () => {
+        try { await request('/admin/manage','POST',{action:'exit',target:visit.split('/').at(-1)}); }
+        finally { location.replace('/admin'); }
+      };
+      banner.querySelector('button').onclick = exit;
+      setTimeout(exit, Math.max(0, Number(current.expires)-Date.now()));
+    }
     if (!current.user) {
       showAuth();
       if (new URLSearchParams(location.search).has('login')) selectAuth('login');
@@ -852,6 +882,10 @@ workspaceActions.addEventListener('keydown', event => {
 byId('signout').addEventListener('click', async () => {
   try {
     if (demo) return location.assign('/');
+    if (visit) {
+      await auth('/sign-out','POST');
+      return location.replace('/app?login');
+    }
     await auth('/sign-out', 'POST');
     showAuth();
     selectAuth('login');
@@ -1013,4 +1047,5 @@ if (demo) {
         escape(i.updates.at(-1).message) + '</p>').join('') || '<p>No incidents reported.</p>') + '</section>');
   };
 }
+if (visit) addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 void init();
