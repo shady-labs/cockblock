@@ -1,0 +1,450 @@
+
+const byId = id => document.getElementById(id);
+const view = byId('view');
+const dialog = byId('dialog');
+const dialogBody = byId('dialog-body');
+const views = { monitors: 'Monitors', alerts: 'Alerts', status: 'Status page' };
+const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const stateNames = { operational: 'Operational', down: 'Down', degraded: 'Degraded', pending: 'Pending', paused: 'Paused', delivered: 'Delivered', queued: 'Queued', failed: 'Failed' };
+const typeNames = { http: 'HTTP', tcp: 'TCP', heartbeat: 'Heartbeat' };
+const eventNames = { both: 'Outage and recovery', down: 'Outage', recovery: 'Recovery', test: 'Test' };
+const items = { monitors: [], hooks: [], deliveries: [], page: null };
+let account;
+let activeView = 'monitors';
+let refreshNumber = 0;
+let toastTimer;
+
+async function request(path, method = 'GET', payload) {
+  const response = await fetch(path, {
+    method, credentials: 'same-origin', cache: 'no-store',
+    headers: payload === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: payload === undefined ? undefined : JSON.stringify(payload)
+  });
+  const body = response.headers.get('content-type')?.includes('json') ? await response.json() : null;
+  if (!response.ok) throw Object.assign(new Error(body?.error || 'The request could not be completed.'), { status: response.status });
+  return body;
+}
+
+const api = (path, method, data) => request('/app/api' + path, method, data);
+const auth = (path, method, data) => request('/app/auth' + path, method, data);
+const pill = (state, label = stateNames[state] ?? state) => '<span class="pill ' + escape(Object.hasOwn(stateNames, state) ? state : 'pending') + '">' + escape(label) + '</span>';
+const time = value => value ? new Date(value).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Waiting for check';
+const interval = seconds => seconds % 60 === 0 ? (seconds / 60) + ' min' : seconds + ' sec';
+
+function button(action, label, style = 'secondary', id = '') {
+  return '<button class="button ' + style + '" type="button" data-action="' + escape(action) + '"' +
+    (id ? ' data-id="' + escape(id) + '"' : '') + '>' + escape(label) + '</button>';
+}
+const option = (value, label, current) =>
+  '<option value="' + escape(value) + '"' + (current === value ? ' selected' : '') + '>' + escape(label) + '</option>';
+
+function toast(message, error = false) {
+  clearTimeout(toastTimer);
+  const node = byId('toast');
+  node.textContent = message;
+  node.classList.toggle('error', error);
+  node.hidden = false;
+  toastTimer = setTimeout(() => { node.hidden = true; }, 5000);
+}
+
+function showAuth() {
+  account = null;
+  refreshNumber++;
+  if (dialog.open) dialog.close();
+  byId('auth').hidden = false;
+  byId('dashboard').hidden = true;
+  byId('loading').hidden = true;
+}
+
+function selectAuth(tab) {
+  byId('signup').hidden = tab !== 'create';
+  byId('signin').hidden = tab !== 'login';
+  byId('auth-error').hidden = true;
+  for (const control of document.querySelectorAll('[data-auth-tab]')) {
+    const selected = control.dataset.authTab === tab;
+    control.classList.toggle('active', selected);
+    control.setAttribute('aria-pressed', String(selected));
+  }
+}
+
+function passkeyError(error) {
+  if (error.name === 'NotAllowedError') return 'The passkey prompt was closed or timed out. Try again.';
+  if (error.name === 'InvalidStateError') return 'This device already has a passkey for this account. Try signing in.';
+  return error.message;
+}
+
+async function authenticate(form, action) {
+  const submit = form.querySelector('[type=submit]');
+  const errorBox = byId('auth-error');
+  submit.disabled = true;
+  errorBox.hidden = true;
+  try {
+    const credentialType = window.PublicKeyCredential;
+    if (!credentialType?.parseCreationOptionsFromJSON || !credentialType?.parseRequestOptionsFromJSON || !navigator.credentials) {
+      throw new Error('Open Overline in a current browser that supports passkeys.');
+    }
+    const data = action === 'register' ? Object.fromEntries(new FormData(form)) : {};
+    const options = await auth('/' + action + '/options', 'POST', data);
+    const credential = action === 'register'
+      ? await navigator.credentials.create({ publicKey: credentialType.parseCreationOptionsFromJSON(options) })
+      : await navigator.credentials.get({ publicKey: credentialType.parseRequestOptionsFromJSON(options) });
+    if (!credential) throw new Error('A passkey was not selected. Try again.');
+    await auth('/' + action + '/verify', 'POST', credential.toJSON());
+    await init();
+  } catch (error) {
+    errorBox.textContent = passkeyError(error);
+    errorBox.hidden = false;
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+function title(heading, description, actions = '') {
+  return '<div class="page-title"><div><h1>' + escape(heading) + '</h1><p>' + escape(description) + '</p></div>' + actions + '</div>';
+}
+
+function empty(heading, description, action) {
+  return '<section class="card empty"><h2>' + escape(heading) + '</h2><p>' + escape(description) + '</p>' + (action ?? '') + '</section>';
+}
+
+function statistics(entries) {
+  return '<div class="stats">' + entries.map(([label, value]) =>
+    '<section class="stat"><span>' + escape(label) + '</span><strong>' + escape(value) + '</strong></section>').join('') + '</div>';
+}
+
+function table(titleText, columns, rows) {
+  return '<section class="card"><h2 class="card-title">' + escape(titleText) + '</h2><div class="table-wrap"><table><thead><tr>' +
+    columns.map(column => '<th scope="col">' + escape(column) + '</th>').join('') +
+    '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div></section>';
+}
+
+function monitorsView() {
+  const add = button('new-monitor', '＋ New monitor', 'primary');
+  const monitors = items.monitors;
+  let html = title('Monitors', 'Check websites, TCP services, and scheduled jobs.', add) + statistics([
+    ['Configured monitors', monitors.length], ['Operational', monitors.filter(item => item.status === 'operational').length],
+    ['On status page', monitors.filter(item => item.published).length]
+  ]);
+  if (!monitors.length) return html + empty('Add your first monitor', 'Enter a website, TCP address, or a scheduled job you want Overline to watch.', add);
+  const rows = monitors.map(m => '<tr><td><strong>' + escape(m.name) + '</strong><small>' + escape(m.target ?? typeNames[m.type]) + '</small></td><td>' +
+    pill(m.status) + '</td><td>' + escape(interval(m.intervalSeconds)) + '</td><td>' + escape(time(m.checkedAt)) + '</td><td>' +
+    escape(m.published ? 'Published' : 'Private') + '</td><td class="action-col">' +
+    button('monitor-details', 'Details', 'quiet compact', m.id) + ' ' + button('edit-monitor', 'Edit', 'secondary compact', m.id) + '</td></tr>');
+  return html + table('All monitors', ['Monitor', 'Status', 'Interval', 'Latest check', 'Visibility', 'Actions'], rows);
+}
+
+function alertsView() {
+  const add = button('new-alert', '＋ New alert', 'primary');
+  let html = title('Alerts', 'Send and verify webhook notifications for outages and recovery.', add);
+  if (!items.hooks.length) html += empty('Create your first alert', 'Choose a monitor and give Overline a webhook endpoint that accepts JSON.', add);
+  else {
+    const rows = items.hooks.map(h => '<tr><td><strong>' + escape(h.name) + '</strong></td><td>' +
+      escape(items.monitors.find(m => m.id === h.monitor)?.name ?? 'All monitors') + '</td><td>' + escape(eventNames[h.event] ?? h.event) + '</td><td>' +
+      (h.enabled ? pill('operational', 'Enabled') : pill('paused', 'Disabled')) + '</td><td class="action-col">' +
+      button('test-alert', 'Send test', 'secondary compact', h.id) + ' ' + button('toggle-alert', h.enabled ? 'Disable' : 'Enable', 'quiet compact', h.id) + ' ' +
+      button('delete-alert', 'Delete', 'quiet compact', h.id) + '</td></tr>');
+    html += table('Alert rules', ['Rule', 'Monitor', 'Events', 'State', 'Actions'], rows);
+  }
+  if (items.deliveries.length) {
+    const rows = items.deliveries.slice(0, 25).map(d => '<tr><td>' + escape(items.hooks.find(h => h.id === d.subscription)?.name ?? 'Webhook') +
+      '</td><td>' + escape(eventNames[d.event] ?? d.event) + '</td><td>' + pill(d.state) + '</td><td>' + escape(d.detail ?? 'Waiting') +
+      '</td><td>' + escape(time(d.created)) + '</td></tr>');
+    html += table('Recent deliveries', ['Rule', 'Event', 'Result', 'Details', 'Time'], rows);
+  }
+  return html;
+}
+
+function statusView() {
+  const p = items.page;
+  return title('Status page', 'Choose what visitors can see about your services.') +
+    '<section class="card"><h2 class="card-title">Page settings</h2><div class="card-body"><form id="page-form">' +
+    '<label>Page title<input name="title" required maxlength="80" value="' + escape(p.title) + '"></label>' +
+    '<label>Description<textarea name="description" maxlength="240" rows="3">' + escape(p.description) + '</textarea></label>' +
+    '<label class="checkbox"><input type="checkbox" name="enabled"' + (p.enabled ? ' checked' : '') + '>Publish this status page</label>' +
+    '<p class="hint">Only monitors marked as published appear on this page. Change visibility from a monitor’s settings.</p>' +
+    '<div class="actions"><button type="submit" class="button primary">Save settings</button>' +
+    (p.enabled ? '<a class="link-inline" href="' + escape(p.path) + '" target="_blank" rel="noopener noreferrer">Open public page ↗</a>' : '') +
+    '</div></form></div></section>';
+}
+
+function updateNavigation() {
+  for (const a of document.querySelectorAll('[data-view]')) {
+    const active = a.dataset.view === activeView;
+    a.classList.toggle('active', active);
+    if (active) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  byId('breadcrumb').textContent = account.workspace.name + ' / ' + views[activeView];
+  const link = byId('public-link');
+  link.hidden = !items.page?.enabled;
+  if (!link.hidden) link.href = items.page.path;
+}
+
+async function refresh(showLoading = true) {
+  if (!account) return;
+  const revision = ++refreshNumber;
+  if (showLoading) view.textContent = 'Loading ' + views[activeView].toLowerCase() + '…';
+  try {
+    const requestData = [api('/monitors'), api('/status-page')];
+    if (activeView === 'alerts') requestData.push(api('/webhooks'), api('/deliveries'));
+    const [monitors, page, hooks, deliveries] = await Promise.all(requestData);
+    if (revision !== refreshNumber || !account) return;
+    items.monitors = monitors.items;
+    items.page = page;
+    if (hooks) items.hooks = hooks.items;
+    if (deliveries) items.deliveries = deliveries.items;
+    updateNavigation();
+    view.innerHTML = activeView === 'alerts' ? alertsView() : activeView === 'status' ? statusView() : monitorsView();
+  } catch (error) {
+    if (revision !== refreshNumber) return;
+    if (error.status === 401) {
+      showAuth();
+      selectAuth('login');
+    } else if (showLoading) {
+      view.innerHTML = empty('Could not load this workspace', error.message, button('retry', 'Retry'));
+    } else toast(error.message, true);
+  }
+}
+
+function destination() {
+  const tab = location.hash.slice(1);
+  return Object.hasOwn(views, tab) ? tab : 'monitors';
+}
+
+async function init() {
+  try {
+    const current = await auth('/session');
+    if (!current.user) {
+      showAuth();
+      return;
+    }
+    account = current;
+    activeView = destination();
+    byId('workspace-select').innerHTML = current.workspaces.map(w => option(w.slug, w.name, current.workspace.slug)).join('');
+    byId('loading').hidden = true;
+    byId('auth').hidden = true;
+    byId('dashboard').hidden = false;
+    updateNavigation();
+    await refresh();
+  } catch (error) {
+    showAuth();
+    const node = byId('auth-error');
+    node.textContent = error.message;
+    node.hidden = false;
+  }
+}
+
+function modal(heading, html, save) {
+  byId('dialog-title').textContent = heading;
+  dialogBody.innerHTML = html;
+  if (!dialog.open) dialog.showModal();
+  const form = dialogBody.querySelector('form');
+  if (!form || !save) return;
+  const message = dialogBody.querySelector('.error-message');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const submit = form.querySelector('[type=submit]');
+    submit.disabled = true;
+    if (message) message.hidden = true;
+    try { await save(new FormData(form)); }
+    catch (error) {
+      if (message) {
+        message.textContent = error.message;
+        message.hidden = false;
+      } else toast(error.message, true);
+    } finally { submit.disabled = false; }
+  });
+}
+
+const formError = '<p class="error-message" role="alert" hidden></p>';
+const footer = label => '<div class="actions end">' + button('close-modal', 'Cancel', 'quiet') +
+  '<button class="button primary" type="submit">' + escape(label) + '</button></div>';
+
+function monitorForm(monitor) {
+  const editing = Boolean(monitor);
+  const kind = monitor?.type ?? 'http';
+  const minimum = account.workspace.pilot ? 120 : 30;
+  modal(editing ? 'Edit monitor' : 'New monitor', '<form><label>Name<input name="name" maxlength="80" placeholder="Production API" required value="' +
+    escape(monitor?.name) + '"></label>' +
+    (editing ? '' : '<label>Monitor type<select name="type" id="monitor-type">' + option('http','HTTP',kind) + option('tcp','TCP',kind) +
+      option('heartbeat','Heartbeat',kind) + '</select></label>') +
+    '<label id="monitor-target-label">Endpoint<input name="target" maxlength="400" placeholder="https://example.com/health" value="' +
+    escape(monitor?.target) + '"></label><div class="two-fields"><label>Interval in seconds<input name="interval" type="number" min="' +
+    minimum + '" max="86400" required value="' + (monitor?.intervalSeconds ?? Math.max(60, minimum)) +
+    '"></label><label>Failures before alert<input name="threshold" type="number" min="1" max="10" required value="' +
+    (monitor?.failureThreshold ?? 2) + '"></label></div>' +
+    '<label class="checkbox"><input type="checkbox" name="published"' + (monitor?.published ? ' checked' : '') + '>Show on the public status page</label>' +
+    (editing ? '<label class="checkbox"><input type="checkbox" name="paused"' + (monitor.paused ? ' checked' : '') + '>Pause checks</label>' : '') +
+    formError + footer(editing ? 'Save monitor' : 'Create monitor') + '</form>', async data => {
+      const type = data.get('type') ?? kind;
+      const values = {
+        name: data.get('name'), type, intervalSeconds: Number(data.get('interval')), failureThreshold: Number(data.get('threshold')),
+        published: data.has('published'), paused: data.has('paused')
+      };
+      if (type !== 'heartbeat') values.target = data.get('target');
+      const saved = editing ? await api('/monitors/' + monitor.id, 'PATCH', values) : await api('/monitors', 'POST', values);
+      if (saved.heartbeatPath) {
+        const url = new URL(saved.heartbeatPath, location.origin).href;
+        modal('Heartbeat endpoint', '<p class="hint">Keep this URL private. Send a POST request to it whenever your scheduled job completes.</p>' +
+          '<p><input aria-label="Heartbeat URL" readonly value="' + escape(url) + '"></p><div class="actions end">' +
+          button('copy-heartbeat','Copy endpoint','secondary') + button('close-modal','Done','primary') + '</div>');
+        const copy = dialogBody.querySelector('[data-action="copy-heartbeat"]');
+        copy.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(url); toast('Heartbeat endpoint copied.'); }
+          catch { toast('Select the endpoint to copy it.', true); }
+        });
+      } else dialog.close();
+      toast(editing ? 'Monitor updated.' : 'Monitor created.');
+      await refresh(false);
+    });
+  const target = byId('monitor-target-label');
+  const select = byId('monitor-type');
+  const sync = () => {
+    const selected = select?.value ?? kind;
+    target.hidden = selected === 'heartbeat';
+    target.querySelector('input').required = selected !== 'heartbeat';
+    target.querySelector('input').placeholder = selected === 'tcp' ? 'example.com:443' : 'https://example.com/health';
+  };
+  sync();
+  select?.addEventListener('change', sync);
+}
+
+async function monitorDetails(monitor) {
+  modal(monitor.name, '<p>Loading recent checks…</p>');
+  const result = await api('/monitors/' + monitor.id + '/checks?limit=20');
+  if (!dialog.open || byId('dialog-title').textContent !== monitor.name) return;
+  const checks = result.items;
+  const content = checks.length ? '<div class="table-wrap"><table><thead><tr><th>Time</th><th>Status</th><th>Result</th></tr></thead><tbody>' +
+    checks.map(c => '<tr><td>' + escape(time(c.time)) + '</td><td>' + pill(c.state) + '</td><td>' + escape(c.detail ?? '') + '</td></tr>').join('') +
+    '</tbody></table></div>' : '<p class="hint">No checks have run yet.</p>';
+  modal(monitor.name, '<div class="actions">' + pill(monitor.status) + '<small class="hint">Every ' +
+    escape(interval(monitor.intervalSeconds)) + '</small></div><h3 class="card-title">Recent checks</h3>' + content +
+    '<div class="actions end">' + button('delete-monitor','Delete monitor','quiet compact',monitor.id) +
+    button('edit-monitor','Edit monitor','secondary compact',monitor.id) + '</div>');
+}
+
+function alertForm() {
+  modal('New webhook alert', '<form><label>Name<input name="name" maxlength="80" placeholder="On-call notification" required></label>' +
+    '<label>Webhook URL<input name="url" type="url" placeholder="https://example.com/webhook" required></label>' +
+    '<label>Monitor<select name="monitor">' + option('', 'All monitors', '') + items.monitors.map(m => option(m.id,m.name,'')).join('') + '</select></label>' +
+    '<label>Events<select name="event">' + Object.entries(eventNames).filter(([value]) => value !== 'test').map(([value, label]) => option(value,label,'both')).join('') +
+    '</select></label><p class="hint">The receiver must accept a JSON webhook. You can send a test after creating the rule.</p>' +
+    formError + footer('Create alert') + '</form>', async data => {
+    await api('/webhooks', 'POST', {
+      name: data.get('name'), url: data.get('url'), monitorId: data.get('monitor') || null, event: data.get('event')
+    });
+    dialog.close();
+    toast('Alert created.');
+    await refresh(false);
+  });
+}
+
+function linkWorkspace() {
+  modal('Link an existing workspace', '<form><p class="hint">Enter its Overline workspace API key to manage it with this account.</p>' +
+    '<label>Workspace API key<input type="password" autocomplete="off" name="key" required maxlength="47"></label>' +
+    formError + footer('Link workspace') + '</form>', async data => {
+    await auth('/workspace/link', 'POST', { key: data.get('key').trim() });
+    dialog.close();
+    items.page = null;
+    await init();
+    toast('Workspace linked.');
+  });
+}
+
+function confirmDelete(kind, id) {
+  const label = kind === 'monitor' ? 'monitor' : 'alert';
+  modal('Delete ' + label + '?', '<form><p>This removes the ' + label + ' from your workspace.</p>' + formError +
+    '<div class="actions end">' + button('close-modal','Cancel','quiet') + '<button class="button danger" type="submit">Delete</button></div></form>', async () => {
+    await api((kind === 'monitor' ? '/monitors/' : '/webhooks/') + id, 'DELETE');
+    dialog.close();
+    toast('Deleted.');
+    await refresh(false);
+  });
+}
+
+async function runAction(control) {
+  const { action, id } = control.dataset;
+  const monitor = items.monitors.find(m => m.id === id);
+  const hook = items.hooks.find(h => h.id === id);
+  if (action === 'close-modal') dialog.close();
+  if (action === 'retry') await refresh();
+  if (action === 'new-monitor') monitorForm();
+  if (action === 'edit-monitor' && monitor) monitorForm(monitor);
+  if (action === 'monitor-details' && monitor) await monitorDetails(monitor);
+  if (action === 'new-alert') alertForm();
+  if (action === 'link') linkWorkspace();
+  if (action === 'delete-monitor' && monitor) confirmDelete('monitor', id);
+  if (action === 'delete-alert' && hook) confirmDelete('alert', id);
+  if (action === 'test-alert' && hook) {
+    await api('/webhooks/' + id + '/test', 'POST');
+    toast('Test queued. Check Recent deliveries for the result.');
+    await refresh(false);
+  }
+  if (action === 'toggle-alert' && hook) {
+    await api('/webhooks/' + id, 'PATCH', { enabled: !hook.enabled });
+    toast(hook.enabled ? 'Alert disabled.' : 'Alert enabled.');
+    await refresh(false);
+  }
+}
+
+document.addEventListener('click', async event => {
+  const tab = event.target.closest('[data-auth-tab]');
+  if (tab) selectAuth(tab.dataset.authTab);
+  const control = event.target.closest('[data-action]');
+  if (!control || !account || control.dataset.action === 'copy-heartbeat') return;
+  control.disabled = true;
+  try { await runAction(control); }
+  catch (error) {
+    if (dialog.open && control.dataset.action === 'monitor-details') dialog.close();
+    toast(error.message, true);
+  } finally { control.disabled = false; }
+});
+
+byId('signup').addEventListener('submit', event => { event.preventDefault(); void authenticate(event.currentTarget, 'register'); });
+byId('signin').addEventListener('submit', event => { event.preventDefault(); void authenticate(event.currentTarget, 'login'); });
+byId('dialog-close').addEventListener('click', () => dialog.close());
+byId('signout').addEventListener('click', async () => {
+  try {
+    await auth('/sign-out', 'POST');
+    showAuth();
+    selectAuth('login');
+  } catch (error) { toast(error.message, true); }
+});
+byId('workspace-select').addEventListener('change', async event => {
+  const control = event.currentTarget;
+  control.disabled = true;
+  try {
+    await auth('/workspace/select', 'POST', { slug: control.value });
+    items.page = null;
+    await init();
+  } catch (error) {
+    control.value = account.workspace.slug;
+    toast(error.message, true);
+  } finally { control.disabled = false; }
+});
+
+view.addEventListener('submit', async event => {
+  if (event.target.id !== 'page-form') return;
+  event.preventDefault();
+  const form = event.target;
+  const submit = form.querySelector('[type=submit]');
+  submit.disabled = true;
+  try {
+    const data = new FormData(form);
+    await api('/status-page', 'PATCH', { title: data.get('title'), description: data.get('description'), enabled: data.has('enabled') });
+    toast('Status page updated.');
+    await refresh(false);
+  } catch (error) { toast(error.message, true); }
+  finally { submit.disabled = false; }
+});
+
+addEventListener('hashchange', () => { activeView = destination(); updateNavigationIfSignedIn(); });
+function updateNavigationIfSignedIn() {
+  if (!account) return;
+  updateNavigation();
+  void refresh();
+}
+setInterval(() => {
+  if (account && !document.hidden && !dialog.open && activeView !== 'status') void refresh(false);
+}, 20_000);
+void init();

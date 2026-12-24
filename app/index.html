@@ -1,0 +1,78 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Overline · Monitoring workspace</title>
+  <link rel="stylesheet" href="/app/app.css">
+  <script type="module" src="/app/app.mjs"></script>
+</head>
+<body>
+  <div id="loading" class="loading" role="status"><span class="brand-mark" aria-hidden="true"></span>Loading Overline…</div>
+  <main class="auth-layout" id="auth" hidden>
+    <section class="auth-brand">
+      <a class="brand" href="/app"><span class="brand-mark" aria-hidden="true"></span>Overline</a>
+      <div class="auth-copy">
+        <h1>Know when your services need you.</h1>
+        <p>Monitor endpoints, get outage and recovery alerts, and keep people informed with a public status page.</p>
+      </div>
+      <div class="auth-pattern" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </section>
+    <section class="auth-content">
+      <div class="auth-card">
+        <div class="switcher" aria-label="Account access">
+          <button type="button" class="active" data-auth-tab="create" aria-pressed="true">Create account</button>
+          <button type="button" data-auth-tab="login" aria-pressed="false">Sign in</button>
+        </div>
+        <form id="signup">
+          <h2>Create your workspace</h2>
+          <p>Use a passkey from your device or password manager.</p>
+          <label>Workspace name<input name="name" maxlength="60" placeholder="Acme Engineering" required></label>
+          <label>Username<input name="handle" maxlength="32" pattern="[a-zA-Z][a-zA-Z0-9_\-]{2,31}" autocomplete="username webauthn" placeholder="acme-eng" required></label>
+          <button class="button primary wide" type="submit">Create account with a passkey <span aria-hidden="true">↗</span></button>
+        </form>
+        <form id="signin" hidden>
+          <h2>Sign in to Overline</h2>
+          <p>Select the passkey you created for this workspace.</p>
+          <button class="button primary wide" type="submit">Sign in with a passkey <span aria-hidden="true">↗</span></button>
+        </form>
+        <p id="auth-error" class="error-message" role="alert" hidden></p>
+      </div>
+    </section>
+  </main>
+
+  <div id="dashboard" class="shell" hidden>
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <a class="brand" href="#monitors"><span class="brand-mark" aria-hidden="true"></span>Overline</a>
+      <label class="workspace-picker">
+        <span class="nav-caption">Workspace</span>
+        <select id="workspace-select" aria-label="Switch workspace"></select>
+      </label>
+      <nav class="side-navigation" aria-label="Main">
+        <a href="#monitors" data-view="monitors"><span class="nav-glyph" aria-hidden="true">◉</span>Monitors</a>
+        <a href="#alerts" data-view="alerts"><span class="nav-glyph" aria-hidden="true">♢</span>Alerts</a>
+        <a href="#status" data-view="status"><span class="nav-glyph" aria-hidden="true">◫</span>Status page</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <button type="button" data-action="link"><span class="nav-glyph" aria-hidden="true">↗</span>Link a workspace</button>
+        <button type="button" id="signout"><span class="nav-glyph" aria-hidden="true">⎋</span>Sign out</button>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="top-bar">
+        <p id="breadcrumb">Workspace</p>
+        <a id="public-link" class="button secondary compact" hidden target="_blank" rel="noopener noreferrer">Open status page <span aria-hidden="true">↗</span></a>
+      </header>
+      <section class="page-content" id="view" aria-live="off"></section>
+    </main>
+  </div>
+
+  <dialog id="dialog">
+    <div class="dialog-header"><h2 id="dialog-title"></h2><button type="button" class="icon-button" id="dialog-close" aria-label="Close">×</button></div>
+    <div id="dialog-body"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
