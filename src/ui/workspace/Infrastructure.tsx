@@ -56,7 +56,7 @@ export default function Infrastructure({ api, demo, revision, command, consumeCo
           <div className="actions"><button className="button secondary compact" onClick={() => setDialog('alert')}>Set up alerts</button>
             <button className="button quiet compact" onClick={() => setDialog('remove')}>Remove server</button></div>
         </header>
-        {sample ? <ServerMetrics sample={sample} history={selected.history}
+        {sample ? <ServerMetrics api={demo?undefined:api} server={selected.id} sample={sample} history={selected.history}
           live={!error && selected.state !== 'offline'} /> : <p className="hint">Waiting for the agent’s first report.</p>}
       </div>
     </section>}

@@ -1,8 +1,8 @@
-import { BlockGraph } from '../shared/BlockGraph';
+import { CheckHistory, CheckStrip } from './MonitorAnalytics';
 import { Dropdown, Option, Input } from '../shared/controls';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components';
-import type { Check, List, Monitor } from '../shared/contracts';
+import type { List, Monitor } from '../shared/contracts';
 import type { FeatureProps } from './resources';
 import { useResource } from '../shared/useResource';
 
@@ -14,28 +14,6 @@ function visibilityLabel(item: Monitor) {
 }
 const monitorTypes = { http: 'HTTP', tcp: 'TCP', heartbeat: 'Heartbeat' };
 type Mode = { kind: 'edit' | 'details' | 'delete'; item: Monitor } | { kind: 'new' } | { kind: 'heartbeat'; url: string };
-
-function CheckStrip({ checks }: { checks: Check[] }) {
-  const recent = checks.slice(0, 20).reverse();
-  if (!recent.length) return <small>No checks yet</small>;
-  const label = 'Recent checks, oldest to newest: ' + recent.map(check => check.state).join(', ');
-  return <BlockGraph className="console-checks" label={label} columns={recent.map(check => ({
-    title: [time(check.time), check.state, check.detail].filter(Boolean).join(' · '),
-    level: check.state === 'operational' ? 10 : check.state === 'degraded' ? 5 : check.state === 'down' ? 1 : 0,
-    tone: check.state === 'down' || check.state === 'degraded' ? check.state
-      : check.state === 'operational' ? 'healthy' : 'neutral',
-  }))} />;
-}
-
-function CheckHistory({ api, item, revision }: Pick<FeatureProps, 'api' | 'revision'> & { item: Monitor }) {
-  const load = useCallback((signal: AbortSignal) => api<List<Check>>('/monitors/' + item.id + '/checks?limit=20', 'GET', undefined, signal), [api, item.id]);
-  const { data, error, refresh } = useResource(load, revision);
-  if (error) return <p role="alert">{error} <button onClick={refresh}>Retry</button></p>;
-  if (!data) return <Loading label="Loading checks…" />;
-  return <Table title="Recent checks" columns={['Time', 'Status', 'Result']} rows={data.items.map((check, index) => ({
-    id: check.time + ':' + index, cells: [time(check.time), <Pill state={check.state} />, check.detail],
-  }))} />;
-}
 
 function MonitorForm({ item, pilot, demo, close, save }: {
   item?: Monitor; pilot: boolean; demo: boolean; close(): void; save(data: object): Promise<void>;
@@ -66,7 +44,7 @@ function MonitorForm({ item, pilot, demo, close, save }: {
 }
 
 export default function Monitors({ api, demo, pilot, revision, command, consumeCommand }: FeatureProps) {
-  const load = useCallback((signal: AbortSignal) => api<List<Monitor>>('/monitors?recentChecks=20', 'GET', undefined, signal), [api]);
+  const load = useCallback((signal: AbortSignal) => api<List<Monitor>>('/monitors?recentChecks=24', 'GET', undefined, signal), [api]);
   const { data, error, refresh } = useResource(load, revision, demo ? 5000 : 20000, true);
   const [mode, setMode] = useState<Mode>();
   useEffect(() => {
@@ -93,7 +71,7 @@ export default function Monitors({ api, demo, pilot, revision, command, consumeC
       ],
     }))} />}
     {mode?.kind === 'details' && <Modal title={mode.item.name} close={close}>
-      <CheckHistory api={api} item={mode.item} revision={revision} />
+      <CheckHistory api={api} item={mode.item} demo={demo} />
       <div className="actions end"><button className="button danger" onClick={() => setMode({ kind: 'delete', item: mode.item })}>Delete monitor</button>
         <button className="button secondary" onClick={() => setMode({ kind: 'edit', item: mode.item })}>Edit monitor</button></div>
     </Modal>}

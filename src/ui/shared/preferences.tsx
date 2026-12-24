@@ -17,12 +17,16 @@ function persist(key: string, value: string) {
 interface Preferences {
   theme: Theme;
   compact: boolean;
+  graphStyle: 'blocks'|'line';
+  setGraphStyle(value:'blocks'|'line'): void;
   setTheme(theme: Theme): void;
   toggleCompact(): void;
 }
 
 export const usePreferences = create<Preferences>((set, get) => ({
   theme: 'graphite',
+  graphStyle: readPreference('downbad.graphStyle') === 'line' ? 'line' : 'blocks',
+  setGraphStyle(graphStyle) { persist('downbad.graphStyle', graphStyle); set({graphStyle}); },
   compact: readPreference('overline.compact') === 'true',
   setTheme(theme) {
     persist('overline.theme', theme);

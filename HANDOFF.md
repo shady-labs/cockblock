@@ -1,5 +1,11 @@
 # down bad web handoff
 
+## Sprint 3.5 · Observability
+
+[API PR #15](https://github.com/shady-labs/cockblock-api/pull/15) and migration 009 go first. Reuse shared/charts/Chart.tsx for graph inspection. Use the scoped analytics and history endpoints. The live inventory remains available immediately. Numeric server history accumulates after release. Demo data stays local. Status pages hydrate their server snapshot and request the published history every 30 seconds. A missing page clears the display and temporary refresh failures label the previous snapshot stale.
+
+Node 24 typecheck, build and 24 tests passed. Chrome exercised radar, signed-in monitors and infrastructure, public pages and demo in Light and Graphite at 320, 390 and 1280px against isolated Go and PostgreSQL data. Checked keyboard, touch, viewport edges, native dialogs, range selection and style persistence. Web release pending at PR creation. Verify deployed SHA, assets, pilot status, radar and demo. Restore the previous web deployment if needed. No frontend credentials changed.
+
 ## Radar timeframes
 
 [API PR #14](https://github.com/shady-labs/cockblock-api/pull/14) is live. The homepage, radar list and detail views open on Live. The hero and homepage rows share a selection and request. Use RadarChart.tsx for interaction and radarHistory.ts for sparse slot mapping. Blank history is expected for young monitors. Never backfill with live samples.

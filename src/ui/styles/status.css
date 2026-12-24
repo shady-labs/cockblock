@@ -81,30 +81,6 @@ ol li:first-child::after { background: var(--console-purple); }
   cursor: crosshair;
   touch-action: pan-y;
 }
-.history i { flex: 1; position: relative; }
-.history i::after {
-  content: "";
-  position: absolute;
-  bottom: .25rem;
-  left: 50%;
-  width: 1px;
-  height: 2px;
-  background: var(--line-strong);
-}
-.history i:nth-of-type(7n + 1)::after { height: 6px; }
-.history i.selected::after { height: calc(100% - .25rem); background: var(--text); }
-.history span {
-  position: absolute;
-  bottom: 100%;
-  pointer-events: none;
-  white-space: nowrap;
-  padding: .5rem .625rem;
-  border-radius: .5rem;
-  background: var(--text);
-  color: var(--background);
-  font: 600 .75rem/1.4 var(--mono);
-  box-shadow: 0 4px 14px #0002;
-}
 .history-scale {
   display: flex;
   align-items: center;
