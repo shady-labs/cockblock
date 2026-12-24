@@ -1,6 +1,6 @@
 # Overline web handoff
 
-This is [shady-labs/cockblock](https://github.com/shady-labs/cockblock), the internal frontend repository. See [the README tree](README.md#repository-structure) for the component map. The [API repository](https://github.com/shady-labs/cockblock-api) owns authentication, authorization, agent builds, monitoring, storage, webhooks, scheduled work and database changes.
+This is [shady-labs/cockblock](https://github.com/shady-labs/cockblock), the public frontend repository. See [the README tree](README.md#repository-structure) for the component map. The [API repository](https://github.com/shady-labs/cockblock-api) owns authentication, authorization, agent builds, monitoring, storage, webhooks, scheduled work and database changes.
 
 ## What moved
 
@@ -13,7 +13,7 @@ This is [shady-labs/cockblock](https://github.com/shady-labs/cockblock), the int
 
 - This master branch was filtered from the combined repo by path. Earlier commit IDs changed. The personal repository retains its original history. Start new branches here and update this file before every push.
 - Local tests passed in both repos. Chrome with a disposable database and a virtual passkey verified the two servers together, including sign-in, role changes, workspace visits, demo navigation, the landing page and public status visibility. Both Actions workflows passed Actionlint. Check the [Actions runs](https://github.com/shady-labs/cockblock/actions) for hosted CI results.
-- No hosted cutover was made in this split. The live pilot remains the combined build from 2b26605. Production release automation stays off until project settings, access restrictions and credentials are configured. Review the organization's default admin membership before adding deployment credentials.
+- No hosted cutover was made in this split. The live pilot remains the combined build from 2b26605. The split services still need runtime configuration before cutover. Review the organization's default admin membership before adding deployment credentials.
 
 ## First GitHub verification
 
@@ -21,6 +21,8 @@ The [initial push run](https://github.com/shady-labs/cockblock/actions/runs/5162
 
 Verified both GitHub repos by cloning master into separate local folders. Each history contained 15 filtered commits plus the split commit. Clean installs passed five web and five API tests, JavaScript syntax checks, the browser asset build, agent shell syntax, Go vet, race tests and Linux compilation. The pilot and personal GitHub repository were unchanged.
 
-The owner selected **Internal** visibility for both repositories after the initial push. Keep both internal and check enterprise-wide access before configuring deployment credentials.
+## Native Git deployments
+
+Vercel builds `master` pushes and merges for production in `team-shady/cockblock`. Other branches get preview URLs. Keep `OVERLINE_WEB_CD` unset to avoid duplicate releases. GitHub Actions checks run independently and do not gate native builds. Set the preview API origin to an isolated API before testing the gateway. Keep pilot credentials out of previews.
 
 The [README directory tree](README.md#repository-structure) was checked against tracked paths. Update it when moving components. This documentation update requires no deployment.

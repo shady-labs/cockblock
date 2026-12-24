@@ -1,6 +1,6 @@
 # Overline web
 
-The web application for Overline monitoring, incidents, private infrastructure and public status pages. This internal repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and Linux agent](https://github.com/shady-labs/cockblock-api) run separately.
+The web application for Overline monitoring, incidents, private infrastructure and public status pages. This public repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and Linux agent](https://github.com/shady-labs/cockblock-api) run separately.
 
 ## Run locally
 
