@@ -1,5 +1,9 @@
 import { traceSvg } from './trace.mjs';
 
+const demo = document.body.hasAttribute('data-demo')
+  ? (await import('./demo.mjs')).createDemo(new URLSearchParams(location.search).has('outage'))
+  : null;
+
 const byId = id => document.getElementById(id);
 const view = byId('view');
 const dialog = byId('dialog');
@@ -48,6 +52,7 @@ let refreshNumber = 0;
 let toastTimer;
 
 async function request(path, method = 'GET', payload) {
+  if (demo) return demo.request(path, method, payload);
   const response = await fetch(path, {
     method, credentials: 'same-origin', cache: 'no-store',
     headers: payload === undefined ? undefined : { 'Content-Type': 'application/json' },
@@ -447,7 +452,7 @@ function statusView() {
       '<p class="card-body hint">No incidents posted yet.</p>') + '</section>';
   const publishing = '<section class="publishing-strip" aria-label="Public status page"><div class="publishing-identity">' +
     '<h2>' + escape(p.title) + '</h2>' + metric(p.path) + '</div><div class="publishing-actions">' +
-    (p.enabled ? pill('operational', 'Published') : pill('paused', 'Draft')) +
+    (p.enabled ? pill('operational', demo ? 'Preview' : 'Published') : pill('paused', 'Draft')) +
     button('page-settings', 'Page settings', 'secondary compact') + '</div></section>';
 
   return title('Status Pages', 'Publish component status and keep visitors informed during incidents.', postIncident) +
@@ -462,7 +467,7 @@ function updateNavigation() {
   }
   const link = byId('public-link');
   link.hidden = !items.page?.enabled;
-  if (!link.hidden) link.href = items.page.path;
+  if (!link.hidden) link.href = demo ? '#status' : items.page.path;
 }
 
 async function refresh(showLoading = true) {
@@ -521,6 +526,7 @@ async function init() {
     const current = await auth('/session');
     if (!current.user) {
       showAuth();
+      if (new URLSearchParams(location.search).has('login')) selectAuth('login');
       return;
     }
     account = current;
@@ -612,7 +618,7 @@ function incidentForm() {
     '<div class="two-fields"><label>Impact<select name="impact">' + selectOptions(impactNames, 'minor') + '</select></label>' +
     '<label>State<select name="state">' + selectOptions(incidentStates, 'investigating') + '</select></label></div>' +
     '<label>Message<textarea name="message" rows="4" required maxlength="1500"></textarea></label>' +
-    '<p class="hint">' + (items.page.enabled ? 'This incident will appear on your public status page.' :
+    '<p class="hint">' + (demo ? 'Updates appear only in your local demo.' : items.page.enabled ? 'This incident will appear on your public status page.' :
       'This incident will become public when you publish the page.') + '</p>' +
     formError + footer('Post incident') + '</form>', async data => {
       const { affected, ...incident } = Object.fromEntries(data);
@@ -653,6 +659,7 @@ function monitorForm(monitor) {
     escape(monitor?.name) + '"></label>' +
     (editing ? '' : '<label>Monitor type<select name="type" id="monitor-type">' + option('http','HTTP',kind) + option('tcp','TCP',kind) +
       option('heartbeat','Heartbeat',kind) + '</select></label>') +
+    (demo ? '<p class="hint">Use sample values only. The demo never contacts endpoints.</p>' : '') +
     '<label id="monitor-target-label">Endpoint<input name="target" maxlength="400" placeholder="https://example.com/health" value="' +
     escape(monitor?.target) + '"></label><div class="two-fields"><label>Interval in seconds<input name="interval" type="number" min="' +
     minimum + '" max="86400" required value="' + (monitor?.intervalSeconds ?? Math.max(60, minimum)) +
@@ -711,7 +718,8 @@ async function monitorDetails(monitor) {
 
 function alertForm(infrastructure = false) {
   modal('New webhook alert', '<form><label>Name<input name="name" maxlength="80" placeholder="On-call notification" required></label>' +
-    '<label>Webhook URL<input name="url" type="url" placeholder="https://example.com/webhook" required></label>' +
+    (demo ? '<p class="hint">Deliveries are simulated. No webhook will be sent.</p>' :
+      '<label>Webhook URL<input name="url" type="url" placeholder="https://example.com/webhook" required></label>') +
     '<label>Source<select name="monitor">' + option('', 'All monitors', '') + option('servers', 'All servers', infrastructure ? 'servers' : '') +
     (infrastructure ? '' : items.monitors.map(m => option(m.id,m.name,'')).join('')) + '</select></label>' +
     '<label id="monitor-events">Events<select name="event">' + ['both','down','recovery'].map(value => option(value,eventNames[value],'both')).join('') +
@@ -768,7 +776,16 @@ async function runAction(control) {
   const incident = items.incidents.find(item => item.id === id);
   if (action === 'close-modal') dialog.close();
   if (action === 'retry') await refresh();
-  if (action === 'add-server') serverForm();
+  if (action === 'add-server') {
+    if (!demo) return serverForm();
+    modal('Add simulated server', '<form><label>Server name<input name="name" maxlength="64" required placeholder="web-01"></label>' +
+      '<p class="hint">Explore a sample Linux server with Docker and private checks. No installer runs.</p>' +
+      formError + footer('Add server') + '</form>', async data => {
+        selectedServer = (await api('/servers', 'POST', { name: data.get('name') })).id;
+        dialog.close();
+        await refresh(false);
+      });
+  }
   if (action === 'select-server') {
     selectedServer = id;
     view.innerHTML = infrastructureView();
@@ -780,7 +797,7 @@ async function runAction(control) {
   if (action === 'monitor-details' && monitor) await monitorDetails(monitor);
   if (action === 'infra-alert') alertForm(true);
   if (action === 'new-alert') alertForm();
-  if (action === 'link') {
+  if (action === 'link' && !demo) {
     workspaceActions.open = false;
     workspaceActions.querySelector('summary').focus();
     linkWorkspace();
@@ -795,7 +812,7 @@ async function runAction(control) {
   if (action === 'incident-details' && incident) incidentDetails(incident);
   if (action === 'test-alert' && hook) {
     await api('/webhooks/' + id + '/test', 'POST');
-    toast('Test queued. Check Recent deliveries for the result.');
+    toast(demo ? 'Simulated delivery recorded.' : 'Test queued. Check Recent deliveries for the result.');
     await refresh(false);
   }
   if (action === 'toggle-alert' && hook) {
@@ -834,6 +851,7 @@ workspaceActions.addEventListener('keydown', event => {
 });
 byId('signout').addEventListener('click', async () => {
   try {
+    if (demo) return location.assign('/');
     await auth('/sign-out', 'POST');
     showAuth();
     selectAuth('login');
@@ -955,5 +973,44 @@ function updateNavigationIfSignedIn() {
 }
 setInterval(() => {
   if (account && !document.hidden && !dialog.open && !palette.open && activeView !== 'status') void refresh(false);
-}, 20_000);
+}, demo ? 5000 : 20_000);
+
+if (demo) {
+  if (location.search) history.replaceState(null, '', '/demo' + location.hash);
+  const banner = document.createElement('section');
+  banner.className = 'demo-tools';
+  banner.setAttribute('aria-label', 'Demo controls');
+  banner.innerHTML = '<div><strong>Interactive demo</strong><small>Simulated data · Changes reset on reload</small></div>' +
+    '<button class="button secondary compact" id="simulate"></button><a href="/demo" class="button quiet compact">Reset</a>' +
+    '<a href="/app" class="button primary compact">Get started ↗</a>';
+  byId('main-content').prepend(banner);
+  byId('workspace-select').disabled = true;
+  byId('workspace-select').setAttribute('aria-label', 'Demo workspace');
+  byId('signout').textContent = 'Exit demo';
+  workspaceActions.querySelector('[data-action=link]').hidden = true;
+  const toggle = byId('simulate');
+  const sync = () => { toggle.textContent = demo.outage ? 'Restore API' : 'Simulate outage'; };
+  sync();
+  toggle.onclick = async () => {
+    demo.toggle();
+    sync();
+    await refresh(false);
+    toast(demo.outage ? 'API down. Check Alerts and Status Pages.' : 'API restored. The incident is resolved.');
+  };
+  const preview = byId('public-link');
+  preview.removeAttribute('target');
+  preview.setAttribute('aria-label', 'Preview status page');
+  preview.querySelector('span').textContent = 'Preview status page';
+  preview.onclick = async event => {
+    event.preventDefault();
+    const {items:manual,monitors} = await api('/status-page/components');
+    const {items:incidents} = await api('/incidents');
+    const page = items.page;
+    modal('Status page preview', '<section class="demo-preview" data-theme="' + escape(page.theme) + '"><h2>' +
+      escape(page.title) + '</h2><p>' + escape(page.description) + '</p>' +
+      [...manual,...monitors].map(c => '<div><strong>' + escape(c.name) + '</strong>' + pill(c.state) + '</div>').join('') +
+      '<h3>Incident history</h3>' + (incidents.map(i => '<div>' + escape(i.title) + pill(i.state) + '</div><p>' +
+        escape(i.updates.at(-1).message) + '</p>').join('') || '<p>No incidents reported.</p>') + '</section>');
+  };
+}
 void init();

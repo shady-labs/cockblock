@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overline · Uptime monitoring, server health and status pages</title>
+  <meta name="description" content="Monitor endpoints, Linux servers and Docker containers. Get webhook alerts and keep people informed with a public status page. Try Overline without signing up.">
+  <link rel="icon" href="/overline.svg">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/app/app.css">
+  <link rel="stylesheet" href="/app/home.css">
+  <script src="/app/appearance.js"></script>
+  <script type="module" src="/app/home.mjs"></script>
+</head>
+<body>
+  <header class="top"><nav class="wrap" aria-label="Main">
+    <a class="brand" href="/"><span class="brand-mark"></span>Overline</a>
+    <div class="links"><a href="#product">Product</a><a href="/docs">Docs</a><a href="/changelog">Changelog</a><a href="#faq">FAQ</a></div>
+    <div class="access"><button id="theme" aria-label="Switch theme"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></svg></button>
+    <a href="/app?login">Sign in</a><a class="button primary" href="/app">Get started</a></div>
+  </nav></header>
+  <main>
+    <section class="intro">
+      <canvas id="waves" aria-hidden="true"></canvas>
+      <a class="release" href="/changelog"><i></i>Docker monitoring is here <span>→</span></a>
+      <h1>Know when things break.<br>Before your <br class="phone">users do<span>.</span></h1>
+      <p>Monitor websites, APIs and servers. Get alerted when something fails and keep your users informed with a status page.</p>
+      <div class="cta"><a class="button primary" href="/app">Get started <span>↗</span></a><a class="button secondary" href="/demo"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1L15 8 3 15Z"/></svg>Try live demo</a></div>
+      <small>No sign-up needed for the demo</small>
+    </section>
+    <section class="wrap showcase" aria-label="Interactive product preview">
+      <div class="stage">
+        <div class="stage-top"><div><span class="brand-mark"></span>Orbit Labs</div>
+          <div class="sample"><i></i> Simulated data</div>
+          <div class="switch"><button data-mode="light">Light</button><button data-mode="graphite">Graphite</button></div>
+        </div>
+        <div class="console">
+          <nav aria-label="Preview sections">
+            <button data-tab="monitors">Monitors</button>
+            <button data-tab="infrastructure">Infrastructure</button>
+            <button data-tab="alerts">Alerts</button>
+            <button data-tab="status">Status Pages</button>
+          </nav>
+          <div class="pane">
+            <div class="pane-title"><h2 id="heading">Monitors</h2><button class="button secondary compact" id="drill">Simulate outage</button></div>
+            <div id="signals"></div>
+            <div class="pane-footer"><span id="result" role="status"></span><a id="expand" href="/demo">Open full demo ↗</a></div>
+          </div>
+        </div>
+      </div>
+      <noscript>Enable JavaScript to explore the interactive demo.</noscript>
+    </section>
+    <section class="wrap block" id="product">
+      <span class="kicker">Inside Overline</span>
+      <h2>From the first failed check <br>to the all-clear<span>.</span></h2>
+      <div class="features">
+        <a href="/demo#monitors"><div class="illustration"><div class="activity" id="uptime"></div></div><h3>Uptime monitoring ↗</h3><p>Check a website or TCP port, or let a scheduled job send a heartbeat. Inspect the last checks to see when it stopped responding.</p></a>
+        <a href="/demo#infrastructure"><div class="illustration" id="meters"></div><h3>Infrastructure ↗</h3><p>Track CPU, memory, disk and network usage. See Docker health and check private services from inside your network.</p></a>
+        <a href="/demo#alerts"><div class="illustration"><div class="notice"><span class="brand-mark"></span><div><b>API recovered</b><small>Webhook delivered · just now</small></div><i></i></div></div><h3>Alerts ↗</h3><p>Choose which outages and recoveries reach your webhook. Get a heads-up when server usage hits 90%.</p></a>
+        <a href="/demo#status"><div class="illustration"><div class="notice"><i></i><b>All services operational</b></div></div><h3>Status pages ↗</h3><p>Connect monitors or publish updates entirely by hand. Share a public page with incident history and 90 days of uptime.</p></a>
+      </div>
+    </section>
+    <section class="wrap setup">
+      <div><span class="kicker">Overline Agent</span><h2>One command.<br>Outbound only<span>.</span></h2>
+      <p>Add a Linux server, choose your checks and paste the generated command into your terminal. The agent reports over outbound HTTPS.</p>
+      <a href="/docs#servers">Read the setup guide ↗</a></div>
+      <div class="terminal"><div><span>Linux · Docker + curl</span><span>Install preview</span></div>
+      <pre><code><em>$</em> curl -qfsS …/install.sh | \
+  OVERLINE_URL='…' \
+  OVERLINE_CODE='••••••••' sh
+
+<em>✓</em> Agent started
+<em>✓</em> Reporting to Overline</code></pre>
+      <a href="/app#infrastructure">Get your install command ↗</a></div>
+    </section>
+    <section class="wrap block questions" id="faq"><h2>Questions<span>.</span></h2>
+      <div>
+        <details><summary>Can I try it without an account?</summary><p>Yes. The <a href="/demo">live demo</a> runs in your browser with simulated checks, servers and deliveries. Changes disappear on reload. Use a passkey to create a real workspace.</p></details>
+        <details><summary>Do I need a domain or a health endpoint?</summary><p>No. A TCP check can test a public IP and port directly. For HTTP checks, choose a URL that returns a successful response. Use the Linux agent for private IPs and localhost.</p></details>
+        <details><summary>Can I publish a status page without monitors?</summary><p>Yes. Add components, set their status and post updates manually. You can connect a monitor whenever you’re ready.</p></details>
+        <details><summary>What does the agent need?</summary><p>Linux, curl, Docker access and outbound connectivity. Docker discovery also uses cron. The agent reads a local snapshot without mounting the Docker socket. <a href="/docs#private">See requirements ↗</a></p></details>
+        <details><summary>What can visitors see?</summary><p>Your public page shows published components and public incidents. Server metrics, container names and private checks stay in your workspace unless you share them.</p></details>
+      </div>
+    </section>
+    <section class="wrap closing"><h2>Start with one check<span>.</span></h2><div class="cta"><a class="button primary" href="/app">Create workspace ↗</a><a class="button secondary" href="/demo">Try live demo</a></div></section>
+  </main>
+  <footer class="wrap"><a class="brand" href="/"><span class="brand-mark"></span>Overline</a><a href="/docs">Documentation</a><a href="/changelog">Changelog</a><a href="/app?login">Sign in</a></footer>
+</body>
+</html>
