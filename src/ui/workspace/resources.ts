@@ -14,8 +14,8 @@ export interface FeatureProps {
 }
 
 type Resource<T> =
-  | { data: T; error?: string; receivedAt: number }
-  | { data?: undefined; error?: string; receivedAt?: undefined };
+  | { data: T; error?: string }
+  | { data?: undefined; error?: string };
 
 export function useResource<T>(load: (signal: AbortSignal) => Promise<T>, revision: number, pollMs?: number) {
   const [result, setResult] = useState<Resource<T>>({});
@@ -31,7 +31,7 @@ export function useResource<T>(load: (signal: AbortSignal) => Promise<T>, revisi
       const started = performance.now();
       try {
         const data = await load(controller.signal);
-        if (!controller.signal.aborted) setResult({ data, receivedAt: Date.now() });
+        if (!controller.signal.aborted) setResult({ data });
       } catch (error) {
         if (!controller.signal.aborted) setResult(current => ({ ...current, error: errorMessage(error) }));
       } finally {

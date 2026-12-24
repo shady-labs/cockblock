@@ -2,6 +2,8 @@
 
 The web application for Down Bad monitoring, incidents, private infrastructure and public status pages. This public repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and monitoring agent](https://github.com/shady-labs/cockblock-api) run separately.
 
+[Hosted pilot](https://overline-pilot.vercel.app/) · [Try the demo](https://overline-pilot.vercel.app/demo) · [User guide](https://overline-pilot.vercel.app/docs)
+
 ## Run locally
 
 Use Node.js 24. No database, cloud account or secrets are required for the homepage or demo.
@@ -23,7 +25,7 @@ In **Infrastructure → Add server**, choose the target OS. Windows uses PowerSh
 
 [Light setup preview](docs/agent/light.png) · [Graphite setup preview](docs/agent/graphite.png)
 
-Select a server from the tabs in **Infrastructure**. The visible dashboard checks for agent reports every second. The agent normally sends one report every 30 seconds. Switch between **Blocks** and **Line** and choose a **1**, **5**, or **10 minute** window. The separate falling column repeats the latest known value between reports. Expand **Docker** or **Private checks** to inspect the latest report. The demo simulates incoming samples. A real workspace displays data from its agents.
+Select a server from the tabs in **Infrastructure**. The visible dashboard checks for new agent reports every five seconds. The agent normally sends one report every 30 seconds. Switch between **Bars** and **Line** and choose a **1**, **5**, or **10 minute** window ending at the latest report. The default window is five minutes. Each bar represents one report, and the chart stays still until new data arrives. Expand **Docker** or **Private checks** to inspect the latest report. The demo simulates incoming samples. A real workspace displays data from its agents.
 
 ## Repository structure
 
@@ -72,9 +74,7 @@ GitHub protects `master` for everyone, including admins. Direct pushes, force pu
 3. Open a pull request into `master`. Describe how you tested the change and review the Vercel preview. A contributor with merge access can merge their own PR without a second approval.
 4. Merge on GitHub and verify the [production release](RELEASING.md). GitHub automatically deletes eligible source branches in this repository after merge. Forks control their own cleanup.
 
-Use the preview demo for UI checks. Vercel publishes the frontend to production after a successful master build.
-
-Vercel handles builds directly through its Git integration. Run the full test suite locally and include the results in your PR.
+Vercel builds branch previews and publishes successful `master` builds to production. Run the full test suite locally and include the results in your PR. Use `/demo` for preview checks without an API.
 
 ## Project guides
 

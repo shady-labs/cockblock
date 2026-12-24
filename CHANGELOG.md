@@ -2,10 +2,17 @@
 
 ## Unreleased
 
-- Choose Windows, macOS or Linux in Infrastructure to copy the matching install command. Server telemetry identifies the reporting OS.
+- Infrastructure now shows one solid bar per report. Bars and lines stay still between reports. Choose a one-, five- or ten-minute window ending at the latest sample.
+- The visible console checks for reports every five seconds. The agent reporting interval stays at 30 seconds by default.
 
-- Poll Infrastructure every second while visible, with one-, five-, and ten-minute chart windows and a separate animated readout for the latest reported value.
-- Extend the purple console accents to cards, tables, section headings, and incident panels throughout the workspace.
+## Earlier releases
 
-- Added server tabs, automatically refreshed infrastructure charts with pixel bars and a line option, and expandable Docker and private check details.
-- Added shared console inputs and keyboard-accessible custom dropdowns, collapsible workspace tools, and a purple telemetry accent alongside the existing yellow and graphite palette.
+### Infrastructure
+
+- Choose Windows, macOS or Linux in Add server for the matching install command. Server telemetry identifies the reporting OS.
+- Switch servers with keyboard-accessible tabs, inspect resource charts and expand Docker or private checks.
+
+### Workspace
+
+- Shared inputs, keyboard-accessible dropdowns and collapsible workspace tools simplify navigation.
+- Purple telemetry accents carry through cards, tables, section headings and incident panels in Light and Graphite.
