@@ -26,6 +26,8 @@ Start with the problem a visitor or operator has. This is a working list, not a 
 
 ## Shipped
 
+- Compare radar response times across Live, 24h, 7d, 30d and 90d. [History API](https://github.com/shady-labs/cockblock-api/pull/14).
+
 - Live gateway hero and ten-second radar refresh with per-monitor ages and due times. [Timing API](https://github.com/shady-labs/cockblock-api/pull/13).
 
 - Show the actual audience of each monitor, including checks listed on both public surfaces. [Visibility API](https://github.com/shady-labs/cockblock-api/pull/12).

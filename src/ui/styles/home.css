@@ -153,19 +153,19 @@ footer .brand {margin-right:auto}
 .sweep {transform-origin:center}
 @media(prefers-reduced-motion:no-preference){.sweep{animation:radar-turn 14s linear infinite}}
 @keyframes radar-turn {to{transform:rotate(360deg)}}
-.radar-bar button {background:var(--panel);border:1px solid var(--line);padding:.48rem .95rem;color:var(--muted)}
-.radar-bar button[aria-pressed=true] {color:var(--action-ink);background:var(--action-fill);font-weight:700}
+.time-picker button {background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+.time-picker button[aria-pressed=true] {color:var(--action-ink);background:var(--action-fill);font-weight:700}
 .radar-list,.radar-detail,.radar-stats {border:1px solid var(--line-strong);background:var(--panel);box-shadow:var(--glass-shadow)}
 .radar-row {display:grid;grid-template-columns:1.4fr 2fr 1fr 1fr 1rem;gap:clamp(1rem,4vw,4.5rem);align-items:center;padding:1rem 1.6rem}
 .radar-labels {background:var(--surface);font-size:.75rem;padding-block:.7rem}
 .radar-row>:nth-child(n+3){text-align:right}
 .radar-row>:nth-child(4) small {justify-content:flex-end}
-a.radar-row {border-top:1px solid var(--line);font-size:.97rem}
-a.radar-row:hover,a.radar-row:focus-visible {background:var(--surface);box-shadow:inset 3px 0 var(--action-fill)}
+.radar-service {border-top:1px solid var(--line);font-size:.97rem}
+.radar-service:hover,.radar-service:focus-visible {background:var(--surface);box-shadow:inset 3px 0 var(--action-fill)}
 .radar a:focus-visible,.radar button:focus-visible {outline:2px solid var(--text);outline-offset:2px;position:relative;z-index:1}
-.radar-row .block-graph {height:3.1rem}
+.radar-row .radar-chart {height:3.1rem}
 .radar-detail {padding:0 1.5rem}
-.radar-detail .block-graph {height:clamp(6rem,14vw,12rem);margin:1rem 0}
+.radar-detail .radar-chart {height:clamp(6rem,14vw,12rem);margin:1rem 0}
 .radar-stats {display:grid;grid-template-columns:repeat(4,1fr);margin:1rem 0 3rem}
 .radar-stats>div {padding:1.25rem;border:1px solid var(--line)}
 .radar-stats strong {display:block;font-size:clamp(1.35rem,2.5vw,2rem)}
@@ -182,10 +182,9 @@ a.radar-row:hover,a.radar-row:focus-visible {background:var(--surface);box-shado
   .radar p {font-size:.73rem}
   .radar-mini .radar-head {align-items:flex-start;flex-direction:column}
   .radar-bar {font-size:.8rem;gap:.5rem}
-  .radar-bar button {padding:.5rem .7rem}
   .radar-labels {display:none}
-  a.radar-row {font-size:.8rem;grid-template-columns:1fr auto auto;gap:.75rem}
-  .radar-row .block-graph {grid-area:2/1/3/-1;height:2.5rem}
+  .radar-service {font-size:.8rem;grid-template-columns:1fr auto auto;gap:.75rem}
+  .radar-row .radar-chart {grid-area:2/1/3/-1;height:2.5rem}
   .radar-row>span {display:none}
   .radar-row>:first-child {overflow-wrap:anywhere}
   .radar-stats {grid-template-columns:1fr 1fr}
@@ -222,7 +221,7 @@ a.radar-row:hover,a.radar-row:focus-visible {background:var(--surface);box-shado
 .gateway-stats div {padding:1rem .5rem;text-align:center;font-size:.74rem;color:var(--muted)}
 .gateway-stats div+div {border-left:1px solid var(--line)}
 .gateway-stats strong {display:block;color:var(--text);font-size:1rem}
-a.radar-row {row-gap:.35rem}
+.radar-service {row-gap:.35rem}
 .radar-row .check-clock {grid-column:1/-1;font-size:.71rem;display:block;text-align:left;margin:0}
 @media(max-width:40rem){
   .gateway-stats div {font-size:.65rem;padding:.75rem .15rem}
@@ -234,3 +233,25 @@ a.radar-row {row-gap:.35rem}
   .showcase .is-latest .block-lit,.radar .is-latest .block-lit {animation:reading-arrived .85s ease-out}
 }
 @keyframes reading-arrived {from{opacity:.45;filter:brightness(1.5)}to{opacity:1;filter:none}}
+
+.time-picker {display:flex;gap:.25rem;flex-wrap:wrap}
+.time-picker button {font-size:.8rem;font-weight:500;padding:.48rem .8rem}
+.stage .time-picker {margin:0 1.35rem 1rem}
+.stage .time-picker button {flex:1;background:var(--surface);border:1px solid var(--line);color:var(--text)}
+.stage .time-picker button[aria-pressed=true] {background:var(--action-fill);color:var(--action-ink)}
+.radar-detail .time-picker {margin-top:1rem}
+.radar-service {position:relative}
+.service-link::after {content:"";position:absolute;inset:0}
+.radar-chart {position:relative;cursor:crosshair;min-width:0;width:100%;touch-action:pan-y}
+.radar-chart:focus-visible,.time-picker button:focus-visible {outline:2px solid var(--action-fill);outline-offset:3px}
+.graph .radar-chart,.radar-chart .block-graph {height:100%}
+.slot-marker {position:absolute;inset:0;width:100%;height:100%;fill:var(--text);opacity:.22;pointer-events:none}
+.slot-note {position:absolute;bottom:calc(100% + .4rem);left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;
+  width:min(17rem,76vw);padding:.65rem .8rem;font-size:.73rem;line-height:1.55;background:var(--panel);color:var(--text);
+  border:1px solid var(--line-strong);box-shadow:var(--glass-shadow);text-align:left}
+.slot-note strong {display:block}
+@media(max-width:40rem){
+  .stage .time-picker {margin-inline:.8rem}
+  .time-picker button,.stage .time-picker button {padding:.54rem .48rem;font-size:.74rem}
+  .scale {font-size:.65rem}
+}

@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in down bad"}</p>
 <section>
+<h2>Radar history</h2>
+<p>Start with the latest 24 checks or switch to hourly, six-hour and daily history. Inspect a stack for latency, uptime and check count.</p>
+</section>
+<section>
 <h2>Live gateway</h2>
 <p>The homepage graph follows the real down bad gateway. Radar shows how old each reading is and when the next check is due.</p>
 </section>

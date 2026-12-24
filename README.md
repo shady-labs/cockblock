@@ -2,7 +2,17 @@
 
 See [AGENTS.md](AGENTS.md) for React component placement, typed requests, theme conventions and the API boundary, local checks and the shared PR workflow.
 
-[Open down bad radar](https://overline-pilot.vercel.app/radar) to compare real endpoint observations. The homepage shows four monitors, /radar shows the full selection and /radar/github opens one history. The hero uses the real down bad gateway. Its graph, latest latency and fastest and slowest results use up to 24 observations. Uptime uses available checks in the past 24 hours.
+[Open down bad radar](https://overline-pilot.vercel.app/radar) to compare real endpoint observations. The homepage shows four monitors, /radar shows the full selection and /radar/github opens one history. The hero uses the real down bad gateway. Live starts with the latest 24 individual checks and 24h uptime. The hero and homepage list share a timeframe. Radar and each service page also default to Live.
+
+| Range | Columns | Each column |
+| --- | ---: | --- |
+| Live | 24 | One check |
+| 24h | 24 | One hour |
+| 7d | 28 | Six hours |
+| 30d | 30 | One day |
+| 90d | 90 | One day |
+
+Historical columns show mean measured latency, colored by the worst result. A timeout without measured latency still affects uptime. Blank slots have no checks. Hover, tap or focus a graph and use arrow keys to inspect local times, latency, uptime and check count. The latest reading stays visible. [Light example](docs/ranges/light.png) · [Graphite example](docs/ranges/graphite.png) use synthetic history.
 
 The browser shares one `/v1/radar` request every ten seconds while visible. The on-screen clock updates locally every second. Due times use the API clock and the scheduled slot. A due check can wait for the next 30-second worker tick. A failed refresh keeps the last snapshot labeled. An empty feed never substitutes demo data. [Light](docs/live/light.png) · [Graphite](docs/live/graphite.png). Configure the companion API for live results. Keep /demo isolated with simulated data.
 

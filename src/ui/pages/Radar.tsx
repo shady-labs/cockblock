@@ -1,5 +1,6 @@
-import { memo, useEffect, useState } from 'react';
-import { BlockGraph } from '../shared/BlockGraph';
+import { useEffect, useState } from 'react';
+import { History, RangePicker, type Selection } from './RadarChart';
+import { ms, percent, period, ranges, resolution, slots, validBuckets } from './radarHistory';
 import { refreshSeconds, stateOf, timing } from './radarTime';
 import { usePreferences } from '../shared/preferences';
 import type { RadarFeed, RadarItem } from '../shared/contracts';
@@ -7,7 +8,6 @@ import { useResource } from '../shared/useResource';
 import { makeRequest } from '../shared/http';
 
 const request = makeRequest();
-const ranges = [1, 7, 30, 90];
 function coverage(since: number, now: number) {
   const minutes = Math.max(0, Math.floor((now - since) / 60000));
   if (minutes < 1) return '<1m';
@@ -15,9 +15,7 @@ function coverage(since: number, now: number) {
   if (minutes < 1440) return Math.floor(minutes/60) + 'h';
   return Math.floor(minutes/1440) + 'd';
 }
-const period = (days: number) => days === 1 ? '24h' : days + 'd';
 const date = (time: number) => new Date(time).toLocaleString(undefined, {dateStyle:'medium', timeStyle:'short'});
-const ms = (n?: number | null) => n == null ? '—' : n + ' ms';
 
 function valid(item: RadarItem) {
   return item && /^[a-z0-9-]+$/.test(item.slug) && typeof item.name === 'string' && typeof item.state === 'string'
@@ -25,7 +23,7 @@ function valid(item: RadarItem) {
     && (item.samples === null || Array.isArray(item.samples) && item.samples.every(s => Number.isFinite(s.time)
       && typeof s.state === 'string' && (s.latency === null || Number.isFinite(s.latency))))
     && (item.windows === null || Array.isArray(item.windows) && item.windows.every(w => ranges.includes(w.days)
-      && Number.isFinite(w.since) && w.total > 0 && w.passing >= 0 && w.passing <= w.total))
+      && Number.isFinite(w.since) && w.total > 0 && w.passing >= 0 && w.passing <= w.total && validBuckets(w.days,w.until,w.buckets)))
     && (item.incidents === null || Array.isArray(item.incidents) && item.incidents.every(i => Number.isFinite(i.opened)
       && (i.resolved === null || Number.isFinite(i.resolved))));
 }
@@ -40,7 +38,8 @@ async function loadRadar(signal: AbortSignal) {
 
 export function useRadar() {
   const { data, error } = useResource(loadRadar, 0, refreshSeconds * 1000);
-  return { items: data?.items, offset: data?.offset ?? 0, error };
+  const [days,setDays] = useState(0);
+  return { days, setDays, items: data?.items, offset: data?.offset ?? 0, error };
 }
 type Feed = ReturnType<typeof useRadar>;
 
@@ -68,22 +67,16 @@ function useNow(offset: number) {
 }
 
 function uptime(item: RadarItem, days: number) {
-  const window = item.windows?.find(w => w.days === days);
+  const window = item.windows?.find(w => w.days === (days || 1));
   if (!window) return '—';
-  if (window.passing === window.total) return '100%';
-  return (Math.floor(10000 * window.passing / window.total) / 100).toFixed(2) + '%';
+  return percent(window.passing, window.total);
 }
-const History = memo(function History({item}: {item: RadarItem}) {
-  const samples = item.samples ?? [];
-  const peak = Math.max(1, ...samples.map(s => s.latency ?? 0));
-  const columns = Array.from({length:24}, (_, i) => {
-    const s = samples[samples.length - 24 + i];
-    if (!s) return {level:0, tone:'neutral' as const, title:'No sample'};
-    const tone = s.state === 'operational' ? 'healthy' as const : s.state === 'down' ? 'down' as const : 'degraded' as const;
-    return {key: String(s.time), tone, level: Math.max(1, (s.latency ?? 0) * 10 / peak), title: date(s.time) + ' · ' + s.state + ' · ' + ms(s.latency)};
-  });
-  return <BlockGraph columns={columns} label={item.name + ' · last ' + samples.length + ' response times'} />;
-});
+
+function intervalCoverage(item: RadarItem, days: number) {
+  if (!days) return '';
+  const count = item.windows?.find(w => w.days === days)?.buckets?.length ?? 0;
+  return ' · ' + count + '/' + slots(days) + ' intervals with data';
+}
 
 export function RadarHero({feed}: {feed: Feed}) {
   const now = useNow(feed.offset);
@@ -93,7 +86,9 @@ export function RadarHero({feed}: {feed: Feed}) {
   const label = feed.error ? (item ? 'Last snapshot' : 'Offline') : !feed.items ? 'Connecting' :
     !item ? 'Unavailable' : state === 'stale' ? 'Stale' : state === 'pending' ? 'Pending' : 'Live';
   const samples = item?.samples ?? [];
-  const times = samples.flatMap(s => s.latency == null ? [] : [s.latency]).sort((a,b) => a-b);
+  const {days} = feed;
+  const visible = days ? item?.windows?.find(w => w.days===days)?.buckets ?? [] : samples;
+  const times = visible.flatMap(s => s.latency == null ? [] : [s.latency]).sort((a,b) => a-b);
   return <section className="showcase" aria-label="Live gateway monitor">
     <div className="stage">
       <div className="stage-top"><span data-live={label === 'Live'}><i />{label} / HTTPS</span>
@@ -101,30 +96,32 @@ export function RadarHero({feed}: {feed: Feed}) {
           <button key={t} aria-pressed={theme === t} onClick={() => setTheme(t)}>{t === 'light' ? 'Light' : 'Graphite'}</button>)}</div>
       </div>
       <div className="readout"><div>down bad gateway {item && <small data-state={state}>{state}</small>}</div>
-        <strong id="latency">{ms(samples.at(-1)?.latency)}</strong></div>
-      <div className="graph">{item ? <History item={item}/> : <span>{label === 'Connecting' ? 'Loading checks…' : 'Gateway data unavailable'}</span>}</div>
-      <div className="scale"><span>{samples.length} checks</span><span>{item && timing(item,now)}</span></div>
+        <strong id="latency">{days > 0 && <small>Latest </small>}{ms(samples.at(-1)?.latency)}</strong></div>
+      <div className="graph">{item ? <History key={days} item={item} days={days}/> : <span>{label === 'Connecting' ? 'Loading checks…' : 'Gateway data unavailable'}</span>}</div>
+      <div className="scale"><span>{resolution(days)}{item && intervalCoverage(item,days)}</span><span>{item && timing(item,now)}</span></div>
+      <RangePicker {...feed}/>
       <div className="gateway-stats">
-        <div>24h uptime<strong>{item ? uptime(item,1) : '—'}</strong></div>
-        <div>Fastest<strong>{ms(times[0])}</strong></div>
-        <div>Slowest<strong>{ms(times.at(-1))}</strong></div>
+        <div>{period(days || 1)} uptime<strong>{item ? uptime(item,days || 1) : '—'}</strong></div>
+        <div>{days ? 'Low avg' : 'Fastest'}<strong>{ms(times[0])}</strong></div>
+        <div>{days ? 'High avg' : 'Slowest'}<strong>{ms(times.at(-1))}</strong></div>
       </div>
       <div className="pane-footer"><a href="/radar/down-bad">Check history ↗</a><a href="/demo?outage=1">Simulate outage ↗</a></div>
     </div>
   </section>;
 }
 
-function Detail({item, now}: {item: RadarItem; now: number}) {
+function Detail({item, now, days, setDays}: {item: RadarItem; now: number} & Selection) {
   const samples = item.samples ?? [];
   const latest = samples.at(-1);
   return <>
     <a className="radar-back" href="/radar">← all monitors</a>
     <h1>{item.name}<span /></h1>
     <div className="radar-detail">
-      <div className="radar-bar"><strong>{stateOf(item,now)} · {ms(latest?.latency)}</strong>
+      <div className="radar-bar"><strong>{stateOf(item,now)} · Latest {ms(latest?.latency)}</strong>
         <small>{timing(item,now)}</small></div>
-      <History item={item} />
-      <div className="radar-bar"><small>{samples.length} recent HTTPS checks</small><small>Every {item.period}s</small></div>
+      <RangePicker days={days} setDays={setDays}/>
+      <History key={days} item={item} days={days} />
+      <div className="radar-bar"><small>{resolution(days)}{intervalCoverage(item,days)}</small><small>Every {item.period}s</small></div>
     </div>
     <div className="radar-stats">{ranges.map(days => {
       const w = item.windows?.find(w => w.days === days);
@@ -159,7 +156,7 @@ export function Radar({path,feed}: {path?:string; feed: Feed}) {
   const {items,error} = feed;
   const now = useNow(feed.offset);
   const live = items?.some(i => !['pending','stale'].includes(stateOf(i,now))) && !error;
-  const [days,setDays] = useState(1);
+  const {days} = feed;
   const slug = path?.split('/')[2];
   const selected = items?.find(i => i.slug === slug);
   const rows = path ? items : items?.slice(0,4);
@@ -174,25 +171,23 @@ export function Radar({path,feed}: {path?:string; feed: Feed}) {
     </div>}
     {error && <p role="alert">Radar unavailable. {items ? 'Showing the last snapshot. ' : ''}Retrying in {refreshSeconds} seconds.</p>}
     {!items && !error && <p role="status">Loading live checks…</p>}
-    {items && (slug ? selected ? <Detail item={selected} now={now}/> : <p>Monitor unavailable. <a href="/radar">View radar →</a></p>
+    {items && (slug ? selected ? <Detail item={selected} now={now} {...feed}/> : <p>Monitor unavailable. <a href="/radar">View radar →</a></p>
       : !items.length ? <p>No active radar monitors.</p> : <>
-      {path && <div className="radar-bar"><strong>Service availability</strong><div role="group" aria-label="Uptime window">
-        {ranges.map(d => <button key={d} aria-pressed={days===d} onClick={()=>setDays(d)}>{period(d)}</button>)}
-      </div></div>}
+      <div className="radar-bar"><strong>{resolution(days)}{days > 0 && <small> · Blank intervals have no checks</small>}</strong><RangePicker {...feed}/></div>
       <div className="radar-list">
-        <div className="radar-row radar-labels"><span>Service</span><span>Recent checks</span><span>Response</span><span>{period(days)} uptime</span><span/></div>
+        <div className="radar-row radar-labels"><span>Service</span><span>Response history</span><span>Latest</span><span>{period(days || 1)} uptime</span><span/></div>
         {rows?.map(item => {
           const status = stateOf(item, now);
-          const window = item.windows?.find(w => w.days === days);
-          return <a className="radar-row" key={item.slug} href={'/radar/'+item.slug}>
-            <div><strong>{item.name}</strong><small data-state={status}><i/>{status}</small></div>
-            <History item={item}/><b>{ms(item.samples?.at(-1)?.latency)}</b>
-            <div><strong>{uptime(item,days)}</strong><small>{window ? window.total + (window.total === 1 ? ' check' : ' checks') + ' · ' + coverage(window.since,now) : 'No checks'}</small></div><span>↗</span><small className="check-clock">{timing(item,now)}</small>
-          </a>;
+          const window = item.windows?.find(w => w.days === (days || 1));
+          return <div className="radar-row radar-service" key={item.slug}>
+            <div><a className="service-link" href={'/radar/'+item.slug}><strong>{item.name}</strong></a><small data-state={status}><i/>{status}</small></div>
+            <History key={days} item={item} days={days}/><b>{ms(item.samples?.at(-1)?.latency)}</b>
+            <div><strong>{uptime(item,days)}</strong><small>{window ? window.total + (window.total === 1 ? ' check' : ' checks') + ' · ' + coverage(window.since,now) : 'No checks'}</small></div><span>↗</span><small className="check-clock">{timing(item,now)}{intervalCoverage(item,days)}</small>
+          </div>;
         })}
       </div>
     </>)}
     {items && <p className="radar-note">{selected?.windows?.at(-1) && 'First available check ' + date(selected.windows.at(-1)!.since) + '. '}
-      Uptime uses observed checks only. Durations show time since the first check in the window. Each graph scales to its own peak. {path && 'These probes measure individual endpoints from one region. Results refresh every 10 seconds.'}</p>}
+      Hover, tap or use arrow keys to inspect checks. Yellow means healthy, purple means degraded and coral marks an outage. Empty slots have no checks. Uptime uses observed checks only. Durations show time since the first check in the window. Each graph scales to its own peak. {path && 'These probes measure individual endpoints from one region. Results refresh every 10 seconds.'}</p>}
   </section>;
 }
