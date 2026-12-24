@@ -1,5 +1,7 @@
 # down bad web
 
+See [AGENTS.md](AGENTS.md) for React component placement, typed requests, theme conventions and the API boundary, local checks and the shared PR workflow.
+
 [Open down bad radar](https://overline-pilot.vercel.app/radar) to compare real endpoint observations. The homepage shows four monitors, /radar shows the full selection and /radar/github opens one history. The browser reads /v1/radar every 30 seconds while visible. Configure the companion API for live results. Keep /demo isolated with simulated data.
 
 [Graphite preview](docs/radar/graphite.png) · [Light mobile preview](docs/radar/light.png)
