@@ -24,27 +24,21 @@
 </section>
 <section id="servers">
   <h2>Connect a Linux server</h2>
-  <p>Use a Linux host with Docker and the Overline Agent ZIP supplied by the pilot owner. The agent sends metrics over outbound HTTPS. You can use a VPS without a domain or inbound monitoring port.</p>
+  <p>You need a Linux server with curl, permission to run Docker, and outbound access to Overline and Docker Hub. No domain or inbound monitoring port is required.</p>
   <ol>
-    <li>Extract the ZIP on the server and open a terminal in the directory containing the <code>agent</code> folder.</li>
-    <li>In <a href="/app#infrastructure">Infrastructure</a> (Servers on mobile), choose <strong>Add server</strong>. Enter a name and choose <strong>Create token</strong>.</li>
-    <li>Choose <strong>Copy configuration</strong>. Save both lines in a private file called <code>overline.env</code> beside the <code>agent</code> folder. Keep this token private. It appears once and belongs to this server.</li>
-    <li>Run the following commands from that directory. The empty directory selects the filesystem whose disk usage you want to see.</li>
+    <li>In <a href="/app#infrastructure">Infrastructure</a> (Servers on mobile), choose <strong>Add server</strong>. Enter a name and choose <strong>Get install command</strong>.</li>
+    <li>Choose <strong>Copy command</strong> and paste it into a terminal on the server. Keep it private. The code works once and expires in 15 minutes. If it expires or you lose it, remove the waiting server and add it again.</li>
+    <li>Wait for Docker to build and start the agent. The first build can take a few minutes. You can <a href="/install.sh">inspect the installer</a> before running it.</li>
   </ol>
-  <pre><code>chmod 600 overline.env
-mkdir -p .overline-disk
-docker build -t overline-agent ./agent
-docker run -d --name overline-agent --restart unless-stopped \
-  --network host --read-only --cap-drop ALL --env-file overline.env \
-  -e OVERLINE_DISK_PATH=/disk -v "$PWD/.overline-disk:/disk:ro" overline-agent</code></pre>
+  <p>The installer creates an empty <code>~/.overline-disk</code> directory to measure its filesystem. It runs <code>overline-agent</code> with host networking and automatic restart. Docker administrators can inspect the reporting token.</p>
   <p>Return to Infrastructure and select the server. The dashboard refreshes every 20 seconds and retains the last 60 reports, normally 30 minutes. Check CPU, RAM, disk usage, and combined network traffic. Network totals include virtual interfaces, so bridged traffic can be counted twice.</p>
   <h3>Read the server state</h3>
   <ul>
-    <li><strong>Waiting</strong> means the first report has yet to arrive. Check <code>docker logs overline-agent</code> and the HTTPS address in your configuration.</li>
+    <li><strong>Waiting</strong> means the first report has yet to arrive. Check <code>docker logs overline-agent</code> and outbound HTTPS connectivity.</li>
     <li><strong>High usage</strong> means CPU, memory, or disk reached 90% in the latest sample.</li>
     <li><strong>Offline</strong> means reports stopped for over 90 seconds. Check the agent and its network connection. The charts show the last known values.</li>
   </ul>
-  <p>These states are private dashboard indicators. Webhook alerts apply to monitors. To retire a server, stop its agent with <code>docker stop overline-agent</code>, then select <strong>Remove server</strong> to revoke the token and erase its history.</p>
+  <p>These states are private dashboard indicators. Webhook alerts apply to monitors. To retire a server, stop its agent with <code>docker rm -f overline-agent</code>, then select <strong>Remove server</strong> to revoke the token and erase its history.</p>
 </section>
 <section id="alerts">
   <h2>Send alerts to a webhook</h2>

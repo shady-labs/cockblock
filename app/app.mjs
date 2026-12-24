@@ -290,27 +290,28 @@ function infrastructureView() {
 }
 
 function serverForm() {
+  if (location.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+    return modal('Add server', '<p>Open Overline over HTTPS to install an agent.</p>' + button('close-modal', 'Close'));
+  }
   modal('Add server', '<form><label>Server name<input name="name" maxlength="64" placeholder="production-01" required></label>' +
-    '<p class="hint">Each Linux server gets its own token for sending metrics to this workspace.</p>' +
-    formError + footer('Create token') + '</form>', async data => {
-      const server = await api('/servers', 'POST', { name: data.get('name') });
+    '<p class="hint">You’ll get one command to run on a Linux server with Docker and curl.</p>' +
+    formError + footer('Get install command') + '</form>', async data => {
+      const server = await api('/servers', 'POST', { name: data.get('name'), install: true });
       selectedServer = server.id;
-      const config = 'OVERLINE_URL=' + location.origin + '\nOVERLINE_TOKEN=' + server.token + '\n';
-      modal('Connect ' + server.name, '<p>Save this private configuration now. The token is shown only once.</p>' +
-        '<label>Agent configuration<textarea readonly rows="4">' + escape(config) + '</textarea></label>' +
-        '<p class="hint">On Linux, extract the agent ZIP. Save the configuration as overline.env beside the agent folder, then run these commands. <a class="link-inline" href="/docs#servers" target="_blank" rel="noopener">Setup guide</a></p>' +
-        '<pre class="agent-run">chmod 600 overline.env\n' +
-        'mkdir -p .overline-disk\ndocker build -t overline-agent ./agent\n' +
-        'docker run -d --name overline-agent --restart unless-stopped --network host --read-only --cap-drop ALL --env-file overline.env -e OVERLINE_DISK_PATH=/disk -v "$PWD/.overline-disk:/disk:ro" overline-agent</pre>' +
-        '<div class="actions end"><button class="button secondary" id="copy-config">Copy configuration</button>' +
-        button('close-modal', 'Done', 'primary') + '</div>');
-      byId('copy-config').addEventListener('click', async event => {
+      const command = `curl -qfsS '${location.origin}/install.sh' | OVERLINE_URL='${location.origin}' OVERLINE_CODE='${server.code}' sh`;
+      modal('Connect ' + server.name, '<p>Paste this command into your Linux terminal. Docker will build and start the agent.</p>' +
+        '<label>Install command<textarea class="agent-run" readonly spellcheck="false" rows="5">' + escape(command) + '</textarea></label>' +
+        '<p class="hint">Keep this command private. It works once, expires in 15 minutes and disappears when you close this window. <a class="link-inline" href="/docs#servers" target="_blank" rel="noopener">Setup guide</a></p>' +
+        '<div class="actions end">' + button('close-modal', 'Done') +
+        '<button class="button primary" id="copy-command">Copy command</button></div>');
+      byId('copy-command').addEventListener('click', async event => {
         const button = event.currentTarget;
         try {
-          await navigator.clipboard.writeText(config);
+          await navigator.clipboard.writeText(command);
           button.textContent = 'Copied';
         } catch {
           dialogBody.querySelector('textarea').select();
+          button.textContent = 'Copy manually';
         }
       });
       dialog.addEventListener('close', () => dialogBody.replaceChildren(), { once: true });
