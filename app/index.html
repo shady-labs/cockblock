@@ -5,12 +5,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/overline.svg">
   <title>Overline · Workspace</title>
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/app/app.css">
   <script type="module" src="/app/app.mjs"></script>
 </head>
 <body>
+  <svg class="symbols" aria-hidden="true" width="0" height="0">
+    <symbol id="icon-monitors" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+    <symbol id="icon-alerts" viewBox="0 0 24 24"><path d="M5 16h14l-1.8-3V9a5.2 5.2 0 1 0-10.4 0v4L5 16Zm5 3a2.4 2.4 0 0 0 4 0"/></symbol>
+    <symbol id="icon-status" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM3 9h18M7 14h4M7 17h7"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></symbol>
+    <symbol id="icon-sidebar" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM10 4v16"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  </svg>
   <div id="loading" class="loading" role="status"><span class="brand-mark" aria-hidden="true"></span>Loading Overline…</div>
   <main class="auth-layout" id="auth" hidden>
     <section class="auth-brand">
@@ -51,16 +60,22 @@
     <a class="skip-link" id="skip-link" href="#main-content">Skip to main content</a>
     <aside class="workspace-rail" aria-label="Workspace navigation">
       <div class="workspace-identity">
-        <a class="brand" href="#monitors"><span class="brand-mark" aria-hidden="true"></span>Overline</a>
-        <select id="workspace-select" aria-label="Switch workspace"></select>
+        <div class="rail-brand"><a class="brand" aria-label="Overline" href="#monitors"><span class="brand-mark" aria-hidden="true"></span><span>Overline</span></a>
+          <button id="collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="glyph" aria-hidden="true"><use href="#icon-sidebar"/></svg></button>
+        </div>
+        <div class="workspace-choice">
+          <span id="workspace-initials" aria-hidden="true"></span>
+          <select id="workspace-select" aria-label="Switch workspace"></select>
+        </div>
       </div>
+      <button id="quick" aria-label="Quick actions" title="Quick actions"><svg class="glyph" aria-hidden="true"><use href="#icon-search"/></svg><span>Quick actions</span><kbd>⌘ K</kbd></button>
       <nav class="workspace-nav" aria-label="Overline products">
         <div class="monitor-nav" role="group" aria-label="Monitoring">
           <span class="rail-label" aria-hidden="true">Monitoring</span>
-          <a href="#monitors" data-view="monitors"><span class="nav-glyph" aria-hidden="true">▥</span>Monitors</a>
-          <a href="#alerts" data-view="alerts"><span class="nav-glyph" aria-hidden="true">↗</span>Alerts</a>
+          <a href="#monitors" data-view="monitors" aria-label="Monitors" title="Monitors"><svg class="glyph" aria-hidden="true"><use href="#icon-monitors"/></svg><span>Monitors</span></a>
+          <a href="#alerts" data-view="alerts" aria-label="Alerts" title="Alerts"><svg class="glyph" aria-hidden="true"><use href="#icon-alerts"/></svg><span>Alerts</span></a>
         </div>
-        <a href="#status" data-view="status"><span class="nav-glyph" aria-hidden="true">◫</span>Status Pages</a>
+        <a href="#status" data-view="status" aria-label="Status Pages" title="Status Pages"><svg class="glyph" aria-hidden="true"><use href="#icon-status"/></svg><span>Status Pages</span></a>
       </nav>
       <div class="workspace-tools">
         <a id="public-link" class="button secondary compact" aria-label="Open status page" hidden target="_blank" rel="noopener noreferrer">
@@ -81,6 +96,10 @@
     </main>
   </div>
 
+  <dialog id="palette" aria-label="Quick actions">
+    <div class="search-row"><svg class="glyph" aria-hidden="true"><use href="#icon-search"/></svg><input id="query" type="search" placeholder="Find a page or action" aria-label="Search commands" autocomplete="off" autofocus><button id="dismiss">Esc</button></div>
+    <div id="commands"></div>
+  </dialog>
   <dialog id="dialog" aria-labelledby="dialog-title">
     <div class="dialog-header"><h2 id="dialog-title"></h2><button type="button" class="icon-button" id="dialog-close" aria-label="Close">×</button></div>
     <div id="dialog-body"></div>

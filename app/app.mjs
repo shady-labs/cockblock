@@ -1,3 +1,4 @@
+import { traceSvg } from './trace.mjs';
 
 const byId = id => document.getElementById(id);
 const view = byId('view');
@@ -90,6 +91,7 @@ function toast(message, error = false) {
 }
 
 function showAuth() {
+  palette.close();
   account = null;
   refreshNumber++;
   if (dialog.open) dialog.close();
@@ -146,8 +148,12 @@ function title(heading, description, actions = '') {
   return '<div class="page-title"><div><h1 class="page-heading">' + escape(heading) + '</h1><p>' + escape(description) + '</p></div>' + actions + '</div>';
 }
 
+function icon(name) {
+  return '<svg class="glyph" aria-hidden="true"><use href="#icon-' + name + '"/></svg>';
+}
+
 function empty(heading, description, action) {
-  return '<section class="card empty"><h2>' + escape(heading) + '</h2><p>' + escape(description) + '</p>' + (action ?? '') + '</section>';
+  return '<section class="card empty"><div class="empty-icon">' + icon(activeView) + '</div><h2>' + escape(heading) + '</h2><p>' + escape(description) + '</p>' + (action ?? '') + '</section>';
 }
 
 function statistics(entries) {
@@ -168,7 +174,7 @@ function table(titleText, columns, rows, action = '') {
     '</tr></thead><tbody role="rowgroup">' + body + '</tbody></table></div></section>';
 }
 
-function checkStrip(checks) {
+function checkStrip(checks, index) {
   if (!checks.length) {
     return '<div class="check-strip empty-strip"><span>Awaiting first check</span></div>';
   }
@@ -176,30 +182,33 @@ function checkStrip(checks) {
     checks.filter(check => check.state === state).length + ' ' + label.toLowerCase()
   ).join(', ');
   const blanks = '<i data-check="empty"></i>'.repeat(Math.max(0, historyLimit - checks.length));
-  const bars = checks.slice().reverse().map(check => {
+  const ordered = checks.slice().reverse();
+  const levels = { operational: 10, degraded: 26, down: 44 };
+  const points = Array(historyLimit - checks.length).fill(null).concat(ordered.map(check => levels[check.state] ?? null));
+  const targets = ordered.map(check => {
     const state = Object.hasOwn(checkStates, check.state) ? check.state : 'pending';
     const latency = check.latency == null ? '' : ' · ' + check.latency + ' ms';
     return '<i data-check="' + state + '" title="' + escape(time(check.time) + ' · ' + checkStates[state] + latency) + '"></i>';
   }).join('');
   return '<div class="check-strip" role="img" aria-label="' +
-    escape(checks.length + ' recent checks. ' + summary + '. Newest on the right.') + '">' + blanks + bars + '</div>';
+    escape(checks.length + ' recent checks. ' + summary + '. Newest on the right.') + '">' + traceSvg(points, index) + blanks + targets + '</div>';
 }
 
 function monitorsView() {
   const add = button('new-monitor', 'New monitor', 'primary');
   const monitors = items.monitors;
   const heading = title('Monitors', 'Check results for endpoints and scheduled jobs.', monitors.length ? add : '');
-  if (!monitors.length) return heading + empty('Add your first monitor', 'Enter a website, TCP address, or a scheduled job you want Overline to watch.', add);
+  if (!monitors.length) return heading + empty('Add your first monitor', 'Check a website or TCP port, or send heartbeats from a scheduled job. Results will appear here.', add);
   const attention = monitors.filter(item => ['down', 'degraded'].includes(item.status)).length;
   const summary = statistics([
     ['Configured monitors', monitors.length], ['Operational', monitors.filter(item => item.status === 'operational').length, 'good'],
     ['Needs attention', attention, attention ? 'attention' : null],
     ['On status page', monitors.filter(item => item.published).length]
   ]);
-  const rows = monitors.map(m => [
+  const rows = monitors.map((m, index) => [
     '<strong>' + escape(m.name) + '</strong><small>' + metric(m.target ?? 'Scheduled job') + '</small>' +
       '<span class="monitor-tags">' + metric(typeNames[m.type]) + (m.published ? 'On status page' : 'Private') + '</span>',
-    checkStrip(m.recentChecks ?? []),
+    checkStrip(m.recentChecks ?? [], index),
     pill(m.status),
     metric(interval(m.intervalSeconds)) + '<small>' + metric(time(m.checkedAt)) + '</small>',
     button('monitor-details', 'Details', 'quiet compact', m.id) + button('edit-monitor', 'Edit', 'secondary compact', m.id)
@@ -213,7 +222,7 @@ function monitorsView() {
 function alertsView() {
   const add = button('new-alert', 'New alert', 'primary');
   let html = title('Alerts', 'Send and verify webhook notifications for outages and recovery.', items.hooks.length ? add : '');
-  if (!items.hooks.length) html += empty('Create your first alert', 'Choose a monitor and give Overline a webhook endpoint that accepts JSON.', add);
+  if (!items.hooks.length) html += empty('Create your first alert', 'Connect a webhook to get outage and recovery notices. You can send a test before the first incident.', add);
   else {
     const rows = items.hooks.map(h => [
       '<strong>' + escape(h.name) + '</strong>',
@@ -256,7 +265,7 @@ function statusView() {
     button('incident-details', 'Details', 'quiet compact', item.id) + '</div></li>'
   );
   const components = componentRows.length ? table('Components', ['Component', 'Status', 'Source', 'Actions'], componentRows, addComponent) :
-    empty('Add your first component', 'Set its status here, or publish an existing monitor from Monitoring.', addComponent);
+    empty('Add your first component', 'Start with a service like your API. Set its status manually or publish a monitor, then make the page public in Page settings.', addComponent);
   const incidents = '<section class="card"><div class="table-header"><h2 class="card-title">Incident log</h2></div>' +
     (incidentEntries.length ? '<ul class="incident-feed">' + incidentEntries.join('') + '</ul>' :
       '<p class="card-body hint">No incidents posted yet.</p>') + '</section>';
@@ -283,7 +292,10 @@ function updateNavigation() {
 async function refresh(showLoading = true) {
   if (!account) return;
   const revision = ++refreshNumber;
-  if (showLoading) view.textContent = 'Loading ' + views[activeView].toLowerCase() + '…';
+  if (showLoading) {
+    view.innerHTML = '<div class="skeleton" role="status" aria-label="Loading ' + views[activeView] +
+      '"><span></span><span></span><span></span></div>';
+  }
   try {
     const requestData = activeView === 'status'
       ? [api('/status-page/components'), api('/status-page'), api('/incidents?published=true')]
@@ -303,6 +315,7 @@ async function refresh(showLoading = true) {
     }
     updateNavigation();
     view.innerHTML = activeView === 'alerts' ? alertsView() : activeView === 'status' ? statusView() : monitorsView();
+    return true;
   } catch (error) {
     if (revision !== refreshNumber) return;
     if (error.status === 401) {
@@ -328,6 +341,9 @@ async function init() {
     }
     account = current;
     activeView = destination();
+    byId('workspace-initials').textContent = current.workspace.name.trim().split(/\s+/)
+      .slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase();
+    byId('workspace-select').title = current.workspace.name;
     byId('workspace-select').innerHTML = current.workspaces.map(w => option(w.slug, w.name, current.workspace.slug)).join('');
     byId('loading').hidden = true;
     byId('auth').hidden = true;
@@ -495,7 +511,7 @@ function monitorForm(monitor) {
 }
 
 async function monitorDetails(monitor) {
-  modal(monitor.name, '<p>Loading recent checks…</p>');
+  modal(monitor.name, '<div class="skeleton" role="status" aria-label="Loading checks"><span></span><span></span></div>');
   const result = await api('/monitors/' + monitor.id + '/checks?limit=' + historyLimit);
   if (!dialog.open || byId('dialog-title').textContent !== monitor.name) return;
   const checks = result.items;
@@ -503,7 +519,8 @@ async function monitorDetails(monitor) {
     checks.map(c => '<tr><td>' + escape(time(c.time)) + '</td><td>' + pill(c.state) + '</td><td>' + escape(c.detail ?? '') + '</td></tr>').join('') +
     '</tbody></table></div>' : '<p class="hint">No checks have run yet.</p>';
   modal(monitor.name, '<div class="actions">' + pill(monitor.status) + '<small class="hint">Every ' +
-    escape(interval(monitor.intervalSeconds)) + '</small></div><h3 class="card-title">Recent checks</h3>' + content +
+    escape(interval(monitor.intervalSeconds)) + '</small></div><h3 class="card-title">Recent checks</h3>' +
+    (checks.length ? checkStrip(checks, 'details') : '') + content +
     '<div class="actions end">' + button('delete-monitor','Delete monitor','quiet compact',monitor.id) +
     button('edit-monitor','Edit monitor','secondary compact',monitor.id) + '</div>');
 }
@@ -634,13 +651,107 @@ byId('workspace-select').addEventListener('change', async event => {
   } finally { control.disabled = false; }
 });
 
-addEventListener('hashchange', () => { activeView = destination(); updateNavigationIfSignedIn(); });
+const palette = byId('palette');
+const query = byId('query');
+const commands = byId('commands');
+const shortcuts = [
+  ...Object.entries(views).map(([page, label]) => ({ page, label })),
+  { page: 'monitors', label: 'New monitor', action: 'new-monitor' },
+  { page: 'alerts', label: 'New alert', action: 'new-alert' },
+  { page: 'status', label: 'Add component', action: 'new-component' },
+  { page: 'status', label: 'Post incident', action: 'new-incident' },
+  { page: 'status', label: 'Page settings', action: 'page-settings' }
+];
+
+function filterCommands() {
+  const filter = query.value.trim().toLowerCase();
+  commands.innerHTML = shortcuts.map(({ page, label, action }, index) => {
+    if (!label.toLowerCase().includes(filter)) return '';
+    const symbol = action && action !== 'page-settings' ? 'plus' : page;
+    return '<button data-command="' + index + '">' + icon(symbol) + label +
+      '<small>' + (action ? views[page] : 'Go to') + '</small></button>';
+  }).join('') || '<p class="hint" role="status">No matching actions</p>';
+}
+
+function openPalette() {
+  if (!account || dialog.open) return;
+  workspaceActions.open = false;
+  query.value = '';
+  filterCommands();
+  palette.showModal();
+  query.focus();
+}
+
+byId('quick').addEventListener('click', openPalette);
+byId('dismiss').addEventListener('click', () => palette.close());
+query.addEventListener('input', filterCommands);
+document.addEventListener('keydown', event => {
+  if (account && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    if (palette.open) palette.close();
+    else openPalette();
+  }
+});
+palette.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && event.target === query) {
+    event.preventDefault();
+    commands.querySelector('button')?.click();
+  }
+  if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+  event.preventDefault();
+  const options = [query, ...commands.querySelectorAll('button')];
+  const step = event.key === 'ArrowUp' ? -1 : 1;
+  options[(options.indexOf(document.activeElement) + step + options.length) % options.length].focus();
+});
+commands.addEventListener('click', async event => {
+  const control = event.target.closest('[data-command]');
+  if (!control) return;
+  const { page, action } = shortcuts[control.dataset.command];
+  palette.close();
+  if (activeView !== page) {
+    history.pushState(null, '', '#' + page);
+    activeView = page;
+    updateNavigation();
+    window.scrollTo(0, 0);
+  }
+  if (!await refresh() || dialog.open || palette.open) return;
+  if (action) view.querySelector('[data-action="' + action + '"]')?.click();
+  else byId('main-content').focus();
+});
+
+const collapse = byId('collapse');
+function setCompact(compact) {
+  byId('dashboard').classList.toggle('compact-rail', compact);
+  collapse.title = compact ? 'Expand sidebar' : 'Collapse sidebar';
+  collapse.setAttribute('aria-label', collapse.title);
+}
+try {
+  setCompact(localStorage.getItem('overline.compact') === 'true');
+} catch {
+  setCompact(false);
+}
+collapse.addEventListener('click', () => {
+  const compact = !byId('dashboard').classList.contains('compact-rail');
+  setCompact(compact);
+  try {
+    localStorage.setItem('overline.compact', String(compact));
+  } catch {
+    // Use this layout for the current session.
+  }
+});
+if (!navigator.platform.includes('Mac')) byId('quick').querySelector('kbd').textContent = 'Ctrl K';
+
+addEventListener('hashchange', () => {
+  activeView = destination();
+  window.scrollTo(0, 0);
+  updateNavigationIfSignedIn();
+});
 function updateNavigationIfSignedIn() {
   if (!account) return;
   updateNavigation();
   void refresh();
 }
 setInterval(() => {
-  if (account && !document.hidden && !dialog.open && activeView !== 'status') void refresh(false);
+  if (account && !document.hidden && !dialog.open && !palette.open && activeView !== 'status') void refresh(false);
 }, 20_000);
 void init();

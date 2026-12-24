@@ -1,3 +1,4 @@
+import { traceSvg } from './app/trace.mjs';
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, character => entities[character]);
@@ -27,20 +28,47 @@ function timestamp(value) {
   return new Date(value).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
 }
 
+const dayMs = 86_400_000;
+const dateLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+function percentage(value) {
+  if (value === 100) return '100%';
+  return value > 99.995 ? '>99.99%' : value.toFixed(2) + '%';
+}
+
+function historyChart(item, days, index) {
+  const values = days.map(day => item.daily?.[day.bucket]);
+  // Reserve the bottom and top markers for fully down and fully up days.
+  const points = values.map(value => {
+    if (value == null) return null;
+    if (value === 100) return 10;
+    if (value === 0) return 44;
+    return 10 + 34 * Math.sqrt(1 - value / 100);
+  });
+  const targets = days.map(({ label }, i) => {
+    const result = values[i] == null ? 'No checks' : percentage(values[i]) + ' uptime';
+    return '<i data-info="' + esc(label + ' UTC · ' + result) + '"></i>';
+  }).join('');
+  const overall = item.uptime == null ? 'No check history' : esc(percentage(item.uptime)) + ' uptime · 90 days';
+  return '<div class="history" aria-label="' + esc(item.name) + ' daily uptime">' + traceSvg(points, index) + targets +
+    '<span hidden aria-hidden="true"></span></div>' +
+    '<div class="history-scale"><span>' + days[0].label + '</span><strong>' + overall + '</strong><span>Today</span></div>';
+}
+
 export function statusHtml(page, slug) {
+  const today = Math.floor(Date.parse(page.updatedAt) / dayMs);
+  const days = Array.from({ length: 90 }, (_, index) => {
+    const bucket = today - 89 + index;
+    return { bucket, label: dateLabel.format(bucket * dayMs) };
+  });
   const theme = page.theme === 'graphite' ? 'graphite' : 'light';
   const scheme = theme === 'light' ? 'light' : 'dark';
   const [tone, headline] = summary(page);
   const componentNames = new Map(page.components.map(item => [item.id, item.name]));
-  const components = page.components.map(item => {
-    const uptime = item.uptime == null ? 'No check history' :
-      esc(item.uptime === 100 ? '100%' : item.uptime.toFixed(2) + '%') + ' uptime over the last 90 days';
-    const meter = item.uptime == null ? '' :
-      '<meter class="uptime-meter" min="0" max="100" value="' +
-      esc(item.uptime) + '" aria-label="90-day uptime"></meter>';
-    return '<li class="component"><div><strong>' + esc(item.name) + '</strong>' +
-      (item.source === 'manual' ? '' : '<small>' + uptime + '</small>' + meter) +
-      '</div><span class="pill ' + esc(item.state) + '">' + esc(labels[item.state] ?? item.state) + '</span></li>';
+  const components = page.components.map((item, index) => {
+    return '<li class="component"><div class="service-name"><strong>' + esc(item.name) + '</strong>' +
+      '<span class="pill ' + esc(item.state) + '">' + esc(labels[item.state] ?? item.state) + '</span></div>' +
+      (item.source === 'manual' ? '' : historyChart(item, days, index)) + '</li>';
   }).join('');
   const incidents = page.incidents.map(item => {
     const component = componentNames.get(item.componentId);
@@ -53,11 +81,11 @@ export function statusHtml(page, slug) {
   }).join('');
   return '<!doctype html><html lang="en" data-theme="' + theme + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<meta name="color-scheme" content="' + scheme + '"><meta http-equiv="refresh" content="60"><title>' + esc(page.title) + ' · Service status</title>' +
-    '<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/status.css"></head><body><main>' +
+    '<link rel="icon" href="/overline.svg"><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/status.css"><script defer src="/status-history.js"></script></head><body><main>' +
     '<header><h1 class="page-heading">' + esc(page.title) + '</h1>' + (page.description ? '<p>' + esc(page.description) + '</p>' : '') + '</header>' +
     '<div class="summary ' + tone + '"><span aria-hidden="true"></span>' + headline + '</div>' +
     '<section><h2 class="card-title">Services</h2>' + (components ? '<ul>' + components + '</ul>' : '<p>No services published.</p>') + '</section>' +
     '<section><h2 class="card-title">Incident history</h2>' + (incidents || '<p>No incidents reported.</p>') + '</section>' +
-    '<footer><span>Powered by Overline</span><a href="/status/' + esc(slug) + '/data">Status API</a></footer>' +
+    '<footer><span class="signature">Powered by Overline</span><a href="/status/' + esc(slug) + '/data">Status API</a></footer>' +
     '</main></body></html>';
 }
