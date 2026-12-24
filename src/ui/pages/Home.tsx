@@ -42,8 +42,8 @@ export default function Home() {
 </div>
 </section>
 <section className={"wrap setup"}>
-<div><span className={"kicker"}>{"Linux agent"}</span><h2>{"One command."}<br />{"Outbound only"}<span>{"."}</span></h2>
-<p>{"Add a Linux server, choose your checks and paste the generated command into your terminal. The agent reports over outbound HTTPS."}</p>
+<div><span className={"kicker"}>{"Host agent"}</span><h2>{"One command."}<br />{"Outbound only"}<span>{"."}</span></h2>
+<p>{"Choose Windows, macOS or Linux, add your checks and paste the generated command into your terminal. The agent reports over outbound HTTPS."}</p>
 <a href={"/docs#servers"}>{"Read the setup guide ↗"}</a></div>
 <div className={"terminal"}><div><span>{"Linux · Docker + curl"}</span><span>{"Install preview"}</span></div>
 <pre><code><em>{"$"}</em>{" curl -qfsS …/install.sh | \\\n  OVERLINE_URL='…' \\\n  OVERLINE_CODE='••••••••' sh\n\n"}<em>{"✓"}</em>{" Agent started\n"}<em>{"✓"}</em>{" Reporting to Down Bad"}</code></pre>
@@ -52,9 +52,9 @@ export default function Home() {
 <section className={"wrap block questions"} id={"faq"}><div><span className={"kicker"}>{"FAQ"}</span><h2>{"Good to know"}<span>{"."}</span></h2></div>
 <div>
 <details><summary>{"Can I try it without an account?"}</summary><p>{"Yes. The "}<a href={"/demo"}>{"live demo"}</a>{" runs in your browser with simulated checks, servers and deliveries. Changes disappear on reload. Use a passkey to create a real workspace."}</p></details>
-<details><summary>{"Do I need a domain or a health endpoint?"}</summary><p>{"No. A TCP check can test a public IP and port directly. For HTTP checks, choose a URL that returns a successful response. Use the Linux agent for private IPs and localhost."}</p></details>
+<details><summary>{"Do I need a domain or a health endpoint?"}</summary><p>{"No. A TCP check can test a public IP and port directly. For HTTP checks, choose a URL that returns a successful response. Use the agent for private IPs and localhost."}</p></details>
 <details><summary>{"Can I publish a status page without monitors?"}</summary><p>{"Yes. Add components, set their status and post updates manually. You can connect a monitor whenever you’re ready."}</p></details>
-<details><summary>{"What does the agent need?"}</summary><p>{"Linux, curl, Docker access and outbound connectivity. Docker discovery also uses cron. The agent reads a local snapshot without mounting the Docker socket. "}<a href={"/docs#private"}>{"See requirements ↗"}</a></p></details>
+<details><summary>{"What does the agent need?"}</summary><p>{"Windows and macOS run a native agent at login. Linux uses curl and Docker, with cron for container discovery. All platforms need outbound HTTPS. "}<a href={"/docs#private"}>{"See requirements ↗"}</a></p></details>
 <details><summary>{"Can I connect an AI assistant?"}</summary><p>{"MCP support is planned. Scripts can already use the REST API with a workspace key. "}<a href={"/docs#mcp"}>{"MCP and API docs ↗"}</a></p></details>
 <details><summary>{"What can visitors see?"}</summary><p>{"Your public page shows published components and public incidents. Server metrics, container names and private checks stay in your workspace unless you share them."}</p></details>
 </div>

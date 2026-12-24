@@ -1,5 +1,11 @@
 # Down Bad web handoff
 
+## Cross-platform agent installation
+
+Infrastructure → Add server suggests an OS based on the browser. Choose the actual target machine. Windows uses PowerShell, macOS uses Terminal, and Linux keeps its Docker installer. The desktop commands pin the SHA-256 values of the [agent-v1.0.0 release](https://github.com/shady-labs/cockblock-api/releases/tag/agent-v1.0.0) in src/ui/workspace/installation.ts. Update version and hashes together. Each command embeds a reversible, private enrollment payload. Never log it or include one in a screenshot.
+
+Backend [PR #5](https://github.com/shady-labs/cockblock-api/pull/5) is live. All four public desktop downloads matched the dashboard pins. Local checks passed for nine web tests, the TypeScript build, command generation with a simulated session in both themes and mobile layout, and checksum rejection under PowerShell and zsh. Windows native runtime and login startup on each desktop platform still need on-device confirmation. The merge combines OS selection with five-second polling and steady chart windows. For release, verify /docs#servers, /install.sh and the pilot health endpoint after the frontend merge.
+
 ## Shipping changes
 
 Follow the [pull request workflow](README.md#pull-request-workflow) for every change, including docs. Branch from current `master`, update this handoff before each push and open a PR targeting `master`. Direct pushes, force pushes and deletion of `master` are blocked even for admins. No reviewer approval is required. Run local checks and inspect the Vercel preview before merging.
@@ -11,15 +17,13 @@ Check the preview at /demo. After merge, verify the production homepage and demo
 - Replaced segmented blocks and the animated latest-value column with solid, evenly spaced report bars. Both styles use the selected window ending at the latest agent timestamp, so repeated reads do not move the plot. The five-minute window is the default.
 - Infrastructure checks for new data quietly every five seconds when visible. The latest reading remains in the card header. Verified the build, seven Node tests, and Chrome checks for uneven timestamps, stable polling, time windows, line mode, and a newly received sample.
 
-## Live telemetry and dashboard theme · superseded chart behavior
+## Dashboard theme
 
-- Infrastructure polls `/app/api/servers` once per second while the tab is visible. Requests do not overlap, and navigation aborts an in-flight request. The agent retains its ordinary 30-second reporting interval.
-- Charts support one-, five-, and ten-minute windows based on actual sample timestamps. Blocks mode animates a separate latest-value column once a second between reports. Reduced-motion preferences disable the effect. Line mode shows the real samples.
 - Applied the yellow, graphite, and purple treatment to shared workspace headings, cards, tables, and incident panels. No API or database changes. A clean build and seven tests passed. Chrome verified polling in a signed-in disposable workspace, where two reports submitted through the agent endpoint changed CPU from 37% to 61% without a reload.
 
 ## Infrastructure console · local
 
-- Infrastructure lists servers in keyboard-navigable tabs. CPU, memory, disk, and network graphs show the latest agent reports. Blocks are the default and Line is available in the chart switcher. Docker and private checks are expandable sections.
+- Infrastructure lists servers in keyboard-navigable tabs. CPU, memory, disk, and network graphs show the latest agent reports. Bars are the default and Line is available in the chart switcher. Docker and private checks are expandable sections.
 - The dashboard keeps Quick actions visible and places the rest of the sidebar controls in Workspace tools. Shared console dropdowns use keyboard navigation and CSS positioning under the existing content security policy. Console fields preserve native form validation and autofill. Yellow and purple distinguish actions and telemetry across both themes.
 - The workspace continues to poll API infrastructure data while visible. Demo samples are simulated. The local API remains the PostgreSQL-backed Node process because the Go migration does not yet cover every dashboard route. Verified API and worker health, the frontend build, all seven Node tests, and Chrome checks for server tabs, updating demo samples, chart switching, disclosures, monitor creation, and mobile overflow. Changes are local.
 

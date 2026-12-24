@@ -99,6 +99,7 @@ export interface StatusSnapshot {
 }
 
 export interface ServerSample {
+  os?: 'linux' | 'darwin' | 'windows';
   time: number;
   cpu: number;
   memory: number;

@@ -4,15 +4,16 @@ import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, field, time } fro
 import type { List, Server } from '../shared/contracts';
 import { ServerMetrics } from './ServerMetrics';
 import { AlertForm } from './Alerts';
-import { installOptions } from './installation';
+import { installOptions, installCommand, systems, suggestedSystem, type System } from './installation';
 import { useResource } from './resources';
 import type { FeatureProps } from './resources';
 
-type Dialog = 'add' | 'remove' | 'alert' | { name: string; command: string };
+type Dialog = 'add' | 'remove' | 'alert' | { name: string; command: string; system: System };
 
 export default function Infrastructure({ api, demo, revision, command, consumeCommand }: FeatureProps) {
   const load = useCallback((signal: AbortSignal) => api<List<Server>>('/servers', 'GET', undefined, signal), [api]);
   const { data, error, refresh } = useResource(load, revision, 5000);
+  const [system, setSystem] = useState<System>(() => suggestedSystem(navigator.platform));
   const [selection, setSelection] = useState<string>();
   const [dialog, setDialog] = useState<Dialog>();
   useEffect(() => {
@@ -26,7 +27,7 @@ export default function Infrastructure({ api, demo, revision, command, consumeCo
   const selected = servers.find(server => server.id === selection) ?? servers[0];
   const sample = selected?.history.at(-1);
   return <>
-    <Heading title="Infrastructure" description="Linux servers, Docker containers and private services.">
+    <Heading title="Infrastructure" description="Linux, Windows and macOS hosts, Docker containers and private checks.">
       <button className="button primary" onClick={() => setDialog('add')}>Add server</button>
     </Heading>
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
@@ -56,18 +57,27 @@ export default function Infrastructure({ api, demo, revision, command, consumeCo
             <button className="button quiet compact" onClick={() => setDialog('remove')}>Remove server</button></div>
         </header>
         {sample ? <ServerMetrics sample={sample} history={selected.history}
-          live={!error && selected.state !== 'offline'} /> : <p className="hint">Waiting for the Linux agent’s first report.</p>}
+          live={!error && selected.state !== 'offline'} /> : <p className="hint">Waiting for the agent’s first report.</p>}
       </div>
     </section>}
     {dialog === 'add' && <Modal title={demo ? 'Add simulated server' : 'Add server'} close={close}>
       <ActionForm label={demo ? 'Add server' : 'Get install command'} close={close} submit={async form => {
-        const options = demo ? '' : installOptions(form);
+        const options = installOptions(form);
         const result = await api<Server>('/servers', 'POST', { name: field(form, 'name'), ...(demo ? {} : { install: true }) });
         setSelection(result.id);
         if (demo) close();
-        else setDialog({ name: result.name, command: `curl -qfsS '${location.origin}/install.sh' | OVERLINE_URL='${location.origin}' OVERLINE_CODE='${result.code}'${options} sh` });
+        else setDialog({ name: result.name, system, command: installCommand(system, location.origin, result.code, options) });
         refresh();
       }}>
+        {!demo && <fieldset className="agent-os">
+          <legend>Operating system</legend>
+          <div>{(Object.keys(systems) as System[]).map(key =>
+            <button type="button" key={key} aria-pressed={system === key} onClick={() => setSystem(key)}>
+              <strong>{systems[key].label}</strong><small>{systems[key].shell}</small>
+            </button>)}</div>
+          <p className="hint">{systems[system].hint}</p>
+          {system !== 'linux' && <p className="hint">Installs for your user and starts at login. Docker is optional. The download is checksum-verified and unsigned.</p>}
+        </fieldset>}
         <label>Server name<Input name="name" required maxLength={64} placeholder="production-01" /></label>
         {!demo && <>
           <label className="checkbox"><Input name="docker" type="checkbox" />Monitor Docker containers</label>
@@ -77,8 +87,9 @@ export default function Infrastructure({ api, demo, revision, command, consumeCo
       </ActionForm>
     </Modal>}
     {typeof dialog === 'object' && <Modal title={'Connect ' + dialog.name} close={close}>
-      <p>Paste this command into your Linux terminal. Keep it private. It works once and expires in 15 minutes.</p>
+      <p>Run in <strong>{systems[dialog.system].shell}</strong> on the target {systems[dialog.system].label} machine. This private command works once and expires in 15 minutes.</p>
       <CopyValue label="Install command" value={dialog.command} />
+      <p className="hint">Keep this command out of chat and logs. <a href="/docs#servers" target="_blank" rel="noreferrer">Setup and removal guide ↗</a></p>
     </Modal>}
     {dialog === 'alert' && <Modal title="New infrastructure alert" close={close}>
       <AlertForm api={api} demo={demo} monitors={[]} infrastructure close={close} saved={refresh} />

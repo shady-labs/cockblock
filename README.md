@@ -1,6 +1,6 @@
 # Down Bad web
 
-The web application for Down Bad monitoring, incidents, private infrastructure and public status pages. This public repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and Linux agent](https://github.com/shady-labs/cockblock-api) run separately.
+The web application for Down Bad monitoring, incidents, private infrastructure and public status pages. This public repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and monitoring agent](https://github.com/shady-labs/cockblock-api) run separately.
 
 ## Run locally
 
@@ -19,7 +19,11 @@ For real sessions start the API with PostgreSQL on port 4388. Open [the dashboar
 
 ## Infrastructure console
 
-Select a server from the tabs in **Infrastructure**. The visible dashboard checks for new agent reports every five seconds. The Linux agent normally sends one report every 30 seconds. Switch between **Bars** and **Line** and choose a **1**, **5**, or **10 minute** window ending at the latest report. Each bar represents one report, and the chart stays still until new data arrives. Expand **Docker** or **Private checks** to inspect the latest report. The demo simulates incoming samples. A real workspace displays data from its Linux agents.
+In **Infrastructure → Add server**, choose the target OS. Windows uses PowerShell and macOS uses Terminal. Both install per-user agents from the [verified release assets](https://github.com/shady-labs/cockblock-api/releases/tag/agent-v1.0.0) and start at login. Linux uses a shell with curl and Docker. Keep each one-time command private.
+
+[Light setup preview](docs/agent/light.png) · [Graphite setup preview](docs/agent/graphite.png)
+
+Select a server from the tabs in **Infrastructure**. The visible dashboard checks for new agent reports every five seconds. The agent normally sends one report every 30 seconds. Switch between **Bars** and **Line** and choose a **1**, **5**, or **10 minute** window ending at the latest report. Each bar represents one report, and the chart stays still until new data arrives. Expand **Docker** or **Private checks** to inspect the latest report. The demo simulates incoming samples. A real workspace displays data from its agents.
 
 ## Repository structure
 
