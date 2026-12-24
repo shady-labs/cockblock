@@ -9,7 +9,10 @@ if (!origin || !origin.startsWith('https://') || new URL(origin).origin !== orig
 async function check(path, status) {
   const response = await fetch(origin + path, { redirect: 'manual', signal: AbortSignal.timeout(10000) });
   assert.equal(response.status, status, path + ' returned ' + response.status);
-  if (path === '/admin') assert.equal(response.headers.get('location'), '/app?admin-login');
+  if (path === '/admin') {
+    const redirect = new URL(response.headers.get('location'), origin);
+    assert.equal(redirect.pathname + redirect.search, '/app?admin-login');
+  }
   if (path === '/health') {
     const health = await response.json();
     assert.equal(health.api, 'online');

@@ -84,3 +84,30 @@ test('same-origin gateway preserves auth and API boundaries', async t => {
   assert.match(await (await fetch(base+'/status/pilot')).text(), /data-theme="graphite"/);
   assert.deepEqual(await (await fetch(base+'/status/pilot/data')).json(),{public:true});
 });
+
+test('unconfigured previews serve the demo and block API and admin access', async t => {
+  const previous = process.env.VERCEL_ENV;
+  t.after(() => {
+    if (previous === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = previous;
+  });
+  process.env.VERCEL_ENV = 'preview';
+  const base = await listen(t, createSite(''));
+  assert.equal((await fetch(base + '/demo')).status, 200);
+  for (const path of ['/admin', '/app/api/monitors', '/health']) {
+    assert.equal((await fetch(base + path)).status, 503);
+  }
+});
+
+test('hosted login uses the configured passkey origin and leaves the demo independent', async t => {
+  const upstream = await listen(t, (_, res) => res.writeHead(302, {location:'/app?admin-login'}).end());
+  const origin = 'https://pilot.example.org';
+  const base = await listen(t, createSite(upstream, undefined, origin));
+  const admin = await fetch(base + '/admin', {redirect:'manual'});
+  assert.equal(admin.status, 302);
+  assert.equal(admin.headers.get('location'), origin + '/app?admin-login');
+  const app = await fetch(base + '/app?login');
+  assert.ok((await app.text()).includes('data-app-origin="' + origin + '"'));
+  assert.doesNotMatch(await (await fetch(base + '/demo')).text(), /data-app-origin/);
+  assert.throws(() => createSite(upstream, undefined, 'https://other.example.org/app'));
+});

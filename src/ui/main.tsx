@@ -26,7 +26,10 @@ const root = document.getElementById('overline-root');
 if (root) {
   const page = root.dataset.page ?? '';
   const app = <ErrorBoundary><Suspense fallback={<Loading />}><BrowserPage page={page} /></Suspense></ErrorBoundary>;
-  if (page === 'home') {
+  const appOrigin = document.body.dataset.appOrigin;
+  if (page === 'workspace' && appOrigin && location.origin !== appOrigin) {
+    location.replace(appOrigin + '/app' + location.search + location.hash);
+  } else if (page === 'home') {
     void import('./pages/Home').then(({ default: Home }) => {
       hydrateRoot(root, <Home />);
     });

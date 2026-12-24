@@ -7,15 +7,17 @@ const assets = fileURLToPath(new URL('../public/assets/', import.meta.url));
 const home = homeHtml();
 const docs = helpHtml('docs');
 const changelog = helpHtml('changelog');
-const workspace = appHtml('workspace');
 const demo = appHtml('demo');
 const admin = appHtml('admin');
 const visit = appHtml('visit');
 const policy = "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'";
 
-export function createSite(api = process.env.OVERLINE_API_ORIGIN) {
-  const forward = gateway(apiOrigin(api));
-  const app = express();
+export function createSite(api = process.env.OVERLINE_API_ORIGIN, app = express(), configuredOrigin = process.env.OVERLINE_APP_ORIGIN) {
+  const appOrigin = configuredOrigin ? apiOrigin(configuredOrigin) : null;
+  const workspace = appHtml('workspace', appOrigin ?? undefined);
+  const forward = !api && process.env.VERCEL_ENV === 'preview'
+    ? (_, res) => res.status(503).json({error: 'No preview API configured'})
+    : gateway(apiOrigin(api), appOrigin);
   app.disable('x-powered-by');
   app.use((req, res, next) => {
     res.set({

@@ -11,7 +11,7 @@ import { Status } from './pages/Status';
 type PageKind = 'home' | 'workspace' | 'demo' | 'admin' | 'visit';
 
 function documentPage(title: string, body: ReactNode, options: {
-  page?: PageKind; theme?: Theme; styles?: string[]; noindex?: boolean; guide?: boolean; status?: boolean;
+  page?: PageKind; theme?: Theme; styles?: string[]; noindex?: boolean; guide?: boolean; status?: boolean; appOrigin?: string;
 } = {}) {
   const theme = options.theme ?? 'graphite';
   const render = options.page === 'home' ? renderToString : renderToStaticMarkup;
@@ -31,7 +31,7 @@ function documentPage(title: string, body: ReactNode, options: {
         {options.status && <script src="/assets/status-history.js" defer />}
         {options.page && <script type="module" src="/assets/main.js" />}
       </head>
-      <body data-surface={options.status ? 'status' : options.guide ? 'guide' : options.page} className={options.guide ? 'guide' : options.page === 'admin' ? 'god' : undefined} data-demo={options.page === 'demo' ? '' : undefined}>
+      <body data-app-origin={options.appOrigin} data-surface={options.status ? 'status' : options.guide ? 'guide' : options.page} className={options.guide ? 'guide' : options.page === 'admin' ? 'god' : undefined} data-demo={options.page === 'demo' ? '' : undefined}>
         {body}
       </body>
     </html>,
@@ -44,10 +44,10 @@ export function homeHtml() {
     { page: 'home', styles: ['app', 'home'] });
 }
 
-export function appHtml(page: Exclude<PageKind, 'home'>) {
+export function appHtml(page: Exclude<PageKind, 'home'>, appOrigin?: string) {
   const title = page === 'admin' ? 'God Mode' : page === 'demo' ? 'Interactive demo' : 'Workspace';
   return documentPage(title + ' · ' + brandName, <div id="overline-root" data-page={page}><Loading /></div>,
-    { page, styles: ['app', 'workspace'], noindex: true });
+    { page, appOrigin, styles: ['app', 'workspace'], noindex: true });
 }
 
 export function helpHtml(page: 'docs' | 'changelog') {

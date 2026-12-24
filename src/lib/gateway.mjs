@@ -14,7 +14,7 @@ export function apiOrigin(value) {
 
 // Preserve browser origin, cookies and payload. Never forward arbitrary destinations
 // or follow redirects with a user's credentials.
-export function gateway(origin) {
+export function gateway(origin, appOrigin) {
   return async function forward(req, res, render) {
     const path = req.originalUrl;
     const target = new URL(origin + path);
@@ -38,6 +38,9 @@ export function gateway(origin) {
     res.status(response.status);
     for (const key of ['content-type','location','www-authenticate','x-visit-ended','retry-after']) {
       if (response.headers.has(key)) res.set(key, response.headers.get(key));
+    }
+    if (appOrigin && response.status === 302 && response.headers.get('location') === '/app?admin-login') {
+      res.set('Location', appOrigin + '/app?admin-login');
     }
     for (const cookie of response.headers.getSetCookie()) res.append('Set-Cookie', cookie);
     if (!response.body) return res.end();

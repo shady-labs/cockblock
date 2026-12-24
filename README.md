@@ -1,6 +1,6 @@
 # Down Bad web
 
-The web application for Down Bad monitoring, incidents, private infrastructure and public status pages. This private repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and Linux agent](https://github.com/shady-labs/cockblock-api) run separately.
+The web application for Down Bad monitoring, incidents, private infrastructure and public status pages. This public repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and Linux agent](https://github.com/shady-labs/cockblock-api) run separately.
 
 ## Run locally
 
@@ -17,7 +17,7 @@ Visit [the homepage](http://localhost:3000/), [interactive demo](http://localhos
 
 For real sessions start the API with PostgreSQL on port 4388. Open [the dashboard](http://localhost:3000/app). Set `OVERLINE_API_ORIGIN` on the web server to override the default `http://127.0.0.1:4388`. When using a local file, copy `.env.example` to `.env.local` and run `npm run build` followed by `node --env-file=.env.local src/index.mjs`. Configure the API to trust the exact browser origin. Never place credentials in the API origin or browser bundle.
 
-## Source map
+## Repository structure
 
 | Path | Responsibility |
 | --- | --- |
@@ -28,6 +28,7 @@ For real sessions start the API with PostgreSQL on port 4388. Open [the dashboar
 | `src/ui/styles` and `src/ui/assets` | Shared CSS, theme tokens, brand, and font source |
 | `src/ui/main.tsx` and `src/ui/render.tsx` | Browser route entry and React server rendering |
 | `src/site.mjs` and `src/lib/gateway.mjs` | Express routes and same-origin API forwarding |
+| `deploy/pilot/config.json` | Stable pilot hostname routing rules |
 
 Read [SKILLS.md](SKILLS.md) for rendering, state, build, and verification conventions. The build generates browser assets in `public/assets` and the server renderer in `dist`.
 
