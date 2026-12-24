@@ -1,6 +1,6 @@
 # Releasing Overline web
 
-Vercel builds `master` pushes and merges for production in `team-shady/cockblock`. Other branches get preview URLs. Keep `OVERLINE_WEB_CD` unset to avoid duplicate releases. GitHub Actions checks run independently and do not gate native builds. Set the preview API origin to an isolated API before testing the gateway.
+The personal Vercel project at https://overline-pilot.vercel.app remains the live combined deployment. Keep its hostname, passkey origin and single scheduler intact. Both split projects passed native production and preview build checks before their Git connections were disconnected. Pushes to this repository currently leave the pilot unchanged. Keep `OVERLINE_WEB_CD` unset and keep live credentials out of previews. Never deploy this repository alone over the combined pilot.
 
 ## Alternative release through GitHub Actions
 
