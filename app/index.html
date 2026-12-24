@@ -1,10 +1,10 @@
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light dark">
   <title>Overline · Workspace</title>
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/app/app.css">
@@ -14,7 +14,10 @@
   <div id="loading" class="loading" role="status"><span class="brand-mark" aria-hidden="true"></span>Loading Overline…</div>
   <main class="auth-layout" id="auth" hidden>
     <section class="auth-brand">
-      <a class="brand" href="/app"><span class="brand-mark" aria-hidden="true"></span>Overline</a>
+      <div class="auth-heading">
+        <a class="brand" href="/app"><span class="brand-mark" aria-hidden="true"></span>Overline</a>
+        <button class="button secondary" type="button" data-theme-toggle>Use graphite theme</button>
+      </div>
       <div class="auth-copy">
         <h1>Know when your services need you.</h1>
         <p>Monitor endpoints and get alerts, or keep people informed with a standalone status page.</p>
@@ -66,6 +69,7 @@
         <details id="workspace-actions" class="workspace-actions">
           <summary class="icon-button" aria-label="Workspace actions">⋯</summary>
           <div class="workspace-actions-panel">
+            <button type="button" data-theme-toggle>Use graphite theme</button>
             <button type="button" data-action="link">Link a workspace</button>
             <button type="button" id="signout">Sign out</button>
           </div>

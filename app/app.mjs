@@ -4,6 +4,41 @@ const view = byId('view');
 const dialog = byId('dialog');
 const dialogBody = byId('dialog-body');
 const workspaceActions = byId('workspace-actions');
+const themeButtons = document.querySelectorAll('[data-theme-toggle]');
+const themeKey = 'overline.theme';
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  for (const button of themeButtons) {
+    button.textContent = theme === 'light' ? 'Use graphite theme' : 'Use light theme';
+  }
+}
+
+function savedTheme() {
+  try {
+    return localStorage.getItem(themeKey) === 'graphite' ? 'graphite' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
+applyTheme(savedTheme());
+for (const button of themeButtons) {
+  button.addEventListener('click', () => {
+    const theme = document.documentElement.dataset.theme === 'light' ? 'graphite' : 'light';
+    applyTheme(theme);
+    if (workspaceActions.open) {
+      workspaceActions.open = false;
+      workspaceActions.querySelector('summary').focus();
+    }
+    try {
+      localStorage.setItem(themeKey, theme);
+    } catch {
+      // The current page can still switch themes when storage is disabled.
+    }
+  });
+}
+
 const views = { monitors: 'Monitors', alerts: 'Alerts', status: 'Status Pages' };
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const componentStates = { operational: 'Operational', degraded: 'Degraded', down: 'Down', maintenance: 'Under maintenance' };

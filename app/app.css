@@ -66,6 +66,8 @@ p { line-height: 1.55; }
 
 /* Passkey entry */
 
+.auth-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+
 .auth-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(24rem, 1fr);
@@ -620,6 +622,41 @@ body:has(dialog[open]) .shell .button.primary {
   .main-content .button.secondary { backdrop-filter: blur(.625rem); }
   dialog::backdrop { backdrop-filter: blur(.375rem); }
 }
+
+/* Light workspace */
+
+[data-theme="light"] .shell::before, [data-theme="light"] .auth-brand::before { display: none; }
+[data-theme="light"] .auth-brand { background: var(--surface); }
+[data-theme="light"] .auth-signal {
+  border-color: var(--action-fill);
+  background: radial-gradient(ellipse at 47% 0%, #ffdc3566, transparent 65%);
+  box-shadow: 0 -1rem 4rem #ffd43425;
+}
+[data-theme="light"] .page-title h1, [data-theme="light"] .auth-copy h1 {
+  color: black;
+  font-weight: 780;
+}
+[data-theme="light"] .page-title h1::after {
+  content: "";
+  display: inline-block;
+  width: .21em;
+  height: .21em;
+  margin-left: .06em;
+  border-radius: 50%;
+  background: var(--action-fill);
+}
+[data-theme="light"] .workspace-nav a[aria-current="page"] {
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: 0 2px 4px #00000008;
+}
+[data-theme="light"] .workspace-nav a[aria-current="page"] .nav-glyph { color: currentColor; }
+[data-theme="light"] .stats { background: var(--surface); }
+[data-theme="light"] .stat[data-tone="attention"] strong { color: var(--amber); }
+[data-theme="light"] .stat[data-tone="good"] strong { color: var(--green); }
+[data-theme="light"] th { background: var(--surface); }
+[data-theme="light"] dialog { box-shadow: 0 1.25rem 4rem #0002; }
+[data-theme="light"] dialog::backdrop { background: #16162040; }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .workspace-rail, .workspace-actions-panel, dialog { background: var(--glass); backdrop-filter: none; }
