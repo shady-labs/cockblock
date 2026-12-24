@@ -19,10 +19,14 @@ Start with the problem a visitor or operator has. This is a working list, not a 
 
 ## Operator tools
 
+- **Network capacity.** Allow a per-interface speed limit so operators can distinguish high traffic from saturation. Keep unknown capacity neutral.
+
 - **Agent diagnostics.** Show the last successful report, installed version and actionable steps for missing Docker access or delayed private checks.
 - **API and MCP access.** Start with workspace-scoped, revocable read access for listing monitors and incidents. Require explicit permissions and audit entries before adding writes.
 
 ## Shipped
+
+- Health colors for each sample, a threshold key and a simulated CPU spike in the demo.
 
 - Shared the original 24-sample Infrastructure block style across the site. See the [console guide](README.md#infrastructure-console).
 

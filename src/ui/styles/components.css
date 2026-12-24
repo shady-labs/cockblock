@@ -87,15 +87,25 @@
   :root { --fast: 0ms; }
 }
 
-/* Shared segmented graphs. Outages keep their warning colors on the latest sample. */
+/* Scope health colors to plots so they never override buttons or status pills. */
+[data-tone="healthy"] { --plot: #ffd737; --plot-ink: #ffd737; }
+[data-tone="degraded"] { --plot: #b58aff; --plot-ink: #b58aff; }
+[data-tone="down"] { --plot: #ff6565; --plot-ink: #ff8080; }
+[data-tone="neutral"] { --plot: var(--signal-idle); --plot-ink: var(--muted); }
+[data-theme="light"] [data-tone="healthy"] { --plot-ink: #755600; }
+[data-theme="light"] [data-tone="degraded"] { --plot-ink: #6439a0; }
+[data-theme="light"] [data-tone="down"] { --plot-ink: #a02525; }
+
 .block-graph { display: block; width: 100%; }
 .block-graph .block-idle { fill: var(--surface); }
-.block-graph .block-lit { fill: var(--console-purple); }
-.block-graph .is-latest .block-lit,
-.metric-tile:nth-child(even) .block-graph .block-lit,
-.meter:nth-child(even) .block-graph .block-lit { fill: var(--action-fill); }
-.block-graph [data-tone="degraded"] .block-lit { fill: var(--signal-degraded); }
-.block-graph [data-tone="down"] .block-lit { fill: var(--signal-down); }
+.block-graph .block-lit { fill: var(--plot); }
+[data-theme="light"] .block-graph .block-lit {
+  stroke: var(--plot-ink);
+  stroke-width: .55;
+  vector-effect: non-scaling-stroke;
+}
+.block-graph [data-tone="down"] .block-lit,
+.metric-line [data-tone="down"] { filter: drop-shadow(0 0 2px #ff656544); }
 @media (prefers-reduced-motion: no-preference) {
   .block-graph .drop .block-lit { animation: pixel-drop 360ms steps(4, end) both; }
 }

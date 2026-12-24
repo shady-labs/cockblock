@@ -1,6 +1,11 @@
 # Changelog
 
-## Shared block graphs
+## Health colors
+
+- Yellow means normal, purple means warning and coral marks critical readings. The newest stack keeps its color in both themes. Critical readings have a subtle glow.
+- Blocks and Line share CPU, RAM and disk thresholds of 70% and 90%. Throughput is neutral. Monitor and public charts reflect check outcomes.
+
+## Shared block graphs · PR #9
 
 - Infrastructure defaults to 24 samples with a yellow newest stack, purple CPU and disk history and yellow memory and network history. Time filters remain below the graphs.
 - Monitor results, public uptime, homepage previews and sign-in artwork share the same block design. Warning colors distinguish failures.

@@ -28,7 +28,7 @@ function History({ item, today }: { item: Service; today: number }) {
       <BlockGraph columns={values.map(value => ({
         // Keep small interruptions visible and leave unmeasured days blank.
         level: value == null ? null : value === 100 ? 10 : Math.max(1, 10 - Math.ceil(10 * Math.sqrt(1 - value / 100))),
-        tone: value === 0 ? 'down' : value != null && value < 100 ? 'degraded' : undefined,
+        tone: value === 0 ? 'down' : value != null && value < 100 ? 'degraded' : 'healthy',
       }))} />
       {days.map((day, index) => <i key={day} data-info={dateLabel.format(day * dayMs) + ' UTC · ' +
         (values[index] == null ? 'No checks' : percentage(values[index]) + ' uptime')} />)}

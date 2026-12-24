@@ -19,8 +19,14 @@ test('telemetry defaults to 24 ten-block stacks with the final sample highlighte
   assert.equal(html.match(/viewBox="0 0 192 50"/g).length, 4);
   assert.equal(html.match(/class="block-idle"/g).length, 96);
   assert.equal(html.match(/24 samples/g).length, 4);
-  const latest = [...html.matchAll(/<g transform="translate\(184 0\)" class="is-latest drop">(.*?)<\/g>/g)];
+  const latest = [...html.matchAll(/<g transform="translate\(184 0\)" class="is-latest drop" data-tone="[^"]+">(.*?)<\/g>/g)];
   assert.deepEqual(latest.map(([,group]) => (group.match(/h6v4/g) ?? []).length - 10), [4,0,10,10]);
+  const values = [0, 69.9, 70, 89.9, 90, 100];
+  const thresholds = values.map((cpu, time) => ({...sample, cpu, memoryUsed:cpu, diskUsed:cpu, time}));
+  const mixed = renderToStaticMarkup(createElement(ServerMetrics, {sample:thresholds.at(-1), history:thresholds, live:true}));
+  const tones = [...mixed.matchAll(/<g [^>]*data-tone="([^"]+)"/g)].map(match => match[1]);
+  const expected = ['healthy','healthy','degraded','degraded','down','down'];
+  assert.deepEqual(tones, [...expected, ...expected, ...expected, ...values.map(() => 'neutral')]);
   const sparse = renderToStaticMarkup(createElement(ServerMetrics, {sample, history:[sample], live:false}));
   assert.equal(sparse.match(/class="is-latest"/g).length, 4);
   assert.doesNotMatch(sparse, /is-latest drop/);

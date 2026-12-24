@@ -36,7 +36,7 @@ export default function Auth({ request, complete, initialLogin, admin, error }: 
         <p>Monitor endpoints and get alerts, or keep people informed with a standalone status page.</p></div>
       <div className="auth-signal" aria-hidden="true">
         <BlockGraph columns={[6,7,6,7,8,6,6,7,8,7,4,2,1,2,3,6,8,7,6,7,7,8,7,7].map(level => ({
-          level, tone: level < 5 ? 'down' : undefined,
+          level, tone: level < 3 ? 'down' : level < 5 ? 'degraded' : 'healthy',
         }))} />
       </div>
     </section>

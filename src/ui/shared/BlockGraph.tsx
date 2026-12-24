@@ -1,7 +1,14 @@
+export type GraphTone = 'healthy' | 'degraded' | 'down' | 'neutral';
+
+export function usageTone(percent: number): GraphTone {
+  if (!Number.isFinite(percent) || percent < 0) return 'neutral';
+  return percent >= 90 ? 'down' : percent >= 70 ? 'degraded' : 'healthy';
+}
+
 type Column = {
   level: number | null;
   title?: string;
-  tone?: 'down' | 'degraded';
+  tone: GraphTone;
   key?: string | number;
 };
 

@@ -25,7 +25,11 @@ In **Infrastructure → Add server**, choose the target OS. Windows uses PowerSh
 
 [Light setup preview](docs/agent/light.png) · [Graphite setup preview](docs/agent/graphite.png)
 
-Select a server from the tabs in **Infrastructure**. The visible dashboard checks for new agent reports every five seconds. The agent normally sends one report every 30 seconds. The default **Blocks** view shows up to 24 reports, one stack per report. The newest stack is yellow. Hover to inspect the timestamp and value. Choose **Line** for a continuous plot or use the controls below the graphs for a **1**, **5** or **10 minute** window ending at the last report.
+Select a server from the tabs in **Infrastructure**. The visible dashboard checks for new agent reports every five seconds. The agent normally sends one report every 30 seconds. The default **Blocks** view shows up to 24 reports, one stack per report. Each stack keeps its health color, including the newest reading. Hover to inspect the timestamp and value. Choose **Line** for a continuous plot or use the controls below the graphs for a **1**, **5** or **10 minute** window ending at the last report.
+
+CPU, memory and disk appear yellow below 70%, purple from 70% to under 90%, and coral from 90% up. These visual thresholds leave alert settings unchanged. Network traffic stays gray because the agent reports throughput without a capacity limit.
+
+Monitor checks use yellow for healthy, purple for degraded and coral for failed. On public pages those colors mean all, some or none of the day’s completed checks passed, respectively. Days without checks stay blank.
 
 [Light graphs](docs/telemetry/light.png) · [Graphite graphs](docs/telemetry/graphite.png)
 
@@ -70,7 +74,7 @@ Deleting a manual component removes it from the page and keeps past incident upd
 - Add a webhook in **Alerts** for outage, recovery, or both. Test it from the dashboard and inspect **Recent deliveries**. Webhook receivers can deduplicate using the `X-Overline-Delivery` header.
 - Enable **Show on the public status page** on a monitor to add it alongside manual components. Its state follows the checks, and its automatic incidents follow the worker’s outage and recovery transitions.
 
-Published monitors show uptime based on completed check samples over the last 90 days. The public charts show today and the previous 89 UTC calendar days. Hover, tap, or use the arrow keys to inspect a day. Gaps indicate no completed checks. The stacks use a square-root scale for downtime to make brief interruptions visible. A red bottom block marks a fully unavailable day. Inspect a stack for the exact percentage. The overall percentage uses the rolling 90-day sample count. Available API settings also include probe timeout and a slow-response threshold. Checks that fail count against uptime even before the incident threshold is reached.
+Published monitors show uptime based on completed check samples over the last 90 days. The public charts show today and the previous 89 UTC calendar days. Hover, tap, or use the arrow keys to inspect a day. Gaps indicate no completed checks. The stacks use a square-root scale for downtime to make brief interruptions visible. A coral bottom block marks a fully unavailable day. Inspect a stack for the exact percentage. The overall percentage uses the rolling 90-day sample count. Available API settings also include probe timeout and a slow-response threshold. Checks that fail count against uptime even before the incident threshold is reached.
 
 
 ## Pull request workflow

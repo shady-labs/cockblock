@@ -55,8 +55,11 @@ export function createDemo(initialOutage = false) {
     });
     if(server.history.length>60)server.history.shift();
   }
+  // A past burst in the simulated history shows warning, critical and recovery colors.
+  const burst = [72, 81, 94, 91, 79, 70];
   for(let n=59;n>=0;n--) {
     servers.forEach((s,i)=>sample(s,i,start-n*30000));
+    if(n<=16 && n>16-burst.length) primary.history.at(-1).cpu=burst[16-n];
     if(n<20) monitors.forEach((m,i)=>check(m,i,start-n*120000, i===0 && (n===12 || n===13)));
   }
   function deliver(h,event,detail) {

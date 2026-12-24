@@ -1,4 +1,4 @@
-import { BlockGraph } from '../shared/BlockGraph';
+import { BlockGraph, usageTone } from '../shared/BlockGraph';
 import { useEffect, useState } from 'react';
 import { usePreferences } from '../shared/preferences';
 
@@ -48,7 +48,7 @@ export function Preview() {
       <div className="readout"><div>GET /health <span id="code">{failed ? '503 unavailable' : '200 OK'}</span></div><strong id="latency">{last.ms} ms</strong></div>
       <div className="graph" aria-hidden="true">
         <BlockGraph columns={samples.map(sample => ({
-          level: sample.ms / scale * 10, tone: sample.failed ? 'down' : undefined,
+          level: sample.ms / scale * 10, tone: sample.failed ? 'down' : 'healthy',
         }))} />
       </div>
       <div className="scale"><span>Last 60 checks</span><span>Simulated</span></div>
@@ -75,15 +75,16 @@ export function Preview() {
 export function FeatureTrace() {
   return <BlockGraph columns={Array.from({ length: 24 }, (_, index) => {
     const down = index === 7 || index === 8 || index === 16;
-    return { level: down ? 1 : 10, tone: down ? 'down' : undefined };
+    return { level: down ? 1 : 10, tone: down ? 'down' : 'healthy' };
   })} />;
 }
 
 export function ResourceMeters() {
   return <div className="illustration" id="meters">{([['CPU', 32], ['Memory', 66], ['Disk', 48]] as const).map(([name, value]) =>
     <div className="meter" key={name}><b>{name}</b>
-      <BlockGraph columns={Array.from({ length: 24 }, (_, index) => ({
-        level: value / 10 + (name === 'Disk' ? 0 : Math.sin((index - 23) * .6)),
-      }))} />{value}%
+      <BlockGraph columns={Array.from({ length: 24 }, (_, index) => {
+        const percent = value + (name === 'Disk' ? 0 : 10 * Math.sin((index - 23) * .6));
+        return { level: percent / 10, tone: usageTone(percent) };
+      })} />{value}%
     </div>)}</div>;
 }

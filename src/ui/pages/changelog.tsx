@@ -3,7 +3,7 @@ export function Changelog() {
 <p>{"What’s new in Down Bad"}</p>
 <section>
 <h2>Stacked graphs</h2>
-<p>Infrastructure opens with the last 24 samples. The newest stack turns yellow. Monitor history and public uptime use the same blocks, with warning colors for interruptions.</p>
+<p>Infrastructure opens with the last 24 samples. Each stack keeps its health color. Yellow means normal, purple means warning and coral means critical. Network rates stay gray. Monitor history and public uptime use the same blocks, with warning colors for interruptions.</p>
 </section>
 <section>
 <h2>Public incident timelines</h2>
