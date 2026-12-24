@@ -134,13 +134,9 @@
 .metric-tile header strong { color: var(--console-purple); font-size: clamp(1.1rem, 3vw, 1.6rem); }
 .metric-tile footer { font-size: .72rem; color: var(--muted); }
 .metric-plot { display: block; width: 100%; height: 6rem; margin: .65rem 0; }
-.block-idle { fill: var(--surface); }
-.block-lit { fill: var(--console-purple); }
-.metric-tile:nth-child(even) .block-lit, .metric-blocks.is-latest .block-lit { fill: var(--action-fill); }
-.metric-line polyline { fill: none; stroke: var(--console-purple); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.metric-blocks.is-latest .block-lit { animation: pixel-drop 360ms steps(4, end) both; transform-box: fill-box; transform-origin: bottom; }
-@keyframes pixel-drop { from { opacity: .45; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .metric-blocks.is-latest .block-lit { animation: none; } }
+.metric-gridlines { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.metric-bar, .metric-point { fill: var(--console-purple); }
+.metric-series { fill: none; stroke: var(--console-purple); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .service-stack details { border: 1px solid var(--line); background: var(--panel); margin-top: .5rem; }
 .service-stack summary { padding: .8rem; }
 .service-stack summary span { margin-inline-start: .75rem; color: var(--muted); font-size: .75rem; }
@@ -168,12 +164,3 @@
 .react-dashboard .data-table tbody tr:hover { background: var(--console-purple-panel); }
 .react-dashboard .incident-entry { border-inline-start: 2px solid var(--console-purple); }
 .telemetry-window { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .85rem; margin-top: .75rem; }
-.metric-cursor-divider { stroke: var(--line-strong); stroke-dasharray: 2 2; }
-.metric-readout .block-lit { fill: var(--action-fill); }
-.metric-line circle { fill: var(--action-fill); }
-.metric-readout.is-live .block-lit { animation: live-block-drop 1s steps(5, end) infinite; }
-@keyframes live-block-drop {
-  0% { opacity: .35; transform: translateY(-7px); }
-  45%, 100% { opacity: 1; transform: translateY(0); }
-}
-@media (prefers-reduced-motion: reduce) { .metric-readout.is-live .block-lit { animation: none; } }

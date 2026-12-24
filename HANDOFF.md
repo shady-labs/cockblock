@@ -6,7 +6,12 @@ Follow the [pull request workflow](README.md#pull-request-workflow) for every ch
 
 Check the preview at /demo. After merge, verify the production homepage and demo through the pilot hostname. Confirm the live deployment matches the merge commit. GitHub deletes eligible same-repository source branches automatically. After merge, switch to `master`, pull with `--ff-only` and prune stale remote references with `git fetch --prune`.
 
-## Live telemetry and dashboard theme · local
+## Steady infrastructure charts · local
+
+- Replaced segmented blocks and the animated latest-value column with solid, evenly spaced report bars. Both styles use the selected window ending at the latest agent timestamp, so repeated reads do not move the plot. The five-minute window is the default.
+- Infrastructure checks for new data quietly every five seconds when visible. The latest reading remains in the card header. Verified the build, seven Node tests, and Chrome checks for uneven timestamps, stable polling, time windows, line mode, and a newly received sample.
+
+## Live telemetry and dashboard theme · superseded chart behavior
 
 - Infrastructure polls `/app/api/servers` once per second while the tab is visible. Requests do not overlap, and navigation aborts an in-flight request. The agent retains its ordinary 30-second reporting interval.
 - Charts support one-, five-, and ten-minute windows based on actual sample timestamps. Blocks mode animates a separate latest-value column once a second between reports. Reduced-motion preferences disable the effect. Line mode shows the real samples.
