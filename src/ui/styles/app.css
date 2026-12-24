@@ -1,5 +1,6 @@
 /* Preserve cascade order across shared and feature styles. */
 @import './app/base.css';
+@import './app/loader.css';
 @import './app/auth.css';
 @import './app/actions.css';
 @import './app/layout.css';

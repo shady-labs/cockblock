@@ -60,7 +60,7 @@ export default function Monitors({ api, demo, pilot, revision, command, consumeC
       <button className="button primary" onClick={() => setMode({ kind: 'new' })}>New monitor</button>
     </Heading>
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
-    {!data && !error && <Loading label="Loading monitors…" />}
+    {!data && !error && <Loading inline label="Loading monitors…" />}
     {data && <Table title="Check activity" columns={['Monitor', 'Recent checks', 'Status', 'Schedule', 'Actions']} rows={monitors.map(item => ({
       id: item.id, cells: [
         <><strong>{item.name}</strong><small>{item.target ?? 'Scheduled job'}</small><small>{monitorTypes[item.type]} · {demo ? (item.published ? 'In demo preview' : 'Off demo preview') : visibilityLabel(item)}</small></>,

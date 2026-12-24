@@ -6,7 +6,7 @@ import { systems } from './installation';
 import { useCallback, useState } from 'react';
 import type { ServerSample, MetricHistory } from '../shared/contracts';
 import type { Request } from '../shared/http';
-import { Pill, Table } from '../shared/components';
+import { Loading, Pill, Table } from '../shared/components';
 
 const ratio = (used:number,total:number) => total>0 ? 100*used/total : 0;
 const bytes=(n:number)=>new Intl.NumberFormat(undefined,{style:'unit',unit:'gigabyte',maximumFractionDigits:1}).format(n/1e9);
@@ -70,7 +70,7 @@ export function ServerMetrics({ sample,history,live,api,server }: {
       <small className="hint">{live?'Latest on the right':'Stale · last report shown'} · {span==='Live'?'Last 24 reports':'Averages colored by peak usage'}</small>
     </div>
     {error && <p role="alert">History refresh failed. Retrying in 30 seconds.</p>}
-    {waiting ? !error && <p>Loading history…</p> : <div className="telemetry-grid">
+    {waiting ? !error && <Loading inline label="Loading history…" /> : <div className="telemetry-grid">
       {['CPU','Memory','Disk','Network in','Network out'].map((title,k)=>{
         const format=(n:number)=>k<3?Math.round(n*10)/10+'%':Math.round(n*10)/10+' kB/s';
         const tone=(n:number)=>k<3?usageTone(n):'neutral';

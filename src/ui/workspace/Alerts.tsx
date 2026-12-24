@@ -75,7 +75,7 @@ export default function Alerts({ api, demo, revision, command, consumeCommand }:
     {notice && <p role="status">{notice}</p>}
     {failure && <p role="alert">{failure}</p>}
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
-    {!data && !error && <Loading label="Loading alerts…" />}
+    {!data && !error && <Loading inline label="Loading alerts…" />}
     {data && <>
       <Table title="Alert rules" columns={['Rule', 'Source', 'Events', 'State', 'Actions']} rows={data.rules.map(rule => ({
         id: rule.id, cells: [rule.name, rule.event === 'infrastructure' ? 'All servers' : data.monitors.find(item => item.id === rule.monitor)?.name ?? 'All monitors',

@@ -137,7 +137,7 @@ function WorkspaceLayout({ account, request, demo, visit, reload }: {
       </section>}
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
-      <Suspense fallback={<Loading />}><Page key={account.workspace.slug + ':' + section}
+      <Suspense fallback={<Loading inline />}><Page key={account.workspace.slug + ':' + section}
         command={command?.section === section ? command.action : undefined} consumeCommand={consumeCommand}
         api={api} demo={Boolean(demo)} pilot={Boolean(account.workspace.pilot)} revision={revision} /></Suspense>
     </main>

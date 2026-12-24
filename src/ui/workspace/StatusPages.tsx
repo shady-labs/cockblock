@@ -34,7 +34,7 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
   }, [data, command, consumeCommand]);
   const close = () => setMode(undefined);
   const done = () => { close(); refresh(); };
-  if (!data) return error ? <p role="alert">{error} <button onClick={refresh}>Retry</button></p> : <Loading label="Loading status page…" />;
+  if (!data) return error ? <p role="alert">{error} <button onClick={refresh}>Retry</button></p> : <Loading inline label="Loading status page…" />;
   const { page, services, incidents } = data;
   return <>
     <Heading title="Status Pages" description="Publish component status and keep visitors informed during incidents.">

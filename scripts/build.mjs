@@ -25,7 +25,7 @@ await Promise.all([
     format: 'esm',
     minify: true,
     external: ['/assets/down-bad.svg'],
-    loader: { '.woff2': 'file', '.svg': 'copy', '.txt': 'copy' },
+    loader: { '.png': 'file', '.woff2': 'file', '.svg': 'copy', '.txt': 'copy' },
     assetNames: '[name]-[hash]',
     chunkNames: 'chunks/[name]-[hash]',
     define: { 'process.env.NODE_ENV': '"production"' },
