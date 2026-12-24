@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-test('telemetry defaults to ten-block stacks and an independent latest reading', async t => {
+test('telemetry defaults to 24 ten-block stacks with the final sample highlighted once', async t => {
   const outfile = 'dist/telemetry-test-' + process.pid + '.mjs';
   await build({
     entryPoints: ['src/ui/workspace/ServerMetrics.tsx'], bundle: true, outfile,
@@ -14,20 +14,14 @@ test('telemetry defaults to ten-block stacks and an independent latest reading',
   t.after(() => unlink(outfile));
   const { ServerMetrics } = await import('../' + outfile);
   const sample = {time: 400000, cpu: 37, memory: 100, memoryUsed: 0, disk: 100, diskUsed: 100, rx: 1000, tx: 0, uptime: 120};
-  const history = [99999, 100000, 380000, 400000].map(time => ({...sample, time}));
+  const history = Array.from({ length: 30 }, (_, i) => ({ ...sample, time: sample.time - (29 - i) * 30000 }));
   const html = renderToStaticMarkup(createElement(ServerMetrics, {sample, history, live: true}));
-  assert.equal(html.match(/class="metric-blocks"/g).length, 12);
-  // Three reports must cover the entire 200-unit history, even in sparse windows.
-  const stacks = [...html.matchAll(/<g class="metric-blocks">(.*?)<\/g>/g)].slice(0, 3);
-  const tiles = stacks.flatMap(([,group]) => [...group.matchAll(/<rect x="([^"]+)" y="45" width="([^"]+)"/g)]);
-  let edge = 0;
-  for (const [,left,width] of tiles) {
-    assert.ok(Math.abs(Number(left) - edge) < 0.001);
-    edge += Number(width);
-  }
-  assert.ok(Math.abs(edge - 200) < 0.001);
-  const latest = [...html.matchAll(/<g class="metric-blocks metric-readout is-live">(.*?)<\/g>/g)];
-  for (const [,group] of latest) assert.match(group, /<rect x="200"/);
-  assert.deepEqual(latest.map(([,group]) => group.match(/<rect /g).length), [10,10,10,10]);
-  assert.deepEqual(latest.map(([,group]) => (group.match(/block-lit/g) ?? []).length), [4,0,10,10]);
+  assert.equal(html.match(/viewBox="0 0 192 50"/g).length, 4);
+  assert.equal(html.match(/class="block-idle"/g).length, 96);
+  assert.equal(html.match(/24 samples/g).length, 4);
+  const latest = [...html.matchAll(/<g transform="translate\(184 0\)" class="is-latest drop">(.*?)<\/g>/g)];
+  assert.deepEqual(latest.map(([,group]) => (group.match(/h6v4/g) ?? []).length - 10), [4,0,10,10]);
+  const sparse = renderToStaticMarkup(createElement(ServerMetrics, {sample, history:[sample], live:false}));
+  assert.equal(sparse.match(/class="is-latest"/g).length, 4);
+  assert.doesNotMatch(sparse, /is-latest drop/);
 });

@@ -1,3 +1,4 @@
+import { BlockGraph } from '../shared/BlockGraph';
 import { Input } from '../shared/controls';
 import { useState } from 'react';
 import { ActionForm, Brand } from '../shared/components';
@@ -34,11 +35,9 @@ export default function Auth({ request, complete, initialLogin, admin, error }: 
       <div className="auth-copy"><h1>Know when things go down bad.</h1>
         <p>Monitor endpoints and get alerts, or keep people informed with a standalone status page.</p></div>
       <div className="auth-signal" aria-hidden="true">
-        <svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMid meet">
-          <path className="auth-trace-ok" d="M0 42h24v-8h24v8h24v-16h24v16h24" />
-          <path className="auth-trace-down" d="M120 42h24v60h24v-12h24v12h24v-68h24" />
-          <path className="auth-trace-ok" d="M240 34h24v8h24v-8h24v8h48" />
-        </svg>
+        <BlockGraph columns={[6,7,6,7,8,6,6,7,8,7,4,2,1,2,3,6,8,7,6,7,7,8,7,7].map(level => ({
+          level, tone: level < 5 ? 'down' : undefined,
+        }))} />
       </div>
     </section>
     <section className="auth-content"><div className="auth-card">

@@ -1,3 +1,4 @@
+import { BlockGraph } from '../shared/BlockGraph';
 import type { StatusSnapshot, Service, Incident } from '../shared/contracts';
 import { stateNames } from '../shared/components';
 
@@ -19,22 +20,16 @@ function percentage(value: number) {
   return value === 100 ? '100%' : value > 99.995 ? '>99.99%' : value.toFixed(2) + '%';
 }
 
-function coordinates(values: (number | undefined)[]) {
-  return values.reduce((path, value, index) => {
-    if (value == null) return path;
-    const x = index * 10;
-    const y = Math.round(10 + 34 * Math.sqrt(1 - value / 100));
-    const step = values[index - 1] == null ? 'M' + x + ',' + y : 'V' + y;
-    return path + step + 'H' + (x + 10);
-  }, '');
-}
-
 function History({ item, today }: { item: Service; today: number }) {
   const days = Array.from({ length: 90 }, (_, index) => today - 89 + index);
   const values = days.map(day => item.daily?.[day]);
   return <>
     <div className="history" aria-label={item.name + ' daily uptime'}>
-      <svg aria-hidden="true" viewBox="0 0 900 54" preserveAspectRatio="none"><path className="trace" d={coordinates(values)} /></svg>
+      <BlockGraph columns={values.map(value => ({
+        // Keep small interruptions visible and leave unmeasured days blank.
+        level: value == null ? null : value === 100 ? 10 : Math.max(1, 10 - Math.ceil(10 * Math.sqrt(1 - value / 100))),
+        tone: value === 0 ? 'down' : value != null && value < 100 ? 'degraded' : undefined,
+      }))} />
       {days.map((day, index) => <i key={day} data-info={dateLabel.format(day * dayMs) + ' UTC · ' +
         (values[index] == null ? 'No checks' : percentage(values[index]) + ' uptime')} />)}
       <span hidden aria-hidden="true" />

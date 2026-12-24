@@ -86,3 +86,20 @@
 @media (prefers-reduced-motion: reduce) {
   :root { --fast: 0ms; }
 }
+
+/* Shared segmented graphs. Outages keep their warning colors on the latest sample. */
+.block-graph { display: block; width: 100%; }
+.block-graph .block-idle { fill: var(--surface); }
+.block-graph .block-lit { fill: var(--console-purple); }
+.block-graph .is-latest .block-lit,
+.metric-tile:nth-child(even) .block-graph .block-lit,
+.meter:nth-child(even) .block-graph .block-lit { fill: var(--action-fill); }
+.block-graph [data-tone="degraded"] .block-lit { fill: var(--signal-degraded); }
+.block-graph [data-tone="down"] .block-lit { fill: var(--signal-down); }
+@media (prefers-reduced-motion: no-preference) {
+  .block-graph .drop .block-lit { animation: pixel-drop 360ms steps(4, end) both; }
+}
+@keyframes pixel-drop {
+  from { opacity: .45; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}

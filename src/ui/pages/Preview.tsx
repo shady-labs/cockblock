@@ -1,3 +1,4 @@
+import { BlockGraph } from '../shared/BlockGraph';
 import { useEffect, useState } from 'react';
 import { usePreferences } from '../shared/preferences';
 
@@ -45,9 +46,11 @@ export function Preview() {
         <button aria-pressed={theme === 'graphite'} onClick={() => setTheme('graphite')}>Graphite</button>
       </div></div>
       <div className="readout"><div>GET /health <span id="code">{failed ? '503 unavailable' : '200 OK'}</span></div><strong id="latency">{last.ms} ms</strong></div>
-      <div className="graph" aria-hidden="true"><svg viewBox="0 0 600 128" preserveAspectRatio="none">
-        {samples.map((sample, index) => <path key={index} className={sample.failed ? 'failed' : 'pass'} d={`M${index * 10 + 5} 128v-${Math.min(126, Math.max(6, Math.round(sample.ms / scale * 21) * 6))}`} />)}
-      </svg></div>
+      <div className="graph" aria-hidden="true">
+        <BlockGraph columns={samples.map(sample => ({
+          level: sample.ms / scale * 10, tone: sample.failed ? 'down' : undefined,
+        }))} />
+      </div>
       <div className="scale"><span>Last 60 checks</span><span>Simulated</span></div>
       <nav aria-label="Preview sections">{(Object.keys(labels) as Section[]).map(key =>
         <button key={key} aria-pressed={section === key} onClick={() => setSection(key)}>{labels[key]}</button>)}</nav>
@@ -70,15 +73,17 @@ export function Preview() {
 }
 
 export function FeatureTrace() {
-  return <svg viewBox="0 0 440 54" aria-hidden="true" preserveAspectRatio="none">
-    <path className="trace" d="M0 10H125L135 44H145L155 10H295L305 44L315 10H440" />
-  </svg>;
+  return <BlockGraph columns={Array.from({ length: 24 }, (_, index) => {
+    const down = index === 7 || index === 8 || index === 16;
+    return { level: down ? 1 : 10, tone: down ? 'down' : undefined };
+  })} />;
 }
 
 export function ResourceMeters() {
-  return <div className="illustration" id="meters">{[['CPU', 32], ['Memory', 66], ['Disk', 48]].map(([name, value]) =>
-    <div className="meter" key={name}><b>{name}</b><svg viewBox="0 0 250 16" preserveAspectRatio="none" aria-hidden="true">
-      <path stroke="var(--line-strong)" strokeWidth="16" strokeDasharray="3 2" d="M0 8H250" />
-      <path stroke="currentColor" strokeWidth="16" strokeDasharray="3 2" d={`M0 8H${Number(value) * 2.5}`} />
-    </svg>{value}%</div>)}</div>;
+  return <div className="illustration" id="meters">{([['CPU', 32], ['Memory', 66], ['Disk', 48]] as const).map(([name, value]) =>
+    <div className="meter" key={name}><b>{name}</b>
+      <BlockGraph columns={Array.from({ length: 24 }, (_, index) => ({
+        level: value / 10 + (name === 'Disk' ? 0 : Math.sin((index - 23) * .6)),
+      }))} />{value}%
+    </div>)}</div>;
 }

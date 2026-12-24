@@ -1,3 +1,4 @@
+import { BlockGraph } from '../shared/BlockGraph';
 import { Dropdown, Option, Input } from '../shared/controls';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components';
@@ -12,10 +13,11 @@ function CheckStrip({ checks }: { checks: Check[] }) {
   const recent = checks.slice(0, 20).reverse();
   if (!recent.length) return <small>No checks yet</small>;
   const label = 'Recent checks, oldest to newest: ' + recent.map(check => check.state).join(', ');
-  return <div className="check-legend console-checks" role="img" aria-label={label}>
-    {recent.map((check, index) => <span key={check.time + ':' + index}
-      title={[time(check.time), check.state, check.detail].filter(Boolean).join(' · ')}><i data-check={check.state} /></span>)}
-  </div>;
+  return <BlockGraph className="console-checks" label={label} columns={recent.map(check => ({
+    title: [time(check.time), check.state, check.detail].filter(Boolean).join(' · '),
+    level: check.state === 'operational' ? 10 : check.state === 'degraded' ? 5 : check.state === 'down' ? 1 : 0,
+    tone: check.state === 'down' ? 'down' : check.state === 'degraded' ? 'degraded' : undefined,
+  }))} />;
 }
 
 function CheckHistory({ api, item, revision }: Pick<FeatureProps, 'api' | 'revision'> & { item: Monitor }) {

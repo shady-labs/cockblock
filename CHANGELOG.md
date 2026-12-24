@@ -1,6 +1,11 @@
 # Changelog
 
-## Infrastructure graphs
+## Shared block graphs
+
+- Infrastructure defaults to 24 samples with a yellow newest stack, purple CPU and disk history and yellow memory and network history. Time filters remain below the graphs.
+- Monitor results, public uptime, homepage previews and sign-in artwork share the same block design. Warning colors distinguish failures.
+
+## Infrastructure graphs · PR #8
 
 - The default graph now packs ten-row stacks edge to edge, even with few reports. Neutral history and a yellow latest reading replace solid purple bars. Reduced motion disables the drop effect.
 

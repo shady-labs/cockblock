@@ -1,3 +1,4 @@
+import { BlockGraph } from '../shared/BlockGraph';
 import { systems } from './installation';
 import { useState } from 'react';
 import type { ServerSample } from '../shared/contracts';
@@ -17,43 +18,22 @@ function Chart({ title, points, latest, unit, detail, mode, live }: {
   title: string; points: Point[]; latest: number; unit: string; detail: string; mode: Mode; live: boolean;
 }) {
   const max = Math.max(unit === '%' ? 100 : 1, latest, ...points.map(point => point.value));
-  const slot = 200 / Math.max(1, points.length);
-  const tiles = Math.max(1, Math.round(slot / 5));
-  const center = (index: number) => slot * (index + .5);
-  const height = (value: number) => value <= 0 ? 0 : Math.max(.8, 44 * value / max);
-  // Tile the full report slot. Extra tiles share one value, tooltip and timestamp.
-  const blocks = (value: number, left: number, width: number, columns: number) => {
-    const count = Math.max(0, Math.min(10, Math.ceil(value / max * 10)));
-    const size = width / columns;
-    return Array.from({ length: columns * 10 }, (_, index) => {
-      const row = index % 10;
-      return <rect key={index} x={left + Math.floor(index / 10) * size} y={45 - row * 5}
-        width={size} height={5} className={row < count ? 'block-lit' : 'block-idle'} />;
-    });
-  };
-  const last = points.at(-1);
   return <section className="card metric-tile">
     <header><h3>{title}</h3><strong>{Math.round(latest)}{unit}</strong></header>
     <p className="hint">{detail}</p>
-    {mode === 'blocks' ? <svg className="metric-plot" viewBox="0 0 205 50" preserveAspectRatio="none"
-      role="img" aria-label={title + ' block graph with agent reports and a separate latest-value indicator'}>
-      {points.map(({ time: stamp, value }, index) =>
-        <g key={stamp + ':' + index} className="metric-blocks">
-          <title>{time(stamp)} · {Math.round(value)}{unit}</title>{blocks(value, index * slot, slot, tiles)}
-        </g>)}
-      <g key={last?.time} className={live ? 'metric-blocks metric-readout is-live' : 'metric-blocks metric-readout'}>
-        <title>Latest reported value</title>{blocks(latest, 200, 5, 1)}
-      </g>
-    </svg> : <svg className="metric-plot metric-line" viewBox="0 0 200 50" preserveAspectRatio="none"
-      role="img" aria-label={title + ' line graph of agent reports'}>
-      <path className="metric-gridlines" d="M0 4h200 M0 26h200 M0 48h200" />
-      <polyline className="metric-series" points={points.map((point, index) =>
-        `${center(index)},${48 - height(point.value)}`).join(' ')} />
-      {last && <circle className="metric-point" cx={center(points.length - 1)} cy={48 - height(last.value)} r={1.5} />}
+    {mode === 'blocks' ? <BlockGraph className="metric-plot" animate={live}
+      label={title + ' block graph, newest sample on the right'}
+      columns={points.map(({ time: stamp, value }, index) => ({
+        key: stamp + ':' + points.slice(0, index).filter(point => point.time === stamp).length,
+        title: time(stamp) + ' · ' + Math.round(value) + unit,
+        level: value / max * 10,
+      }))} /> : <svg className="metric-plot metric-line" viewBox="0 0 160 50" preserveAspectRatio="none"
+      role="img" aria-label={title + ' line graph, newest sample on the right'}>
+      <polyline points={points.map(({ value }, index) =>
+        `${2 + index * 156 / Math.max(1, points.length - 1)},${48 - 46 * value / max}`).join(' ')} />
+      {points.length === 1 && <circle cx={2} cy={48 - 46 * latest / max} r={1.5} fill="var(--console-purple)" />}
     </svg>}
-    <footer><span>{points.length ? points.length + (points.length === 1 ? ' report' : ' reports') : 'No reports in this window'}</span>
-      {mode === 'blocks' && <span>Right column · latest</span>}
-    </footer>
+    <footer><span>{points.length} {points.length === 1 ? 'sample' : 'samples'}</span><span>{time(points.at(-1)?.time)}</span></footer>
   </section>;
 }
 
@@ -61,9 +41,9 @@ export function ServerMetrics({ sample, history, live }: {
   sample: ServerSample; history: ServerSample[]; live: boolean;
 }) {
   const [mode, setMode] = useState<Mode>('blocks');
-  const [span, setSpan] = useState(windows[1].ms);
+  const [span, setSpan] = useState(0);
   const services = sample.services;
-  const inWindow = history.filter(item => item.time >= sample.time - span && item.time <= sample.time);
+  const inWindow = span === 0 ? history.slice(-24) : history.filter(item => item.time >= sample.time - span && item.time <= sample.time);
   const metrics = (value: (item: ServerSample) => number) => ({
     points: inWindow.map(item => ({ time: item.time, value: value(item) })),
     latest: value(sample), mode, live,
@@ -77,18 +57,18 @@ export function ServerMetrics({ sample, history, live }: {
         <button className="button compact" aria-pressed={mode === 'line'} onClick={() => setMode('line')}>Line</button>
       </div>
     </div>
-    <div className="telemetry-window">
-      <div className="chart-mode" role="group" aria-label="Chart time window">{windows.map(window =>
-        <button type="button" key={window.ms} className="button compact" aria-pressed={span === window.ms}
-          onClick={() => setSpan(window.ms)}>{window.label}</button>)}</div>
-      <small className="hint">{live ? 'Agent reports in order' : 'Showing last received data'}</small>
-    </div>
     <div className="telemetry-grid">
       <Chart title="CPU" {...metrics(item => item.cpu)} unit="%" detail="Processor utilization" />
       <Chart title="Memory" {...metrics(item => ratio(item.memoryUsed, item.memory))} unit="%" detail={`${bytes(sample.memoryUsed)} of ${bytes(sample.memory)}`} />
       <Chart title="Disk" {...metrics(item => ratio(item.diskUsed, item.disk))} unit="%" detail={`${bytes(sample.diskUsed)} of ${bytes(sample.disk)}`} />
       <Chart title="Network" {...metrics(item => (item.rx + item.tx) / 1000)} unit=" kB/s"
         detail={`↓ ${Math.round(sample.rx / 1000)} kB/s · ↑ ${Math.round(sample.tx / 1000)} kB/s`} />
+    </div>
+    <div className="telemetry-window">
+      <div className="chart-mode" role="group" aria-label="Chart time window">{[{ label: 'Last 24', ms: 0 }, ...windows].map(window =>
+        <button type="button" key={window.ms} className="button compact" aria-pressed={span === window.ms}
+          onClick={() => setSpan(window.ms)}>{window.label}</button>)}</div>
+      <small className="hint">{live ? 'Newest on the right' : 'Showing last received data'}</small>
     </div>
     {services ? <div className="service-stack">
       <details><summary><strong>Docker</strong><span>{services.containers.length} containers · {services.docker}</span></summary>
