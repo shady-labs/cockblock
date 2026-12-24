@@ -1,5 +1,11 @@
 # down bad web handoff
 
+## Radar timeframes
+
+[API PR #14](https://github.com/shady-labs/cockblock-api/pull/14) is live. The homepage, radar list and detail views open on Live. The hero and homepage rows share a selection and request. Use RadarChart.tsx for interaction and radarHistory.ts for sparse slot mapping. Blank history is expected for young monitors. Never backfill with live samples.
+
+Node 24 build and 22 tests passed. Chrome checked all five ranges on all three views with real public results and 90 days of synthetic PostgreSQL data, both themes, keyboard, hover and touch from 320 to 1280px. Web production verification pending at PR creation. Check deployed commit, assets, health and controls on both public domains. No setup changes. Roll back with the previous Vercel web deployment.
+
 ## Live gateway and radar timing
 
 [API PR #13](https://github.com/shady-labs/cockblock-api/pull/13) supplies serverTime and nextDue. The homepage shares one radar request across the hero and list. The hero selects the down-bad slug. Keep the outage exercise in /demo. Only new sample timestamps animate the latest stack with motion enabled. Radar gateway requests cancel on disconnect and return a complete bounded snapshot.

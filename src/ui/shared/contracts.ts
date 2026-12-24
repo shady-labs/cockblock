@@ -134,6 +134,14 @@ export interface RadarFeed {
   serverTime?: number;
 }
 
+export interface RadarBucket {
+  slot: number;
+  total: number;
+  passing: number;
+  latency: number | null;
+  state: 'operational' | 'degraded' | 'down';
+}
+
 export interface RadarItem {
   nextDue?: number;
   slug: string;
@@ -142,7 +150,7 @@ export interface RadarItem {
   period: number;
   checked: number | null;
   samples: {time: number; latency: number | null; state: string}[] | null;
-  windows: {days: number; passing: number; total: number; since: number}[] | null;
+  windows: {days: number; passing: number; total: number; since: number; until?: number; buckets?: RadarBucket[]}[] | null;
   incidents: {opened: number; resolved: number | null}[] | null;
 }
 

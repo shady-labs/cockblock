@@ -3,6 +3,7 @@ export function Documentation() {
 <p>{"Start with a website, a monitored machine, or a public status page. You can set up each one independently."}</p>
 <p><a href={"/demo"}>{"Try the demo without an account"}</a>{". Choose "}<strong>{"Simulate outage"}</strong>{", check Alerts and Status Pages, then choose "}<strong>{"Restore API"}</strong>{". The demo uses sample data and sends no requests to your endpoints. Reload to reset your changes."}</p>
 <p><a href="/radar">down bad radar</a> shows live public checks from one region. The homepage gateway and radar share the same feed. Visible pages refresh every ten seconds. Each countdown shows the scheduled time. The next worker run can take up to another 30 seconds under normal conditions. Select a service to see response times and automatic outages. Uptime counts successful and slow checks divided by all completed checks in the selected window. Missing history stays blank. New monitors need time to build a full history.</p>
+<p>Live shows the latest 24 checks. Choose 24h for hourly averages, 7d for six-hour averages, or 30d and 90d for daily averages. These windows roll back from the snapshot time. Hover, tap or use arrow keys to inspect each interval. The worst result sets its color. Timeouts without a latency count toward availability but do not contribute to average response time. Blank slots have no data.</p>
 <nav aria-label={"On this page"}>
 <a href={"#account"}>{"Account"}</a>
 <a href={"#monitors"}>{"Monitors"}</a>

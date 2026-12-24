@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Default to Live and show range-specific historical graphs with interval coverage and hover, touch and keyboard inspection.
+
 - Drive the homepage hero with the live gateway. Show check ages and due times, animate new readings and cancel abandoned radar requests.
 
 - Show whether a monitor is private, on the status page, on public radar or on both. Share theme loading and polling, split app styles and type-check the demo.
