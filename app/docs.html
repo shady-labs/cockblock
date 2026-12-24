@@ -7,6 +7,8 @@
   <a href="#private">Docker and private checks</a>
   <a href="#alerts">Alerts</a>
   <a href="#status">Status pages</a>
+  <a href="#mcp">MCP</a>
+  <a href="#api">REST API</a>
 </nav>
 <section id="account">
   <h2>Set up your workspace</h2>
@@ -73,4 +75,31 @@ cache tcp://192.168.1.8:6379</code></pre>
     <li>Choose <strong>Post incident</strong> for an outage or maintenance. Select an affected component and write a public message. Use <strong>Details</strong> to add updates and resolve it. Update a manual component’s status separately.</li>
   </ol>
   <p>Published monitors show daily uptime. Hover, tap, or use the arrow keys to inspect a UTC day. Gaps mean no completed checks. The overall percentage uses all completed samples from the last 90 days.</p>
+</section>
+<section id="mcp">
+  <h2>Model Context Protocol (MCP)</h2>
+  <p><strong>Planned.</strong> Overline has no hosted MCP server yet. There’s no server URL or setup command for Claude, Cursor or Codex. A request to <code>/mcp</code> returns 404. Changing your key won’t fix that.</p>
+  <p><a href="https://modelcontextprotocol.io/docs/getting-started/intro">MCP</a> lets AI assistants use tools provided by a connected service. Overline’s first planned tools would let you ask read-only questions such as “Which servers are offline?” or “When did the API start failing?”</p>
+  <h3>What can I use today?</h3>
+  <p>Explore a <a href="/demo?outage=1#alerts">simulated outage</a> without signing in, or use the <a href="#api">REST API</a> from a script. Installing the Linux agent collects metrics but does not connect an assistant.</p>
+  <p>Keep workspace keys, agent tokens and installation commands out of chats and MCP configuration files. We’ll post connection instructions here when the integration is available.</p>
+</section>
+<section id="api">
+  <h2>REST API quickstart</h2>
+  <p>Check the hosted pilot without a key. This reports whether Overline’s API and worker are online.</p>
+  <pre><code>curl -fsS https://overline-pilot.vercel.app/health</code></pre>
+  <h3>Read your workspace</h3>
+  <p>These requests require an existing workspace API key beginning with <code>ovl_</code>. Passkey signup does not issue a key, and the dashboard cannot create one yet. If you don’t have one, use the <a href="/app">dashboard</a>.</p>
+  <p>Load your key into <code>OVERLINE_API_KEY</code> from your secret manager. Set <code>OVERLINE_URL</code> to the deployment that issued the key. The example below uses the hosted pilot.</p>
+  <pre><code>OVERLINE_URL=https://overline-pilot.vercel.app
+printf 'Authorization: Bearer %s\n' "$OVERLINE_API_KEY" |
+  curl -fsS -H @- "$OVERLINE_URL/v1/workspace"</code></pre>
+  <p>Check that the returned workspace name and slug match yours. To inspect other data, replace <code>/v1/workspace</code> with one of these paths.</p>
+  <ul>
+    <li><code>/v1/servers</code> returns server states and recent samples.</li>
+    <li><code>/v1/monitors?recentChecks=5</code> includes up to five recent checks per monitor.</li>
+    <li><code>/v1/incidents</code> lists workspace incidents.</li>
+    <li><code>/v1/status-page</code> returns publishing settings.</li>
+  </ul>
+  <p><strong>401 Unauthorized?</strong> Check that the key is set and belongs to this deployment. An agent token (<code>ova_</code>) or install code (<code>ovi_</code>) cannot read workspace data. These examples only read data, but a workspace key also permits changes.</p>
 </section>
