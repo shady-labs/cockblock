@@ -950,3 +950,15 @@ body:has(dialog[open]) .shell .button.primary {
   .guide header nav { width: 100%; order: 1; }
   .guide header .button { margin-left: auto; }
 }
+
+.service-panels { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:1rem; margin-top:1rem; align-items:start; }
+.service-panel { margin:0; min-width:0; container-type:inline-size; }
+.service-panel .hint { padding:1rem; }
+.service-item { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.85rem 1.1rem; border-top:1px solid var(--line); }
+.service-item strong { font-size:.875rem; overflow-wrap:anywhere; }
+.service-item .metric { display:block; margin-top:.27rem; color:var(--muted); font-size:.73rem; }
+.service-item .pill { flex-shrink:0; }
+.server-heading .button { margin-left:auto; }
+.service-item .check-strip { min-width:0; width:24%; height:1.7rem; margin-left:auto; margin-right:.35rem; }
+.service-item > div:first-child { min-width:0; }
+@container (max-width: 20rem) { .service-item .check-strip { display:none; } }

@@ -37,7 +37,7 @@ const incidentStates = { investigating: 'Investigating', identified: 'Identified
 const impactNames = { minor: 'Minor', major: 'Major', maintenance: 'Maintenance' };
 const stateNames = { ...componentStates, ...incidentStates, pending: 'Pending', paused: 'Paused', delivered: 'Delivered', queued: 'Queued', failed: 'Failed' };
 const typeNames = { http: 'HTTP', tcp: 'TCP', heartbeat: 'Heartbeat' };
-const eventNames = { both: 'Outage and recovery', down: 'Outage', recovery: 'Recovery', test: 'Test' };
+const eventNames = { both: 'Outage and recovery', down: 'Outage', recovery: 'Recovery', test: 'Test', infrastructure: 'Infrastructure', infrastructure_recovery: 'All clear' };
 const historyLimit = 20;
 const checkStates = { operational: 'Operational', degraded: 'Degraded', down: 'Failed', pending: 'Pending' };
 let selectedServer;
@@ -212,7 +212,7 @@ function monitorsView() {
 
 const serverLabels = {
   pending: ['pending', 'Waiting'], online: ['operational', 'Online'],
-  warning: ['degraded', 'High usage'], offline: ['down', 'Offline']
+  attention: ['degraded', 'Needs attention'], warning: ['degraded', 'High usage'], offline: ['down', 'Offline']
 };
 
 function capacity(bytes) {
@@ -244,10 +244,73 @@ function resourceChart(id, name, samples, read, format, detail) {
     graph + '<i></i>'.repeat(padding) + targets.join('') + '</div></section>';
 }
 
+function servicePanels(samples, offline) {
+  const sample = samples.at(-1);
+  const services = sample.services;
+  if (!services) return '<p class="report-time"><a class="link-inline" href="/docs#private" target="_blank" rel="noopener">Upgrade the agent for Docker and private checks ↗</a></p>';
+  const { checks, containers, docker, config } = services;
+  const stale = ['stale', 'invalid'].includes(docker);
+  const panel = (heading, list, hint, rows) =>
+    '<section class="card service-panel"><div class="table-header"><h3 class="card-title">' + heading + '</h3>' +
+    metric(offline ? 'Last known' : list.length) + '</div>' +
+    (hint ? '<p class="hint">' + hint + '</p>' : '') + rows.join('') + '</section>';
+  const activity = (check, index) => {
+    const recent = samples.slice(-historyLimit).map(sample => {
+      const result = sample.services?.checks.find(c => c.name === check.name && c.type === check.type);
+      return { time: sample.time, state: !result ? 'pending' : result.up ? 'operational' : 'down', latency: result?.latency };
+    });
+    return checkStrip(recent.reverse(), 'private-' + index);
+  };
+  const row = (name, detail, tone, state, trace = '') => '<div class="service-item"><div><strong>' + escape(name) +
+    '</strong>' + metric(detail) + '</div>' + trace + pill(offline ? 'pending' : tone, state) + '</div>';
+  const guide = '<a class="link-inline" href="/docs#private" target="_blank" rel="noopener">Setup guide ↗</a>';
+  const dockerHint = stale ? 'Snapshot unavailable. Check cron on the host.' :
+    docker === 'limited' ? 'Showing the first 50 containers.' :
+    docker === 'off' ? 'Docker monitoring is off. ' + guide : containers.length ? '' : 'No containers found.';
+  const checkHint = config !== 'ok' ? 'Check the local configuration. ' + guide : checks.length ? '' : 'Add a local HTTP or TCP check. ' + guide;
+  return '<div class="service-panels">' +
+    panel('Docker', containers, dockerHint, containers.map(c => {
+      const health = c.health === 'none' ? c.state : c.health;
+      const status = c.state !== 'running' ? c.state : health;
+      return row(c.name, c.health === 'none' ? 'No health check' : c.state,
+        stale ? 'pending' : ['healthy', 'running'].includes(status) ? 'operational' :
+        ['unhealthy', 'dead', 'exited', 'restarting'].includes(status) ? 'down' : 'pending',
+        status[0].toUpperCase() + status.slice(1));
+    })) +
+    panel('Private checks', checks, checkHint, checks.map((c, i) => row(c.name,
+      [c.type.toUpperCase(), c.code || null, c.latency + ' ms'].filter(Boolean).join(' · '),
+      c.up ? 'operational' : 'down', c.up ? 'Up' : 'Down', activity(c, i)))) +
+    '</div>';
+}
+
+function installOptions(data) {
+  const lines = data.get('checks').trim().split(/\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length > 8) throw new Error('Use up to eight checks.');
+  const names = new Set();
+  for (const line of lines) {
+    const [name, target, extra] = line.split(/\s+/);
+    if (!/^[a-zA-Z0-9_.-]{1,48}$/.test(name) || names.has(name) || extra || !target || target.length > 512 ||
+        !/^[\x20-\x7E]+$/.test(line)) throw new Error('Use a unique short name and one URL per line.');
+    names.add(name);
+    let url;
+    try { url = new URL(target); } catch { throw new Error('Enter a valid HTTP, HTTPS or TCP URL.'); }
+    const local = /^(localhost|127\..+|10\..+|192\.168\..+|172\.(1[6-9]|2\d|3[01])\..+|\[::1\]|\[f[cd][0-9a-f]{2}:.+\])$/;
+    if (!/^(https?|tcp):\/\//.test(target) || !local.test(url.hostname) ||
+        (!url.hostname.startsWith('[') && url.hostname !== 'localhost' && !/^\d+\.\d+\.\d+\.\d+$/.test(url.hostname)) ||
+        /[@?#\\]/.test(target) || url.port === '0' || (url.protocol === 'tcp:' && (!url.port || url.pathname))) {
+      throw new Error('Use localhost or a private IP, without credentials, queries or fragments. TCP needs a port.');
+    }
+  }
+  return (data.has('docker') ? ' OVERLINE_DOCKER=1' : '') +
+    (lines.length ? " OVERLINE_CHECKS='" + btoa(lines.join('\n')) + "'" : '');
+}
+
+
 function serverDetails(server) {
   const samples = server.history;
   const last = samples.at(-1);
-  const header = '<div class="server-heading"><h2>' + escape(server.name) + '</h2>' + pill(...serverLabels[server.state]) + '</div>';
+  const header = '<div class="server-heading"><h2>' + escape(server.name) + '</h2>' + pill(...serverLabels[server.state]) +
+    button('infra-alert','Set up alerts','secondary compact') + '</div>';
   const remove = button('remove-server', 'Remove server', 'quiet compact', server.id);
   if (!last) return header + '<p class="hint">Waiting for the Linux agent to send its first report.</p>' + remove;
   const hours = Math.floor(last.uptime / 3600);
@@ -268,14 +331,14 @@ function serverDetails(server) {
     resourceChart('disk', 'Disk', samples, used('disk'), percent, usage('disk')) +
     resourceChart('network', 'Network', samples, sample => sample.rx + sample.tx, throughput,
       '↓ ' + throughput(last.rx) + '   ↑ ' + throughput(last.tx)) +
-    '</div><div class="server-footer"><span>' + samples.length + ' recent ' +
+    '</div>' + servicePanels(samples, offline) + '<div class="server-footer"><span>' + samples.length + ' recent ' +
     (samples.length === 1 ? 'report' : 'reports') + ' · 30s interval</span>' + remove + '</div>';
 }
 
 function infrastructureView() {
   const servers = items.servers;
   const add = button('add-server', 'Add server', 'primary');
-  const heading = title('Infrastructure', 'Resource usage and connectivity across your Linux servers.', servers.length ? add : '');
+  const heading = title('Infrastructure', 'Linux servers, Docker containers and private services.', servers.length ? add : '');
   if (!servers.length) return heading + empty('Connect your first server',
     'Install the Overline agent to track CPU, memory, disk and network traffic. The agent sends reports over an outbound connection.', add);
   const current = servers.find(server => server.id === selectedServer) ?? servers[0];
@@ -294,11 +357,15 @@ function serverForm() {
     return modal('Add server', '<p>Open Overline over HTTPS to install an agent.</p>' + button('close-modal', 'Close'));
   }
   modal('Add server', '<form><label>Server name<input name="name" maxlength="64" placeholder="production-01" required></label>' +
-    '<p class="hint">You’ll get one command to run on a Linux server with Docker and curl.</p>' +
+    '<label class="checkbox"><input type="checkbox" name="docker">Monitor Docker containers</label>' +
+    '<p class="hint">Requires cron. Adds a user job to collect container names, state and health every minute.</p>' +
+    '<label>Private checks (optional)<textarea rows="3" name="checks" spellcheck="false" placeholder="api http://127.0.0.1:8080/health&#10;cache tcp://10.0.0.8:6379"></textarea></label>' +
+    '<p class="hint">Up to 8 checks. Use a name and a private IP or localhost URL per line. Targets stay in the install command and on your server.</p>' +
     formError + footer('Get install command') + '</form>', async data => {
+      const options = installOptions(data);
       const server = await api('/servers', 'POST', { name: data.get('name'), install: true });
       selectedServer = server.id;
-      const command = `curl -qfsS '${location.origin}/install.sh' | OVERLINE_URL='${location.origin}' OVERLINE_CODE='${server.code}' sh`;
+      const command = `curl -qfsS '${location.origin}/install.sh' | OVERLINE_URL='${location.origin}' OVERLINE_CODE='${server.code}'${options} sh`;
       modal('Connect ' + server.name, '<p>Paste this command into your Linux terminal. Docker will build and start the agent.</p>' +
         '<label>Install command<textarea class="agent-run" readonly spellcheck="false" rows="5">' + escape(command) + '</textarea></label>' +
         '<p class="hint">Keep this command private. It works once, expires in 15 minutes and disappears when you close this window. <a class="link-inline" href="/docs#servers" target="_blank" rel="noopener">Setup guide</a></p>' +
@@ -320,7 +387,7 @@ function serverForm() {
 }
 
 function removeServer(server) {
-  modal('Remove ' + server.name + '?', '<form><p>This revokes the agent token and permanently removes its metrics. Stop the agent on the host as well.</p>' +
+  modal('Remove ' + server.name + '?', '<form><p>This revokes the agent token and permanently removes its metrics. Stop the agent on the host and remove the overline-docker cron entry if enabled.</p>' +
     formError + footer('Remove server') + '</form>', async () => {
       await api('/servers/' + server.id, 'DELETE');
       dialog.close();
@@ -335,13 +402,13 @@ function alertsView() {
   else {
     const rows = items.hooks.map(h => [
       '<strong>' + escape(h.name) + '</strong>',
-      escape(items.monitors.find(m => m.id === h.monitor)?.name ?? 'All monitors'), escape(eventNames[h.event] ?? h.event),
+      h.event === 'infrastructure' ? 'All servers' : escape(items.monitors.find(m => m.id === h.monitor)?.name ?? 'All monitors'), escape(eventNames[h.event] ?? h.event),
       h.enabled ? pill('operational', 'Enabled') : pill('paused', 'Disabled'),
       button('test-alert', 'Send test', 'secondary compact', h.id) +
         button('toggle-alert', h.enabled ? 'Disable' : 'Enable', 'quiet compact', h.id) +
         button('delete-alert', 'Delete', 'quiet compact', h.id)
     ]);
-    html += table('Alert rules', ['Rule', 'Monitor', 'Events', 'State', 'Actions'], rows);
+    html += table('Alert rules', ['Rule', 'Source', 'Events', 'State', 'Actions'], rows);
   }
   if (items.deliveries.length) {
     const rows = items.deliveries.slice(0, 25).map(d => [
@@ -642,20 +709,29 @@ async function monitorDetails(monitor) {
     button('edit-monitor','Edit monitor','secondary compact',monitor.id) + '</div>');
 }
 
-function alertForm() {
+function alertForm(infrastructure = false) {
   modal('New webhook alert', '<form><label>Name<input name="name" maxlength="80" placeholder="On-call notification" required></label>' +
     '<label>Webhook URL<input name="url" type="url" placeholder="https://example.com/webhook" required></label>' +
-    '<label>Monitor<select name="monitor">' + option('', 'All monitors', '') + items.monitors.map(m => option(m.id,m.name,'')).join('') + '</select></label>' +
-    '<label>Events<select name="event">' + Object.entries(eventNames).filter(([value]) => value !== 'test').map(([value, label]) => option(value,label,'both')).join('') +
-    '</select></label><p class="hint">The receiver must accept a JSON webhook. You can send a test after creating the rule.</p>' +
+    '<label>Source<select name="monitor">' + option('', 'All monitors', '') + option('servers', 'All servers', infrastructure ? 'servers' : '') +
+    (infrastructure ? '' : items.monitors.map(m => option(m.id,m.name,'')).join('')) + '</select></label>' +
+    '<label id="monitor-events">Events<select name="event">' + ['both','down','recovery'].map(value => option(value,eventNames[value],'both')).join('') +
+    '</select></label><p id="infra-events" class="hint">Notify when CPU, memory or disk reaches 90%, a server goes offline, a private check fails, or a container fails or exits. Send updates when problems change and an all-clear on recovery.</p>' +
     formError + footer('Create alert') + '</form>', async data => {
+    const servers = data.get('monitor') === 'servers';
     await api('/webhooks', 'POST', {
-      name: data.get('name'), url: data.get('url'), monitorId: data.get('monitor') || null, event: data.get('event')
+      name: data.get('name'), url: data.get('url'), monitorId: servers ? null : data.get('monitor') || null, event: servers ? 'infrastructure' : data.get('event')
     });
     dialog.close();
     toast('Alert created.');
     await refresh(false);
   });
+  const source = dialogBody.querySelector('[name=monitor]');
+  function updateEvents() {
+    byId('monitor-events').hidden = source.value === 'servers';
+    byId('infra-events').hidden = source.value !== 'servers';
+  }
+  source.addEventListener('change', updateEvents);
+  updateEvents();
 }
 
 function linkWorkspace() {
@@ -702,6 +778,7 @@ async function runAction(control) {
   if (action === 'new-monitor') monitorForm();
   if (action === 'edit-monitor' && monitor) monitorForm(monitor);
   if (action === 'monitor-details' && monitor) await monitorDetails(monitor);
+  if (action === 'infra-alert') alertForm(true);
   if (action === 'new-alert') alertForm();
   if (action === 'link') {
     workspaceActions.open = false;
