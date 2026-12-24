@@ -63,10 +63,16 @@ function render(){
         action('policy',w.slug,'Settings','quiet')+visit(w.slug)]));
   }
   if(key==='users'){
+    function controls(u) {
+      if(u.owner)return 'Protected';
+      if(u.admin)return data.canManageAdmins?action('revoke-admin',u.id,'Revoke God Mode','danger'):'Protected';
+      return (data.canManageAdmins&&!u.suspended?action('grant-admin',u.id,'Grant God Mode'):'')+
+        action('revoke',u.id,'Revoke sessions')+
+        (u.suspended?action('restore',u.id,'Restore'):action('suspend',u.id,'Suspend','danger'));
+    }
     html+=table('Accounts',['User','Created','Sessions','Access','Manage'],data.users.filter(match).map(u=>[
-      entity('@'+u.handle,u.name),when(u.created),u.sessions,u.admin?pill('Admin'):u.suspended?pill('Suspended','down'):pill('Active'),
-      u.admin?'Protected':action('revoke',u.id,'Revoke sessions')+
-        (u.suspended?action('restore',u.id,'Restore'):action('suspend',u.id,'Suspend','danger'))]));
+      entity('@'+u.handle,u.name),when(u.created),u.sessions,u.owner?pill('Owner'):u.admin?pill('Admin'):u.suspended?pill('Suspended','down'):pill('Active'),
+      controls(u)]));
   }
   if(key==='fleet'){
     const ratio=(used,total)=>total?Math.floor(100*Number(used)/Number(total))+'%':'—';
@@ -110,18 +116,21 @@ function promptAction(kind,target){
   const number=(key,label,value,max)=>'<label>'+label+'<input type="number" name="'+key+'" required min="0" max="'+max+'" value="'+Number(value)+'"></label>';
   const flag=(key,label,checked)=>'<label class="checkbox"><input type="checkbox" name="'+key+'" '+(checked?'checked':'')+'>'+label+'</label>';
   let heading,body,submit;
-  if(kind==='enter'){
-    heading='Enter '+w.name;
-    body='<p>Manage '+esc(w.slug)+' for up to 15 minutes. Changes take effect immediately. Entry and write requests are logged.</p>'+
-      '<label>Access reason<input name="reason" required minlength="3" maxlength="160" placeholder="Investigate failed checks" autocomplete="off"></label><p class="hint">Keep credentials and customer data out of this field.</p>';
-    submit='Enter workspace';
-  }else if(kind==='policy'){
+  if(kind==='policy'){
     heading=w.name+' settings';
     body='<p class="hint">Limits apply to new resources. Existing checks and deliveries continue.</p>'+
       number('monitors','Monitors · max 100',w.monitor_limit,100)+number('servers','Servers · max 100',w.server_limit,100)+
       number('hooks','Webhooks · max 25',w.hook_limit,25)+flag('agentSignup','Allow new agents',w.agent_signup)+
       flag('webhookSignup','Allow new webhooks',w.webhook_signup);
     submit='Save settings';
+  }else if(kind==='grant-admin'||kind==='revoke-admin'){
+    const grant=kind==='grant-admin';
+    submit=grant?'Grant God Mode':'Revoke God Mode';
+    heading=submit+' · @'+u.handle;
+    body='<p>'+(grant?
+      'This user will be able to enter and change every workspace and manage user accounts after signing in again. Only the owner can grant or revoke God Mode.':
+      'This ends all admin visits and removes platform access immediately. The user keeps their regular workspace access.')+'</p>'+
+      '<p class="hint">This change will appear in the audit log.</p>';
   }else if(kind==='capacity'){
     heading='Pilot account limit';
     body=number('value','Maximum accounts',data.settings.capacity,10000)+'<p class="hint">Set zero to pause signups. Existing users keep access.</p>';
@@ -134,7 +143,7 @@ function promptAction(kind,target){
   }
   $('dialog-title').textContent=heading;
   $('dialog-body').innerHTML='<form>'+body+'<p role="alert" class="error-message" hidden></p><div class="actions end">'+
-    '<button type="button" class="button quiet">Cancel</button><button type="submit" class="button '+(['revoke','suspend'].includes(kind)?'danger':'primary')+'">'+submit+'</button></div></form>';
+    '<button type="button" class="button quiet">Cancel</button><button type="submit" class="button '+(['revoke','suspend','revoke-admin'].includes(kind)?'danger':'primary')+'">'+submit+'</button></div></form>';
   const form=dialog.querySelector('form');
   form.querySelector('[type=button]').onclick=()=>dialog.close();
   form.onsubmit=async event=>{
@@ -146,8 +155,7 @@ function promptAction(kind,target){
       payload[input.name]=input.type==='checkbox'?input.checked:input.type==='number'?input.valueAsNumber:input.value.trim();
     }
     try{
-      const result=await request(payload);
-      if(kind==='enter')return location.assign('/admin/workspace/'+result.id);
+      await request(payload);
       dialog.close();
       await refresh();
     }catch(error){
@@ -159,9 +167,24 @@ function promptAction(kind,target){
   dialog.showModal();
 }
 $('close').onclick=()=>dialog.close();
-$('results').onclick=event=>{
+let entering=false;
+$('results').onclick=async event=>{
   const button=event.target.closest('[data-kind]');
-  if(button&&data)promptAction(button.dataset.kind,button.dataset.target);
+  if(!button||!data||entering)return;
+  const {kind,target}=button.dataset;
+  if(kind!=='enter')return promptAction(kind,target);
+  entering=true;
+  button.disabled=true;
+  $('error').hidden=true;
+  try{
+    const {id}=await request({action:'enter',target});
+    location.assign('/admin/workspace/'+id);
+  }catch(error){
+    entering=false;
+    button.disabled=false;
+    $('error').textContent=error.message;
+    $('error').hidden=false;
+  }
 };
 $('theme').onclick=()=>{
   const theme=document.documentElement.dataset.theme==='light'?'graphite':'light';
