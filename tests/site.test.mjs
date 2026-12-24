@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { createSite } from '../src/site.mjs';
+import { statusHtml } from '../src/pages/status.mjs';
+
+async function listen(t, handler) {
+  const server = createServer(handler).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  return 'http://127.0.0.1:' + server.address().port;
+}
+
+test('public UI and demo work without an API or secrets', async t => {
+  const base = await listen(t, createSite('http://localhost:1'));
+  const home = await fetch(base, {headers:{accept:'text/html'}});
+  assert.match(home.headers.get('vary'), /Accept/);
+  const html = await home.text();
+  for (const text of ['Try live demo','Simulate outage','/docs#mcp']) assert.ok(html.includes(text));
+  assert.match(await (await fetch(base + '/app')).text(), /Create your workspace/);
+  const docs = await (await fetch(base + '/docs')).text();
+  for (const id of ['api','mcp']) assert.ok(docs.includes('id="' + id + '"'));
+  const demo = await fetch(base + '/demo');
+  assert.match(demo.headers.get('content-security-policy'), /connect-src 'none'/);
+  assert.match(await demo.text(), /<body data-demo>/);
+  assert.equal(demo.headers.get('set-cookie'), null);
+  const font = await fetch(base + '/app/assets/geist-mono.woff2');
+  assert.equal(Buffer.from(await font.arrayBuffer()).subarray(0,4).toString(), 'wOF2');
+  for (const path of ['/app/app.mjs','/app/pages/home.mjs','/app/styles/app.css','/app/features/admin.mjs','/theme.css','/status-history.js','/overline.svg'])
+    assert.equal((await fetch(base + path)).status, 200, path);
+  for (const path of ['/.env','/src/site.mjs','/internal/tick','/app/admin.html'])
+    assert.equal((await fetch(base + path)).status, 404, path);
+});
+
+const page = {title:'Public',theme:'graphite',updatedAt:new Date().toISOString(),
+  components:[{id:'one',name:'Dashboard',source:'manual',state:'maintenance'}],
+  incidents:[{state:'monitoring',componentId:'one',title:'<script>',updates:[]}]};
+
+test('public renderer escapes titles and displays history only for monitored services', () => {
+  const manual = statusHtml(page,'pilot');
+  assert.match(manual,/Affected component · Dashboard/);
+  assert.match(manual,/Maintenance in progress/);
+  assert.match(manual,/&lt;script&gt;/);
+  assert.doesNotMatch(manual,/data-info=/);
+  const day = Math.floor(Date.now()/86400000);
+  const chart = statusHtml({...page,theme:'light',components:[{name:'API',state:'down',daily:{[day]:98},uptime:98}]},'pilot');
+  assert.equal(chart.match(/data-info=/g).length,90);
+  assert.match(chart,/UTC · No checks/);
+  assert.match(chart,/UTC · [0-9.]+% uptime/);
+  assert.match(chart,/Service disruption/);
+  assert.match(chart,/data-theme="light"/);
+});
+
+test('same-origin gateway preserves auth and API boundaries', async t => {
+  assert.throws(()=>createSite('https://user:secret@example.org'));
+  const upstream = await listen(t, async (req,res) => {
+    if (req.url === '/admin') {
+      if (req.headers.cookie === 'overline-session=ok') return res.writeHead(204).end();
+      return res.writeHead(302,{location:'/app?admin-login'}).end();
+    }
+    if (req.url === '/status/pilot') return res.end(JSON.stringify(page));
+    if (req.url === '/status/pilot/data') return res.end('{"public":true}');
+    const chunks = [];
+    for await (const data of req) chunks.push(data);
+    res.setHeader('set-cookie',['overline-session=ok; HttpOnly','overline-challenge=; Max-Age=0']);
+    res.end(JSON.stringify([req.headers.origin, req.headers.cookie, Buffer.concat(chunks).toString()]));
+  });
+  const base = await listen(t,createSite(upstream));
+  const out = await fetch(base+'/admin',{redirect:'manual'});
+  assert.equal(out.status,302);
+  assert.equal(out.headers.get('location'),'/app?admin-login');
+  const auth = await fetch(base+'/app/auth/login/verify',{method:'POST',headers:{origin:base,cookie:'other=private; overline-challenge=test'},body:'test'});
+  assert.deepEqual(await auth.json(),[base,'overline-challenge=test','test']);
+  assert.equal(auth.headers.getSetCookie().length,2);
+  const inside = await fetch(base+'/admin',{headers:{cookie:'overline-session=ok'}});
+  assert.match(await inside.text(), /God Mode/);
+  assert.match(await (await fetch(base+'/status/pilot')).text(), /data-theme="graphite"/);
+  assert.deepEqual(await (await fetch(base+'/status/pilot/data')).json(),{public:true});
+});

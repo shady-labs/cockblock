@@ -1,4 +1,4 @@
-import { traceSvg } from './trace.mjs';
+import { traceSvg } from '../components/trace.mjs';
 
 const $ = id => document.getElementById(id);
 const tabs = [...document.querySelectorAll('[data-tab]')];

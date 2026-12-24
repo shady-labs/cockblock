@@ -1,4 +1,4 @@
-import { traceSvg } from './app/trace.mjs';
+import { traceSvg } from '../client/components/trace.mjs';
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, character => entities[character]);

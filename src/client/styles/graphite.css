@@ -1,0 +1,37 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --background: #0a0e13;
+  --panel: #111820;
+  --surface: #1a232e;
+  --hover: #26313e;
+  --line: #293745;
+  --line-strong: #4b5a69;
+  --text: #f1f5f9;
+  --muted: #a8b7c5;
+  --focus: #dedede;
+  --action-fill: #ffd84d;
+  --action-hover: #ffe884;
+  --action-ink: #1b1403;
+  --secondary-tint: rgb(39 51 64 / 74%);
+  --secondary-edge: rgb(255 255 255 / 19%);
+  --glass: #121a23;
+  --glass-tint: rgb(19 29 39 / 78%);
+  --glass-edge: rgb(255 255 255 / 16%);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 12px 32px rgb(0 0 0 / 30%);
+  --green: #98e2b9;
+  --green-surface: #152b22;
+  --amber: #ffb899;
+  --amber-surface: #35231d;
+  --red: #ffada9;
+  --red-surface: #3b2023;
+  --signal-idle: #647789;
+  --signal-empty: #263442;
+  --signal-up: #61d3aa;
+  --signal-degraded: #ffbf89;
+  --signal-down: #ff868c;
+  --radius-control: .625rem;
+  --radius-panel: 1.125rem;
+  --fast: 140ms cubic-bezier(.2, .7, .2, 1);
+}
