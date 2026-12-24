@@ -21,7 +21,7 @@ For real sessions start the API with PostgreSQL on port 4388. Open [the dashboar
 
 ## Infrastructure console
 
-In **Infrastructure → Add server**, choose the target OS. Windows uses PowerShell and macOS uses Terminal. Both install per-user agents from the [verified release assets](https://github.com/shady-labs/cockblock-api/releases/tag/agent-v1.0.0) and start at login. Linux uses a shell with curl and Docker. Keep each one-time command private.
+In **Infrastructure → Add server**, choose the target OS. On Windows, run PowerShell as Administrator to install the **Down Bad Agent** service. It starts at boot and continues after sign-out. On macOS, use Terminal to install the per-user agent, which starts at sign-in. Both desktop commands verify their [release assets](https://github.com/shady-labs/cockblock-api/releases). Linux uses a shell with curl and Docker. Keep each one-time command private. The in-app **Infrastructure** docs explain data collection, Windows Services, Event Viewer and removal.
 
 [Light setup preview](docs/agent/light.png) · [Graphite setup preview](docs/agent/graphite.png)
 

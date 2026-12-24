@@ -76,11 +76,10 @@ export default function Infrastructure({ api, demo, revision, command, consumeCo
               <strong>{systems[key].label}</strong><small>{systems[key].shell}</small>
             </button>)}</div>
           <p className="hint">{systems[system].hint}</p>
-          {system !== 'linux' && <p className="hint">Installs for your user and starts at login. Docker is optional. The download is checksum-verified and unsigned.</p>}
         </fieldset>}
         <label>Server name<Input name="name" required maxLength={64} placeholder="production-01" /></label>
         {!demo && <>
-          <label className="checkbox"><Input name="docker" type="checkbox" />Monitor Docker containers</label>
+          {system !== 'windows' && <label className="checkbox"><Input name="docker" type="checkbox" />Monitor Docker containers</label>}
           <label>Private checks<Textarea name="checks" rows={3} spellCheck={false} placeholder="api http://127.0.0.1:8080/health" /></label>
           <p className="hint">Use up to eight checks, one name and private IP or localhost URL per line.</p>
         </>}
@@ -88,6 +87,7 @@ export default function Infrastructure({ api, demo, revision, command, consumeCo
     </Modal>}
     {typeof dialog === 'object' && <Modal title={'Connect ' + dialog.name} close={close}>
       <p>Run in <strong>{systems[dialog.system].shell}</strong> on the target {systems[dialog.system].label} machine. This private command works once and expires in 15 minutes.</p>
+      {dialog.system === 'windows' && <p>Installs <strong>Down Bad Agent</strong> in Windows Services. It starts at boot and sends host metrics in the background, including after you sign out.</p>}
       <CopyValue label="Install command" value={dialog.command} />
       <p className="hint">Keep this command out of chat and logs. <a href="/docs#servers" target="_blank" rel="noreferrer">Setup and removal guide ↗</a></p>
     </Modal>}

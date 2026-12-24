@@ -20,7 +20,7 @@ Start with the problem a visitor or operator has. This is a working list, not a 
 ## Operator tools
 
 - **Network capacity.** Allow a per-interface speed limit so operators can distinguish high traffic from saturation. Keep unknown capacity neutral.
-
+- **Windows service validation.** Verify reporting across sign-out and reboot on a disposable Windows host.
 - **Agent diagnostics.** Show the last successful report, installed version and actionable steps for missing Docker access or delayed private checks.
 - **API and MCP access.** Start with workspace-scoped, revocable read access for listing monitors and incidents. Require explicit permissions and audit entries before adding writes.
 
