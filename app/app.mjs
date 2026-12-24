@@ -143,7 +143,7 @@ async function authenticate(form, action) {
 }
 
 function title(heading, description, actions = '') {
-  return '<div class="page-title"><div><h1>' + escape(heading) + '</h1><p>' + escape(description) + '</p></div>' + actions + '</div>';
+  return '<div class="page-title"><div><h1 class="page-heading">' + escape(heading) + '</h1><p>' + escape(description) + '</p></div>' + actions + '</div>';
 }
 
 function empty(heading, description, action) {
@@ -373,9 +373,15 @@ function pageSettingsForm(page) {
   modal('Page settings', '<form>' +
     '<label>Page title<input name="title" required maxlength="80" value="' + escape(page.title) + '"></label>' +
     '<label>Description<textarea name="description" maxlength="240" rows="3">' + escape(page.description) + '</textarea></label>' +
+    '<fieldset class="theme-picker"><legend>Public page theme</legend>' +
+    ['light', 'graphite'].map(theme =>
+      '<label><input type="radio" name="theme" value="' + theme + '"' + (page.theme === theme ? ' checked' : '') + ' required>' +
+      '<span class="theme-sample" data-sample="' + theme + '" aria-hidden="true">Aa</span>' +
+      (theme === 'light' ? 'Light' : 'Graphite') + '</label>'
+    ).join('') + '</fieldset>' +
     '<label class="checkbox"><input type="checkbox" name="enabled"' + (page.enabled ? ' checked' : '') + '>Publish this status page</label>' +
     formError + footer('Save settings') + '</form>', async data => {
-      await api('/status-page', 'PATCH', { title: data.get('title'), description: data.get('description'), enabled: data.has('enabled') });
+      await api('/status-page', 'PATCH', { title: data.get('title'), description: data.get('description'), theme: data.get('theme'), enabled: data.has('enabled') });
       dialog.close();
       toast('Status page updated.');
       await refresh(false);

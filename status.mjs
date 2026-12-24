@@ -28,6 +28,8 @@ function timestamp(value) {
 }
 
 export function statusHtml(page, slug) {
+  const theme = page.theme === 'graphite' ? 'graphite' : 'light';
+  const scheme = theme === 'light' ? 'light' : 'dark';
   const [tone, headline] = summary(page);
   const componentNames = new Map(page.components.map(item => [item.id, item.name]));
   const components = page.components.map(item => {
@@ -49,13 +51,13 @@ export function statusHtml(page, slug) {
         new Date(update.time).toISOString() + '">' + timestamp(update.time) + '</time></div><p>' + esc(update.message) + '</p></li>'
       ).join('') + '</ol></article>';
   }).join('');
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<meta name="color-scheme" content="dark"><meta http-equiv="refresh" content="60"><title>' + esc(page.title) + ' · Service status</title>' +
+  return '<!doctype html><html lang="en" data-theme="' + theme + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<meta name="color-scheme" content="' + scheme + '"><meta http-equiv="refresh" content="60"><title>' + esc(page.title) + ' · Service status</title>' +
     '<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/status.css"></head><body><main>' +
-    '<header><h1>' + esc(page.title) + '</h1>' + (page.description ? '<p>' + esc(page.description) + '</p>' : '') + '</header>' +
+    '<header><h1 class="page-heading">' + esc(page.title) + '</h1>' + (page.description ? '<p>' + esc(page.description) + '</p>' : '') + '</header>' +
     '<div class="summary ' + tone + '"><span aria-hidden="true"></span>' + headline + '</div>' +
-    '<section><h2>Services</h2>' + (components ? '<ul>' + components + '</ul>' : '<p>No services published.</p>') + '</section>' +
-    '<section><h2>Incident history</h2>' + (incidents || '<p>No incidents reported.</p>') + '</section>' +
+    '<section><h2 class="card-title">Services</h2>' + (components ? '<ul>' + components + '</ul>' : '<p>No services published.</p>') + '</section>' +
+    '<section><h2 class="card-title">Incident history</h2>' + (incidents || '<p>No incidents reported.</p>') + '</section>' +
     '<footer><span>Powered by Overline</span><a href="/status/' + esc(slug) + '/data">Status API</a></footer>' +
     '</main></body></html>';
 }

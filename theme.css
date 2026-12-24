@@ -67,6 +67,55 @@
   --signal-down: #e44150;
 }
 
+.page-heading {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.125rem);
+  font-weight: 690;
+  line-height: 1.08;
+  letter-spacing: -.047em;
+}
+
+[data-theme="light"] .page-heading, [data-theme="light"] .auth-copy h1 {
+  color: black;
+  font-weight: 780;
+}
+[data-theme="light"] .page-heading::after {
+  content: "";
+  display: inline-block;
+  width: .21em;
+  height: .21em;
+  margin-left: .06em;
+  border-radius: 50%;
+  background: var(--action-fill);
+}
+.card-title { margin: 0; font-size: 1rem; font-weight: 670; letter-spacing: -.017em; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  padding: .25rem .5rem;
+  border-radius: 999px;
+  background: var(--hover);
+  color: var(--muted);
+  white-space: nowrap;
+  font-size: .75rem;
+  font-weight: 650;
+}
+
+.pill::before {
+  content: "";
+  width: .375rem;
+  height: .375rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pill:is(.operational, .delivered, .resolved) { background: var(--green-surface); color: var(--green); }
+.pill:is(.down, .failed) { background: var(--red-surface); color: var(--red); }
+.pill:is(.degraded, .pending, .queued, .investigating, .identified) { background: var(--amber-surface); color: var(--amber); }
+
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
