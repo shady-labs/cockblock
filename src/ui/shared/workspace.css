@@ -147,3 +147,33 @@
 .service-stack details[open] summary { border-bottom: 1px solid var(--line); background: var(--console-purple-panel); }
 .service-stack .card { border: 0; box-shadow: none; margin: 0; }
 @media (max-width: 600px) { .telemetry-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Shared dashboard chrome and live telemetry */
+.react-dashboard :is(.card, .publishing-strip, .admin-visit, .demo-tools) {
+  border-inline-start: 2px solid color-mix(in srgb, var(--console-purple) 58%, var(--line));
+}
+.react-dashboard :is(.table-header, .publishing-strip, .admin-visit) {
+  background: color-mix(in srgb, var(--console-purple-panel) 45%, var(--panel));
+}
+.react-dashboard .rail-menu[open] summary { border-inline-start: 2px solid var(--console-purple); background: var(--console-purple-panel); }
+.react-dashboard .page-title .page-heading::after {
+  content: "";
+  display: inline-block;
+  width: .17em;
+  height: .17em;
+  margin-inline-start: .18em;
+  background: var(--console-purple);
+  border-radius: 0;
+}
+.react-dashboard .data-table tbody tr:hover { background: var(--console-purple-panel); }
+.react-dashboard .incident-entry { border-inline-start: 2px solid var(--console-purple); }
+.telemetry-window { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .85rem; margin-top: .75rem; }
+.metric-cursor-divider { stroke: var(--line-strong); stroke-dasharray: 2 2; }
+.metric-readout .block-lit { fill: var(--action-fill); }
+.metric-line circle { fill: var(--action-fill); }
+.metric-readout.is-live .block-lit { animation: live-block-drop 1s steps(5, end) infinite; }
+@keyframes live-block-drop {
+  0% { opacity: .35; transform: translateY(-7px); }
+  45%, 100% { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .metric-readout.is-live .block-lit { animation: none; } }
