@@ -124,10 +124,15 @@
 .telemetry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-block: .8rem; }
 .react-dashboard .metric-tile { margin: 0; padding: .9rem; min-width: 0; }
 .metric-tile header, .metric-tile footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .35rem .6rem; }
-.metric-tile header strong { color: var(--console-purple); font-size: clamp(1.1rem, 3vw, 1.6rem); }
+.metric-tile header strong { color: var(--plot-ink); font-size: clamp(1.1rem, 3vw, 1.6rem); }
 .metric-tile footer { font-size: .72rem; color: var(--muted); }
 .metric-plot { display: block; width: 100%; height: 6rem; margin: .65rem 0; }
-.metric-line polyline { fill: none; stroke: var(--console-purple); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.metric-line line { stroke: var(--plot); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.metric-line circle { fill: var(--plot); }
+[data-theme="light"] .metric-line line { stroke: var(--plot-ink); }
+.metric-key { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .7rem; color: var(--muted); font-size: .75rem; }
+.metric-key span { display: inline-flex; align-items: center; gap: .4rem; }
+.metric-key span::before { content: ""; width: .55rem; height: .55rem; background: var(--plot); box-shadow: inset 0 0 0 1px var(--plot-ink); }
 .react-dashboard .card.metric-tile { border-inline-start: 1px solid var(--line); }
 .telemetry-window .chart-mode { flex-wrap: wrap; }
 .service-stack details { border: 1px solid var(--line); background: var(--panel); margin-top: .5rem; }

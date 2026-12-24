@@ -42,7 +42,7 @@ export function Documentation() {
 <h3>Linux · Shell</h3>
 <p>Use curl and Docker on the target machine. Docker Hub must be reachable. The <a href="/install.sh">installer</a> builds a read-only container with host networking and automatic restart. Disk usage refers to the volume containing <code>~/.overline-disk</code>. Docker administrators can inspect the reporting token.</p>
 <h3>Check reports</h3>
-<p>{"Return to Infrastructure and select the server. Blocks shows the last 24 reports. Switch to Line or select a time window below the charts. Infrastructure checks for new reports every five seconds while visible and retains the last 60 reports, normally 30 minutes. Check CPU, RAM, disk usage, and combined network traffic. Network totals include virtual interfaces, so bridged traffic can be counted twice."}</p>
+<p>{"Return to Infrastructure and select the server. Blocks shows the last 24 reports. CPU, RAM and disk turn purple at 70% and coral at 90%. Yellow means normal. These colors do not change alert settings. Network rates stay gray because the agent does not report link capacity. Switch to Line or select a time window below the charts. Infrastructure checks for new reports every five seconds while visible and retains the last 60 reports, normally 30 minutes. Check CPU, RAM, disk usage, and combined network traffic. Network totals include virtual interfaces, so bridged traffic can be counted twice."}</p>
 <h3>{"Read the server state"}</h3>
 <ul>
 <li><strong>{"Waiting"}</strong>{" means the first report has yet to arrive. Check outbound HTTPS and confirm the agent is running. On Linux use "}<code>{"docker logs overline-agent"}</code>{" to inspect logs."}</li>
@@ -81,7 +81,7 @@ export function Documentation() {
 <li>{"In "}<strong>{"Page settings"}</strong>{", edit the title and description, choose Light or Graphite, and check "}<strong>{"Publish this status page"}</strong>{". Save and use "}<strong>{"Open status page"}</strong>{" to copy the URL for visitors."}</li>
 <li>{"Choose "}<strong>{"Post incident"}</strong>{" for an outage or maintenance. Select an affected component and write a public message. Use "}<strong>{"Details"}</strong>{" to add updates and resolve it. Update a manual component’s status separately."}</li>
 </ol>
-<p>{"Each public stack represents one UTC day. Shorter stacks indicate interruptions. A red bottom block means all completed checks failed. Hover, tap, or use the arrow keys to inspect a UTC day. Gaps mean no completed checks. The overall percentage uses all completed samples from the last 90 days."}</p>
+<p>{"Each public stack represents one UTC day. Shorter stacks indicate interruptions. Yellow means all checks passed, purple means some failed, and a coral bottom block means all completed checks failed. Hover, tap, or use the arrow keys to inspect a UTC day. Gaps mean no completed checks. The overall percentage uses all completed samples from the last 90 days."}</p>
 </section>
 <section id={"mcp"}>
 <h2>{"Model Context Protocol (MCP)"}</h2>

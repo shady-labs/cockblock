@@ -1,4 +1,4 @@
-import { BlockGraph } from '../shared/BlockGraph';
+import { BlockGraph, usageTone } from '../shared/BlockGraph';
 import { systems } from './installation';
 import { useState } from 'react';
 import type { ServerSample } from '../shared/contracts';
@@ -18,20 +18,28 @@ function Chart({ title, points, latest, unit, detail, mode, live }: {
   title: string; points: Point[]; latest: number; unit: string; detail: string; mode: Mode; live: boolean;
 }) {
   const max = Math.max(unit === '%' ? 100 : 1, latest, ...points.map(point => point.value));
+  const tone = (value: number) => unit === '%' ? usageTone(value) : 'neutral';
+  const format = (value: number) => (unit === '%' ? Math.floor(value * 10) / 10 : Math.round(value)) + unit;
+  const state = { healthy: 'Normal', degraded: 'Warning', down: 'Critical', neutral: 'Rate' };
+  const caption = (point: Point) => [time(point.time), format(point.value), state[tone(point.value)]].join(' · ');
+  const x = (index: number) => 2 + index * 156 / Math.max(1, points.length - 1);
+  const y = (value: number) => 48 - 46 * value / max;
+  const label = title + ' · ' + format(latest) + ' · ' + state[tone(latest)] + ' · newest sample on the right';
   return <section className="card metric-tile">
-    <header><h3>{title}</h3><strong>{Math.round(latest)}{unit}</strong></header>
+    <header><h3>{title}</h3><strong data-tone={tone(latest)}>{format(latest)}</strong></header>
     <p className="hint">{detail}</p>
     {mode === 'blocks' ? <BlockGraph className="metric-plot" animate={live}
-      label={title + ' block graph, newest sample on the right'}
-      columns={points.map(({ time: stamp, value }, index) => ({
-        key: stamp + ':' + points.slice(0, index).filter(point => point.time === stamp).length,
-        title: time(stamp) + ' · ' + Math.round(value) + unit,
-        level: value / max * 10,
+      label={label}
+      columns={points.map((point, index) => ({
+        key: point.time + ':' + points.slice(0, index).filter(other => other.time === point.time).length,
+        title: caption(point), tone: tone(point.value), level: point.value / max * 10,
       }))} /> : <svg className="metric-plot metric-line" viewBox="0 0 160 50" preserveAspectRatio="none"
-      role="img" aria-label={title + ' line graph, newest sample on the right'}>
-      <polyline points={points.map(({ value }, index) =>
-        `${2 + index * 156 / Math.max(1, points.length - 1)},${48 - 46 * value / max}`).join(' ')} />
-      {points.length === 1 && <circle cx={2} cy={48 - 46 * latest / max} r={1.5} fill="var(--console-purple)" />}
+      role="img" aria-label={label}>
+      {points.map((point, index) => <g key={index} data-tone={tone(point.value)}>
+        <title>{caption(point)}</title>
+        {index > 0 && <line x1={x(index - 1)} y1={y(points[index - 1].value)} x2={x(index)} y2={y(point.value)} />}
+        <circle cx={x(index)} cy={y(point.value)} r={1.25} />
+      </g>)}
     </svg>}
     <footer><span>{points.length} {points.length === 1 ? 'sample' : 'samples'}</span><span>{time(points.at(-1)?.time)}</span></footer>
   </section>;
@@ -56,6 +64,12 @@ export function ServerMetrics({ sample, history, live }: {
         <button className="button compact" aria-pressed={mode === 'blocks'} onClick={() => setMode('blocks')}>Blocks</button>
         <button className="button compact" aria-pressed={mode === 'line'} onClick={() => setMode('line')}>Line</button>
       </div>
+    </div>
+    <div className="metric-key" aria-label="Graph colors">
+      <span data-tone="healthy">Normal &lt;70%</span>
+      <span data-tone="degraded">Warning 70–89.9%</span>
+      <span data-tone="down">Critical ≥90%</span>
+      <span data-tone="neutral">Network rate</span>
     </div>
     <div className="telemetry-grid">
       <Chart title="CPU" {...metrics(item => item.cpu)} unit="%" detail="Processor utilization" />

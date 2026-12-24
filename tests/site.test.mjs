@@ -57,6 +57,8 @@ test('public renderer escapes titles and displays history only for monitored ser
   assert.match(chart,/viewBox="0 0 720 50"/);
   assert.equal(chart.match(/class="block-lit"/g).length, 1);
   assert.match(chart,/data-tone="degraded"/);
+  const mixed = statusHtml({...page,components:[{name:'API',state:'down',daily:{[day-2]:100,[day-1]:90,[day]:0}}]},'pilot');
+  assert.match(mixed,/data-tone="healthy".*data-tone="degraded".*class="is-latest" data-tone="down"/s);
   assert.match(chart,/Service disruption/);
   assert.match(chart,/data-theme="light"/);
 });

@@ -4,11 +4,11 @@ Start with the [component map](README.md#repository-structure), [local setup](RE
 
 ## Shared graphs
 
-Follow the [PR #3 reference](https://github.com/shady-labs/cockblock/pull/3) and [current Graphite preview](docs/telemetry/graphite.png). Use `src/ui/shared/BlockGraph.tsx` for segmented plots. Infrastructure shows up to 24 samples by default with one ten-row stack per report. The newest stack turns yellow. Keep Line mode, the time filters below the graphs and five-second polling.
+Follow the [PR #3 reference](https://github.com/shady-labs/cockblock/pull/3) and [current Graphite preview](docs/telemetry/graphite.png). Use `src/ui/shared/BlockGraph.tsx` for segmented plots. Infrastructure shows up to 24 samples by default with one ten-row stack per report. The newest stack retains its health color and uses motion to show updates. Keep Line mode, the time filters below the graphs and five-second polling.
 
-Monitor strips show categorical results. The homepage and sign-in illustrations use the same geometry. Public pages keep 90 UTC days, with blank days for missing checks and exact values on inspection.
+Use `usageTone` for CPU, memory and disk with transitions at 70% and 90%. Network rates stay neutral until capacity is available. Monitor strips show categorical results. The homepage and sign-in illustrations use the same geometry. Public pages keep 90 UTC days, with blank days for missing checks and exact values on inspection.
 
-Node 24 build and 12 tests passed. Chrome checked the local demo, homepage outage, sign-in artwork and sample public pages in both themes, including mobile, reduced motion and keyboard/touch checks. Frontend only. Verify the production SHA, demo, public page and health after merge.
+Health colors are visual only. The demo seeds a past CPU burst so all three colors are visible. Node 24 build and 12 tests passed, including checks at both thresholds and for a failed latest day. Chrome checked the local demo, homepage outage, sign-in artwork and sample public pages in both themes, including mobile, reduced motion and keyboard/touch checks. Frontend only. Verify the production SHA, demo, public page and health after merge.
 
 ## Public status page rollout
 

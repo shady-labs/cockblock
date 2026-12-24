@@ -16,7 +16,8 @@ function CheckStrip({ checks }: { checks: Check[] }) {
   return <BlockGraph className="console-checks" label={label} columns={recent.map(check => ({
     title: [time(check.time), check.state, check.detail].filter(Boolean).join(' · '),
     level: check.state === 'operational' ? 10 : check.state === 'degraded' ? 5 : check.state === 'down' ? 1 : 0,
-    tone: check.state === 'down' ? 'down' : check.state === 'degraded' ? 'degraded' : undefined,
+    tone: check.state === 'down' || check.state === 'degraded' ? check.state
+      : check.state === 'operational' ? 'healthy' : 'neutral',
   }))} />;
 }
 
