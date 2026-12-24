@@ -1,6 +1,6 @@
 # Overline web handoff
 
-This is [shady-labs/cockblock](https://github.com/shady-labs/cockblock), the internal frontend repository. See [README.md](README.md) for the component map. The [API repository](https://github.com/shady-labs/cockblock-api) owns authentication, authorization, agent builds, monitoring, storage, webhooks, scheduled work and database changes.
+This is [shady-labs/cockblock](https://github.com/shady-labs/cockblock), the internal frontend repository. See [the README tree](README.md#repository-structure) for the component map. The [API repository](https://github.com/shady-labs/cockblock-api) owns authentication, authorization, agent builds, monitoring, storage, webhooks, scheduled work and database changes.
 
 ## What moved
 
@@ -22,3 +22,5 @@ The [initial push run](https://github.com/shady-labs/cockblock/actions/runs/5162
 Verified both GitHub repos by cloning master into separate local folders. Each history contained 15 filtered commits plus the split commit. Clean installs passed five web and five API tests, JavaScript syntax checks, the browser asset build, agent shell syntax, Go vet, race tests and Linux compilation. The pilot and personal GitHub repository were unchanged.
 
 The owner selected **Internal** visibility for both repositories after the initial push. Keep both internal and check enterprise-wide access before configuring deployment credentials.
+
+The [README directory tree](README.md#repository-structure) was checked against tracked paths. Update it when moving components. This documentation update requires no deployment.

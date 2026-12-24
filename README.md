@@ -17,17 +17,43 @@ Visit [the homepage](http://localhost:3000/), [interactive demo](http://localhos
 
 For real sessions start the API with PostgreSQL on port 4388. Open [the dashboard](http://localhost:3000/app). Set `OVERLINE_API_ORIGIN` on the web server to override the default `http://127.0.0.1:4388`. When using a local file, copy `.env.example` to `.env.local` and run `node --env-file=.env.local src/index.mjs`. Configure the API to trust the exact browser origin. Never place credentials in the API origin or browser bundle.
 
-## Source map
+## Repository structure
 
-| Path | Responsibility |
-| --- | --- |
-| `src/client/components` | Charts, tables, dialogs, controls and navigation |
-| `src/client/features` | Authentication, monitoring, infrastructure, alerts, incidents, status pages, preferences and God Mode |
-| `src/client/pages` | Dashboard orchestration, action handling, homepage, demo and history interaction |
-| `src/client/lib` | Session state and browser API client |
-| `src/client/styles` | Graphite and Light tokens and shared CSS |
-| `src/pages` | HTML shells, documentation and public status renderer |
-| `src/site.mjs` and `src/lib/gateway.mjs` | Express entry routes and API forwarding |
+```text
+cockblock/
+├── src/
+│   ├── index.mjs                    # Express web entry point
+│   ├── site.mjs                     # Page routes and admin access checks
+│   ├── lib/
+│   │   └── gateway.mjs              # Same-origin requests to the API
+│   ├── client/
+│   │   ├── app.mjs                  # Dashboard events and navigation
+│   │   ├── appearance.js            # Theme selection
+│   │   ├── assets/                  # Logo and Geist Mono font
+│   │   ├── components/              # Charts, dialogs, controls, navigation and tables
+│   │   ├── features/                # Feature views and forms
+│   │   │   ├── admin.mjs            # God Mode
+│   │   │   ├── alerts.mjs
+│   │   │   ├── auth.mjs
+│   │   │   ├── incidents.mjs
+│   │   │   ├── infrastructure.mjs   # Agent setup and server metrics
+│   │   │   ├── monitors.mjs
+│   │   │   ├── settings.mjs
+│   │   │   └── status-pages.mjs
+│   │   ├── lib/                     # Browser API client and session state
+│   │   ├── pages/                   # Dashboard, landing page, demo and status history
+│   │   └── styles/                  # Shared CSS and Light and Graphite themes
+│   └── pages/                       # HTML templates, docs and changelog
+│       ├── help.mjs                 # Documentation and changelog layout
+│       └── status.mjs               # Public status page renderer
+├── scripts/                         # Asset build and release checks
+├── tests/                           # Demo, gateway and rendering tests
+├── .github/
+│   └── workflows/
+│       └── overline.yml             # Branch checks and optional production release
+├── .env.example                     # Local configuration template
+└── HANDOFF.md                       # Project state and next steps
+```
 
 The server checks the API before sending admin or workspace visit HTML. Only the API grants access. Browser requests use relative paths so passkeys and cookies remain on the web origin. Public HTML uses the API’s published status snapshot. The compact JSON feed remains at `/status/{slug}/data`.
 
