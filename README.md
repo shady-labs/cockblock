@@ -53,6 +53,10 @@ The server checks the API before sending admin or workspace visit HTML. Only the
 3. Publish the page in **Page settings**. Its HTML is at `/status/<workspace>` and its JSON feed is at `/status/<workspace>/data`.
 4. Use **Post incident** for an outage or maintenance notice. Choose an affected component or make the notice page-wide. Use **Details** to post follow-up updates and resolve the incident. A component’s manually set status and the incident’s lifecycle are managed separately.
 
+Visitors see active incidents first. Select an incident title to share its URL while it remains in the published snapshot. Expand resolved incidents for the full timeline. Refresh for the latest UTC snapshot.
+
+[Light preview](docs/status/light.png) · [Graphite preview](docs/status/graphite.png)
+
 Deleting a manual component removes it from the page and keeps past incident updates in the history.
 
 ### Add monitoring or connect it to a page
@@ -78,4 +82,4 @@ Vercel builds branch previews and publishes successful `master` builds to produc
 
 ## Project guides
 
-[Contributing](CONTRIBUTING.md) · [Deployment](RELEASING.md) · [Handoff](HANDOFF.md) · [Security](SECURITY.md) · [MIT](LICENSE) · [Geist Mono license](src/ui/assets/geist-mono-LICENSE.txt)
+[Product ideas](IDEAS.md) · [Contributing](CONTRIBUTING.md) · [Deployment](RELEASING.md) · [Handoff](HANDOFF.md) · [Security](SECURITY.md) · [MIT](LICENSE) · [Geist Mono license](src/ui/assets/geist-mono-LICENSE.txt)

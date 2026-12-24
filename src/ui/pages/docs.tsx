@@ -75,6 +75,7 @@ export function Documentation() {
 </section>
 <section id={"status"}>
 <h2>{"Publish a status page"}</h2>
+<p>Active incidents appear above services with the latest update first. Select an incident title and copy the address to share it. Expand a resolved incident to read its timeline. Refresh the page for a new snapshot.</p>
 <ol>
 <li>{"Open "}<a href={"/app#status"}>{"Status Pages"}</a>{" and choose "}<strong>{"Add component"}</strong>{". Set its name and status. For automatic updates, enable "}<strong>{"Show on the public status page"}</strong>{" on an existing monitor."}</li>
 <li>{"In "}<strong>{"Page settings"}</strong>{", edit the title and description, choose Light or Graphite, and check "}<strong>{"Publish this status page"}</strong>{". Save and use "}<strong>{"Open status page"}</strong>{" to copy the URL for visitors."}</li>

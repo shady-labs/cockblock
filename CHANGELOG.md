@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## Public status pages
+
+- See the current UTC snapshot, operational counts and active incidents before the service list. Paused monitors prevent an all-clear.
+- Select a title to share an incident. Read the newest update first and expand past timelines on demand.
+
+## Infrastructure charts · PR #6
 
 - Infrastructure now shows one solid bar per report. Bars and lines stay still between reports. Choose a one-, five- or ten-minute window ending at the latest sample.
 - The visible console checks for reports every five seconds. The agent reporting interval stays at 30 seconds by default.
