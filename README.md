@@ -23,7 +23,7 @@ In **Infrastructure → Add server**, choose the target OS. Windows uses PowerSh
 
 [Light setup preview](docs/agent/light.png) · [Graphite setup preview](docs/agent/graphite.png)
 
-Select a server from the tabs in **Infrastructure**. Telemetry refreshes while the dashboard is visible. Switch between **Blocks** and **Line**, and expand **Docker** or **Private checks** to inspect the latest report. The demo simulates incoming samples. A real workspace displays data from its Linux agents.
+Select a server from the tabs in **Infrastructure**. The visible dashboard checks for agent reports every second. The agent normally sends one report every 30 seconds. Switch between **Blocks** and **Line** and choose a **1**, **5**, or **10 minute** window. The separate falling column repeats the latest known value between reports. Expand **Docker** or **Private checks** to inspect the latest report. The demo simulates incoming samples. A real workspace displays data from its agents.
 
 ## Repository structure
 

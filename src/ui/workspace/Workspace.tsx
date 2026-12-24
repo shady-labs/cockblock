@@ -71,7 +71,7 @@ function WorkspaceLayout({ account, request, demo, visit, reload }: {
     window.addEventListener('hashchange', handleHash);
     window.addEventListener('keydown', handleKey);
     const timer = window.setInterval(() => {
-      if (!document.hidden && !document.querySelector('dialog[open]') && currentSection() !== 'status') setRevision(value => value + 1);
+      if (!document.hidden && !document.querySelector('dialog[open]') && !['status', 'infrastructure'].includes(currentSection())) setRevision(value => value + 1);
     }, demo ? 5000 : 20000);
     return () => {
       window.removeEventListener('hashchange', handleHash);

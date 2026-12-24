@@ -42,7 +42,7 @@ export function Documentation() {
 <h3>Linux · Shell</h3>
 <p>Use curl and Docker on the target machine. Docker Hub must be reachable. The <a href="/install.sh">installer</a> builds a read-only container with host networking and automatic restart. Disk usage refers to the volume containing <code>~/.overline-disk</code>. Docker administrators can inspect the reporting token.</p>
 <h3>Check reports</h3>
-<p>{"Return to Infrastructure and select the server. The dashboard refreshes every 20 seconds and retains the last 60 reports, normally 30 minutes. Check CPU, RAM, disk usage, and combined network traffic. Network totals include virtual interfaces, so bridged traffic can be counted twice."}</p>
+<p>{"Return to Infrastructure and select the server. Infrastructure checks for new reports every second while visible and retains the last 60 reports, normally 30 minutes. Check CPU, RAM, disk usage, and combined network traffic. Network totals include virtual interfaces, so bridged traffic can be counted twice."}</p>
 <h3>{"Read the server state"}</h3>
 <ul>
 <li><strong>{"Waiting"}</strong>{" means the first report has yet to arrive. Check outbound HTTPS and confirm the agent is running. On Linux use "}<code>{"docker logs overline-agent"}</code>{" to inspect logs."}</li>
