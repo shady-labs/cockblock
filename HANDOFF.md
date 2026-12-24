@@ -26,3 +26,5 @@ Verified both GitHub repos by cloning master into separate local folders. Each h
 Vercel builds `master` pushes and merges for production in `team-shady/cockblock`. Other branches get preview URLs. Keep `OVERLINE_WEB_CD` unset to avoid duplicate releases. GitHub Actions checks run independently and do not gate native builds. Set the preview API origin to an isolated API before testing the gateway. Keep pilot credentials out of previews.
 
 The [README directory tree](README.md#repository-structure) was checked against tracked paths. Update it when moving components. This documentation update requires no deployment.
+
+Keep the direct Express import in src/index.mjs for Vercel framework detection. Without an isolated API origin, previews still serve the landing page and demo. API requests and privileged pages return 503 in that mode.

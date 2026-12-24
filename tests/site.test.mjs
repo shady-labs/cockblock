@@ -78,3 +78,17 @@ test('same-origin gateway preserves auth and API boundaries', async t => {
   assert.match(await (await fetch(base+'/status/pilot')).text(), /data-theme="graphite"/);
   assert.deepEqual(await (await fetch(base+'/status/pilot/data')).json(),{public:true});
 });
+
+test('unconfigured previews serve the demo and block API and admin access', async t => {
+  const previous = process.env.VERCEL_ENV;
+  t.after(() => {
+    if (previous === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = previous;
+  });
+  process.env.VERCEL_ENV = 'preview';
+  const base = await listen(t, createSite(''));
+  assert.equal((await fetch(base + '/demo')).status, 200);
+  for (const path of ['/admin', '/app/api/monitors', '/health']) {
+    assert.equal((await fetch(base + path)).status, 503);
+  }
+});

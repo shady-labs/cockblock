@@ -13,9 +13,10 @@ const docs = helpPage('Documentation', readFileSync(new URL('./pages/docs.html',
 const changelog = helpPage('Changelog', readFileSync(new URL('./pages/changelog.html', import.meta.url), 'utf8'));
 const policy = "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'";
 
-export function createSite(api = process.env.OVERLINE_API_ORIGIN) {
-  const forward = gateway(apiOrigin(api));
-  const app = express();
+export function createSite(api = process.env.OVERLINE_API_ORIGIN, app = express()) {
+  const forward = !api && process.env.VERCEL_ENV === 'preview'
+    ? (_, res) => res.status(503).json({error: 'No preview API configured'})
+    : gateway(apiOrigin(api));
   app.disable('x-powered-by');
   app.use((req, res, next) => {
     res.set({
