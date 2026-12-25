@@ -8,7 +8,7 @@ import { Documentation } from './pages/docs';
 import { Changelog } from './pages/changelog';
 import { Status } from './pages/Status';
 
-type PageKind = 'home' | 'workspace' | 'demo' | 'admin' | 'visit';
+type PageKind = 'home' | 'connect' | 'workspace' | 'demo' | 'admin' | 'visit';
 
 function documentPage(title: string, body: ReactNode, options: {
   page?: PageKind; theme?: Theme; styles?: string[]; noindex?: boolean; guide?: boolean; status?: boolean; appOrigin?: string;
@@ -46,7 +46,7 @@ export function homeHtml(radar?: string) {
 }
 
 export function appHtml(page: Exclude<PageKind, 'home'>, appOrigin?: string) {
-  const title = page === 'admin' ? 'God Mode' : page === 'demo' ? 'Interactive demo' : 'Workspace';
+  const title = page === 'connect' ? 'Connect machine' : page === 'admin' ? 'God Mode' : page === 'demo' ? 'Interactive demo' : 'Workspace';
   return documentPage(title + ' · ' + brandName, <div id="overline-root" data-page={page}><Loading /></div>,
     { page, appOrigin, styles: ['app', 'workspace'], noindex: true });
 }

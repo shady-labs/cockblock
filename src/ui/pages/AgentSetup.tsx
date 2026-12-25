@@ -7,7 +7,7 @@ const flows = [
     prompt: machinePrompt,
     steps: [
       'Linux with Docker detected. Approve installation or decline.',
-      'You approve this machine in your workspace.',
+      'Verify the machine and choose a workspace in your browser.',
       'Agent running. Waiting for the first report.',
       'First report received in Infrastructure.',
     ],
@@ -26,16 +26,16 @@ export function AgentSetup() {
   const flow = flows[index];
   return <section className="wrap setup ai-setup" id="ai" aria-label="Set up with AI">
     <div><span className="kicker">Set up with AI</span>
-      <h2>Give your agent<br />the next check<span>.</span></h2>
+      <h2>Choose what<br />to monitor<span>.</span></h2>
       <p>Pick a task. Copy the prompt into your coding assistant or step through an example here. Investigations and reports need a connected workspace.</p>
       <div className="agent-tasks">{flows.map((item, i) => <button disabled={!ready} key={item.label} className={'button '+(i === index ? 'primary' : 'secondary')}
         aria-pressed={i === index} onClick={() => {select(i); advance(0); announce('');}}>{item.label}</button>)}</div>
       {flow.prompt === machinePrompt ?
-        <p>Windows, macOS or Linux with Docker. Confirm with your assistant, then approve in your browser. The installer checks the first report. No MCP needed. <a href="/docs#servers">How it works ↗</a></p> :
-        <p><a href="/docs#mcp">Connect MCP ↗</a> · <a href="/demo#developers">Try Developers ↗</a></p>}
+        <p>Windows, macOS or Linux with Docker. Confirm with your assistant, then approve in your browser. Monitoring runs in the background. No MCP needed. <a href="/docs#servers">How it works ↗</a></p> :
+        <p><a href="/docs#mcp">Connect MCP ↗</a> · <a href="/demo#developers">Try AI &amp; Integrations ↗</a></p>}
     </div>
     <div className="terminal">
-      <div><span>Agent prompt</span><span>Simulated demo</span></div>
+      <div><span>Assistant prompt</span><span>Simulated demo</span></div>
       <pre><code>{flow.prompt}</code></pre>
       <ol aria-live="polite">{flow.steps.slice(0,step).map(line => <li key={line}>{line}</li>)}</ol>
       <footer className="agent-tasks">

@@ -5,7 +5,7 @@
   font-display: swap;
 }
 
-body:is([data-surface="workspace"], [data-surface="visit"], [data-surface="demo"], [data-surface="admin"], [data-surface="status"], [data-surface="guide"]) {
+body:is([data-surface="connect"], [data-surface="workspace"], [data-surface="visit"], [data-surface="demo"], [data-surface="admin"], [data-surface="status"], [data-surface="guide"]) {
   background-image: radial-gradient(var(--grid-pixel) 1px, transparent 1px);
   background-size: 16px 16px;
 }

@@ -1,5 +1,7 @@
 # down bad web
 
+Keep machine setup separate from assistant authorization. Test /connect, login, local verification, code fallback, denial, progress, first report and optional MCP links. Never log a grant, code, proof or URL fragment. Preserve legacy #developers links and match downloads to the signed agent release.
+
 ## Team updates
 
 - For roadmap questions, lead with the next relevant sprint and its goal. For sprint plans, progress reports and handoffs, summarize each relevant epic once across repositories. Use a short line with the epic link, current outcome or status, and next action. Surface blockers, decisions and failed or skipped checks even in a brief update.

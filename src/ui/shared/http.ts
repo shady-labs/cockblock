@@ -17,7 +17,7 @@ export function makeRequest(demo?: DemoSource, workspace?: string): Request {
   return async function request<T>(path: string, method: Method = 'GET', payload?: object, signal?: AbortSignal): Promise<T> {
     if (demo) return structuredClone(demo.request(path, method, payload)) as T;
     const response = await fetch(path, {
-      method, credentials: 'same-origin', cache: 'no-store', signal,
+      method, redirect: path.startsWith('/app/api/developers/requests/') ? 'error' : 'follow', credentials: 'same-origin', cache: 'no-store', signal,
       headers: {
         ...(payload === undefined ? {} : { 'Content-Type': 'application/json' }),
         ...(workspace && path.startsWith('/app/api/') ? { 'X-Downbad-Workspace': workspace } : {}),
@@ -90,4 +90,23 @@ export async function cliAvailable(windows:boolean,signal:AbortSignal) {
   const response=await fetch(windows?'/cli/install.ps1':'/cli/install.sh',
     {method:'HEAD',credentials:'omit',redirect:'error',cache:'no-store',signal});
   return response.status===200;
+}
+
+// The agent listens only on loopback. Never accept a callback URL from a link.
+export async function machineProof(id:string, port:number, lifetime:AbortSignal):Promise<string> {
+  if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id) ||
+      !Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Invalid installer.');
+  const signal = AbortSignal.any([lifetime, AbortSignal.timeout(15000)]);
+  signal.throwIfAborted();
+  const response = await fetch('http://127.0.0.1:'+port+'/connect/'+id, {
+    method:'POST', headers:{'X-Downbad-Connect':'1'}, mode:'cors',
+    redirect:'error', credentials:'omit', cache:'no-store', referrerPolicy:'no-referrer', signal,
+  });
+  if (!response.ok || !response.headers.get('content-type')?.startsWith('application/json'))
+    throw new Error('Installer unavailable.');
+  const result = await response.json();
+  signal.throwIfAborted();
+  if (typeof result?.proof !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(result.proof))
+    throw new Error('Invalid installer response.');
+  return result.proof;
 }

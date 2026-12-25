@@ -1,5 +1,15 @@
 # down bad web handoff
 
+Rehearsed a passkey session with disposable TLS PostgreSQL, the Go API and a Go enrollment fixture in Chrome. Local browser verification and private code fallback each produced a sample. Denial added no server. All left developer keys empty. The fixture substitutes service startup. Native installation belongs to the agent matrix. Roll back download pins first and keep /connect available to released clients.
+
+## Sprint 4.6 · Connect a machine
+
+The installer opens `/connect#request=…`. Check the hostname and workspace before choosing **Connect machine**. Compatible desktops verify through a temporary loopback listener. Allow local network access only for setup you started. Use a private code on SSH, another device or when the browser blocks verification. Do not share the link, code or proof.
+
+Wait for the first report in Infrastructure. Closing your browser or coding assistant leaves monitoring running. **Skip** takes you to the server list. **Connect AI assistant** opens AI & Integrations → MCP for a separate authorization. A skill supplies instructions only.
+
+The initial web rollout retains the v1.2.1 code flow. Switch the guide and downloads together only after verifying the signed v1.3.0 manifest and all six assets. Existing installs keep reporting.
+
 ## Browser enrollment · v1.2.1
 
 [Agent #24](https://github.com/shady-labs/downbad-agent/pull/24) shipped at 8fd2cfa. PR and master each confirmed a default browser request and a real first report on clean Windows, Intel Mac and Linux runners using loopback approval. Verified all nine assets and clean module download. Web build, 46 tests and both themes at 320 and 1280 px passed. Physical UAC and customer device policy still depend on the host.

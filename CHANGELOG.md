@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add /connect for machine approval and progress. AI & Integrations keeps optional MCP access separate.
+
 - The native agent requests the default browser during enrollment. Keep the private terminal open for the code, progress and retry guidance.
 
 - Assistants should offer native Approve and Decline choices when supported and ask in chat otherwise. Users still handle OS and browser approvals.

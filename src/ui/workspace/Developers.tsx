@@ -13,6 +13,7 @@ import {requestID} from './connection';
 import {approvalsHash, useActivity} from './ActivityFeed';
 import {CLI} from './CLI';
 
+const mcpHash = '#developers?mcp';
 const sections = ['API keys', 'Connections', 'Assistant activity', 'MCP', 'CLI', 'Skills', 'Monitoring as code', 'API explorer', 'Deployments', 'Audit log'] as const;
 type Section = typeof sections[number];
 type Dialog = {kind:'issue'} | {kind:'issued'; token:string} | {kind:'revoke'; key:DeveloperKey} | {kind:'deployment'};
@@ -60,7 +61,7 @@ function Keys({data, revoke, connect}: {data: DeveloperOverview; revoke(key:Deve
 export default function Developers({api,demo,revision,workspace}:FeatureProps) {
   const activity = useActivity();
   const [request,setRequest] = useState(()=>demo?'':requestID(location.hash));
-  const [section,setSection] = useState<Section>(request?'Connections':location.hash===approvalsHash?'Assistant activity':'API keys');
+  const [section,setSection] = useState<Section>(request?'Connections':location.hash===mcpHash?'MCP':location.hash===approvalsHash?'Assistant activity':'API keys');
   const [notice,setNotice] = useState('');
   const [dialog,setDialog] = useState<Dialog>();
   useEffect(()=>{
@@ -71,13 +72,15 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
       setRequest(next);
       setDialog(undefined);
       if (next) setSection('Connections');
+      else if (location.hash===mcpHash) setSection('MCP');
       else if (location.hash===approvalsHash) setSection('Assistant activity');
     }
     window.addEventListener('hashchange',onHash);
     return ()=>window.removeEventListener('hashchange',onHash);
   },[demo]);
   function chooseSection(next:Section) {
-    if (location.hash===approvalsHash && next!=='Assistant activity') history.replaceState(null,'','#developers');
+    if (next==='MCP') history.replaceState(null,'',mcpHash);
+    else if (location.hash===mcpHash || (location.hash===approvalsHash && next!=='Assistant activity')) history.replaceState(null,'','#developers');
     setSection(next);
   }
   const close = () => setDialog(undefined);
@@ -105,10 +108,10 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
     <a href="#developers">Leave without approving</a>
   </>;
   return <>
-    <Heading title="Developers" description="Connect your tools and control workspace access.">
+    <Heading title="AI & Integrations" description="Connect an assistant with MCP, automate with API keys or send alerts to a webhook.">
       <button className="button primary" onClick={() => setDialog({kind:'issue'})}>Create API key</button>
     </Heading>
-    <div className="dev-tabs" role="group" aria-label="Developer tools">
+    <div className="dev-tabs" role="group" aria-label="AI & Integrations">
       {sections.map(item => <button className="button compact" key={item} aria-pressed={section===item}
         onClick={() => chooseSection(item)}>{item}</button>)}
       <a className="button compact quiet" href="#alerts">Webhooks ↗</a>
@@ -122,7 +125,7 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
       {data && <Connections keys={data.keys} revoke={key=>setDialog({kind:'revoke',key})}/>}
     </>}
     {section==='Assistant activity' && <AssistantActivity api={api} workspace={workspace} revision={revision}/>}
-    {data && section==='API keys' && <Keys data={data} revoke={key => setDialog({kind:'revoke',key})} connect={() => setSection('MCP')}/>}
+    {data && section==='API keys' && <Keys data={data} revoke={key => setDialog({kind:'revoke',key})} connect={() => chooseSection('MCP')}/>}
     {data && section==='Audit log' && <>
       <div className="actions"><span className="hint">Most recent 100 events</span>
         <button className="button compact secondary" onClick={refresh}>Refresh</button></div>

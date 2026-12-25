@@ -16,7 +16,7 @@ export default function Infrastructure({ api, demo, revision, command, consumeCo
   const load = useCallback((signal: AbortSignal) => api<List<Server>>('/servers', 'GET', undefined, signal), [api]);
   const { data, error, refresh } = useResource(load, revision, 5000);
   const [system, setSystem] = useState<System>(() => suggestedSystem(navigator.platform));
-  const [selection, setSelection] = useState<string>();
+  const [selection, setSelection] = useState(()=>new URLSearchParams(location.hash.split('?')[1]).get('server'));
   const [dialog, setDialog] = useState<Dialog>();
   useEffect(() => {
     if (command === 'add-server') {

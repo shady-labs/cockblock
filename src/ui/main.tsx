@@ -13,6 +13,7 @@ function BrowserPage({ page }: { page: string }) {
   const visit = page === 'visit' ? location.pathname.replace(/\/$/, '') : undefined;
   if (page === 'demo') return <Demo />;
   if (page === 'admin') return <Admin />;
+  if (page === 'connect') return <Workspace connect />;
   if (page === 'workspace' || visit) return <Workspace visit={visit} />;
   return null;
 }
@@ -22,8 +23,8 @@ if (root) {
   const page = root.dataset.page ?? '';
   const app = <ErrorBoundary><Suspense fallback={<Loading />}><BrowserPage page={page} /></Suspense></ErrorBoundary>;
   const appOrigin = document.body.dataset.appOrigin;
-  if (page === 'workspace' && appOrigin && location.origin !== appOrigin) {
-    location.replace(appOrigin + '/app' + location.search + location.hash);
+  if ((page === 'workspace' || page === 'connect') && appOrigin && location.origin !== appOrigin) {
+    location.replace(appOrigin + (page === 'connect' ? '/connect' : '/app') + location.search + location.hash);
   } else if (page === 'home') {
     void import('./pages/Home').then(({ default: Home }) => {
       hydrateRoot(root, <Home radar={root.dataset.radar} />);

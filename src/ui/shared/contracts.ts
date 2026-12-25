@@ -214,6 +214,9 @@ export interface ConnectionRequest {
   environment:string;
   workspace:string;
   grantMinutes?:number;
+  port?:number;
+  serverId?:string;
+  stage?:'approved'|'installing'|'claimed'|'running'|'reported'|'failed';
 }
 export interface AssistantPlan {
   id:string;

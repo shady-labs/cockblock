@@ -40,6 +40,10 @@ export function createSite(api = process.env.OVERLINE_API_ORIGIN, app = express(
   });
   app.get(/^\/radar(?:\/[a-z0-9-]{1,40})?\/?$/, (req, res) => res.send(homeHtml(req.path.replace(/\/$/, ''))));
   app.get('/app', (_, res) => res.send(workspace));
+  app.get('/connect', (_, res) => {
+    res.set('Content-Security-Policy', policy + "; connect-src 'self' http://127.0.0.1:*/connect/");
+    res.send(appHtml('connect', appOrigin ?? undefined));
+  });
   app.get('/demo', (_, res) => {
     res.set('Content-Security-Policy', policy + "; connect-src 'none'");
     res.send(demo);

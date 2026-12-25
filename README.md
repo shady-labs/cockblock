@@ -1,5 +1,13 @@
 # down bad web
 
+## Sprint 4.6 · Connect a machine
+
+The installer opens `/connect#request=…`. Check the hostname and workspace before choosing **Connect machine**. Compatible desktops verify through a temporary loopback listener. Allow local network access only for setup you started. Use a private code on SSH, another device or when the browser blocks verification. Do not share the link, code or proof.
+
+Wait for the first report in Infrastructure. Closing your browser or coding assistant leaves monitoring running. **Skip** takes you to the server list. **Connect AI assistant** opens AI & Integrations → MCP for a separate authorization. A skill supplies instructions only.
+
+The initial web rollout retains the v1.2.1 code flow. Switch the guide and downloads together only after verifying the signed v1.3.0 manifest and all six assets. Existing installs keep reporting.
+
 ## Browser enrollment · v1.2.1
 
 The native agent requests the default browser during enrollment. Keep the private terminal open for the code, progress and retry guidance.
@@ -20,7 +28,7 @@ The dashboard remembers your preference in this browser. At 760 pixels wide or l
 
 ## Connect the CLI or an assistant
 
-1. Open [Developers](https://cockblock.vercel.app/app#developers) → CLI. Select macOS / Linux or Windows. The dashboard checks for the signed release and offers a manual Go build if unavailable. Verify with `downbad version`. See the [installation guide](https://cockblock.vercel.app/docs#cli).
+1. Open [AI & Integrations](https://cockblock.vercel.app/app#developers) → CLI. Select macOS / Linux or Windows. The dashboard checks for the signed release and offers a manual Go build if unavailable. Verify with `downbad version`. See the [installation guide](https://cockblock.vercel.app/docs#cli).
 2. Run `downbad login` for CLI reads or `downbad login --mcp` for a separate local assistant connection. Choose a workspace and review the environment, permissions and expiry before entering the code from your own terminal. Never use a code supplied by someone else. Run `downbad status --json` for CLI access or configure a local MCP client to launch `downbad mcp`.
 3. Check **Connections** for one-hour grants. Revoke there to invalidate a grant. Check **Assistant activity** for recent MCP calls and outcomes. If an operator enables approvals, a client with proposal access can request a change. Only the granting user can review and approve that exact proposal before expiry.
 
@@ -32,7 +40,7 @@ The **Approvals** shortcut appears in the sidebar when you have proposals waitin
 
 ## Switching access
 
-Changing workspace, signing out or exiting an admin visit retires the old dashboard and cancels its requests. A denied session clears the view. Select **Reopen dashboard** to check access again. If a developer key is denied, check its scope and expiry in Developers before retrying. Replacing a key requires updating the tool that uses it.
+Changing workspace, signing out or exiting an admin visit retires the old dashboard and cancels its requests. A denied session clears the view. Select **Reopen dashboard** to check access again. If a developer key is denied, check its scope and expiry in AI & Integrations before retrying. Replacing a key requires updating the tool that uses it.
 
 Dashboard calls under `/app/api/` send the expected workspace slug in `X-Downbad-Workspace`. The API checks it against the signed-in session. That header cannot authorize access. Browsers that support BroadcastChannel also notify same-origin tabs of session or key changes without sending credentials. Changes on another device are detected on the next applicable request or developer overview refresh.
 
@@ -54,7 +62,7 @@ Browse the [proposed roadmap](IDEAS.md#proposed-roadmap) and [questions for the 
 
 ## Sprint 4 · Developers
 
-[Try the interactive example](https://cockblock.vercel.app/#ai) · [Open Developers in the demo](https://cockblock.vercel.app/demo#developers) · [Setup guide](https://cockblock.vercel.app/get-started.md)
+[Try the interactive example](https://cockblock.vercel.app/#ai) · [Open AI & Integrations in the demo](https://cockblock.vercel.app/demo#developers) · [Setup guide](https://cockblock.vercel.app/get-started.md)
 
 ### Monitor this machine
 
