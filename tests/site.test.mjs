@@ -188,3 +188,19 @@ test('public status keeps the 90-day default, supports shorter ranges and escape
   assert.doesNotMatch(html,/<script>sample/);
   assert.match(html,/type="module" src="\/assets\/status-history.js"/);
 });
+
+test('workspace scope reaches dashboard API only and legacy requests omit the hint', async t => {
+  const upstream = await listen(t, (req,res) => {
+    res.setHeader('Content-Type','application/json');
+    res.end(JSON.stringify({slug:req.headers['x-downbad-workspace'] || null}));
+  });
+  const base = await listen(t, createSite(upstream));
+  const headers = {'X-Downbad-Workspace':'alpha'};
+  for (const path of ['/app/api/monitors', '/app/api/developers']) {
+    assert.deepEqual(await (await fetch(base+path,{headers,method:'POST'})).json(),{slug:'alpha'});
+    assert.deepEqual(await (await fetch(base+path)).json(),{slug:null});
+  }
+  for (const path of ['/v1/monitors','/mcp','/app/auth/session']) {
+    assert.deepEqual(await (await fetch(base+path,{headers})).json(),{slug:null});
+  }
+});

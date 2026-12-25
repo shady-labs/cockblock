@@ -1,8 +1,9 @@
 import type { AdminOverview } from '../shared/contracts';
 import { Input } from '../shared/controls';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, Brand, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components';
-import { HttpError, errorMessage, makeRequest } from '../shared/http';
+import { errorMessage } from '../shared/http';
+import { AccessState, useAccess } from '../shared/access';
 import { ThemeButton } from '../shared/preferences';
 import { useResource } from '../shared/useResource';
 
@@ -21,42 +22,38 @@ function activeTab(): Tab {
 function percent(used: number, total: number) { return total ? Math.floor(100 * used / total) + '%' : '—'; }
 
 export default function Admin() {
-  const request = useMemo(() => makeRequest(), []);
+  const access = useAccess();
+  if (access.message !== undefined) return <AccessState message={access.message} admin/>;
+  return <AdminView {...access}/>;
+}
+
+function AdminView({request, retire}: ReturnType<typeof useAccess>) {
   const [tab, setTab] = useState(activeTab);
   const [query, setQuery] = useState('');
   const [action, setAction] = useState<{ kind: Action; target: string }>();
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
-  const load = useCallback(async (signal: AbortSignal) => {
-    try { return await request<AdminOverview>('/admin/overview', 'GET', undefined, signal); }
-    catch (error) {
-      if (error instanceof HttpError && error.status === 401) location.replace('/app?admin-login');
-      if (error instanceof HttpError && error.status === 403) location.replace('/app');
-      throw error;
-    }
-  }, [request]);
+  const load = useCallback((signal: AbortSignal) =>
+    request<AdminOverview>('/admin/overview', 'GET', undefined, signal), [request]);
   const { data, error, refresh } = useResource(load, 0, 30000, true);
   useEffect(() => {
     function hash() { setTab(activeTab()); setQuery(''); }
-    function restore(event: PageTransitionEvent) { if (event.persisted) location.reload(); }
     window.addEventListener('hashchange', hash);
-    window.addEventListener('pageshow', restore);
     return () => {
       window.removeEventListener('hashchange', hash);
-      window.removeEventListener('pageshow', restore);
     };
   }, []);
   useEffect(() => {
     if (!data) return;
-    const expiry = setTimeout(() => location.replace('/app?admin-login'), Math.max(0, data.until - data.now));
+    const expiry = setTimeout(() => { if (retire()) location.replace('/app?admin-login'); }, Math.max(0, data.until - data.now));
     return () => clearTimeout(expiry);
-  }, [data]);
+  }, [data, retire]);
 
   async function enter(target: string) {
     setBusy(true); setFailure('');
     try {
       const visit = await request<{ id: string }>('/admin/manage', 'POST', { action: 'enter', target });
-      location.assign('/admin/workspace/' + encodeURIComponent(visit.id));
+      if (retire()) location.assign('/admin/workspace/' + encodeURIComponent(visit.id));
     } catch (error) { setFailure(errorMessage(error)); setBusy(false); }
   }
   const visit = (target: string) => <button className="button secondary compact" disabled={busy} onClick={() => void enter(target)}>Enter workspace</button>;
@@ -71,7 +68,7 @@ export default function Admin() {
 
   return <>
     <header><Brand href="/app" /><strong>God Mode</strong><span id="actor" className="metric">{data && '@' + data.handle}</span>
-      <ThemeButton /><a className="button secondary compact" href="/app">Exit admin</a></header>
+      <ThemeButton /><a className="button secondary compact" href="/app" onClick={() => retire()}>Exit admin</a></header>
     <main>
       <nav id="tabs" aria-label="Administration">{(Object.keys(tabs) as Tab[]).map(key =>
         <a key={key} href={'#' + key} aria-current={key === tab ? 'page' : undefined}>{tabs[key]}</a>)}</nav>

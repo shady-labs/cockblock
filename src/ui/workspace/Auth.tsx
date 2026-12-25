@@ -1,3 +1,4 @@
+import {announceChange} from '../shared/access';
 import { BlockGraph } from '../shared/BlockGraph';
 import { Input } from '../shared/controls';
 import { useState } from 'react';
@@ -25,6 +26,7 @@ export default function Auth({ request, complete, initialLogin, admin, error }: 
           await request<PublicKeyCredentialCreationOptionsJSON>(route + '/options', 'POST', payload)) });
     if (!(credential instanceof PublicKeyCredential)) throw new Error('Select a passkey and try again.');
     await request(route + '/verify', 'POST', credential.toJSON());
+    announceChange('session');
     if (admin) location.replace('/admin');
     else complete();
   }

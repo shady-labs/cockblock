@@ -1,3 +1,4 @@
+import {announceChange,useAccessChanges} from '../shared/access';
 import {useCallback, useState} from 'react';
 import {ActionForm, CopyValue, Heading, Loading, Modal, Pill, Table, field, time} from '../shared/components';
 import type {DeveloperKey, DeveloperOverview, IssuedKey} from '../shared/contracts';
@@ -56,6 +57,15 @@ export default function Developers({api,demo,revision}:FeatureProps) {
   const close = () => setDialog(undefined);
   const load = useCallback((signal:AbortSignal) => api<DeveloperOverview>('/developers','GET',undefined,signal),[api]);
   const {data,error,refresh} = useResource(load,revision,30000,true);
+  const [keyRevision, setKeyRevision] = useState(0);
+  const resetKeys = useCallback(() => {
+    setDialog(undefined);
+    setKeyRevision(previous => previous + 1);
+    refresh();
+  }, [refresh]);
+  useAccessChanges('keys', !demo, resetKeys);
+  // Invalidate the explorer when polling picks up a revocation from another device.
+  const access = keyRevision + ':' + (data?.keys.filter(k => !k.revoked && k.expires > Date.now()).map(k => k.id).sort().join(',') ?? '');
   return <>
     <Heading title="Developers" description="Connect your tools and control workspace access.">
       <button className="button primary" onClick={() => setDialog({kind:'issue'})}>Create API key</button>
@@ -65,6 +75,7 @@ export default function Developers({api,demo,revision}:FeatureProps) {
         onClick={() => setSection(item)}>{item}</button>)}
       <a className="button compact quiet" href="#alerts">Webhooks ↗</a>
     </div>
+    {keyRevision > 0 && <p role="status">Developer access changed. Check active keys before retrying.</p>}
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
     {!data && !error && ['API keys','Deployments','Audit log'].includes(section) && <Loading inline label="Loading developer tools…"/>}
     {data && section==='API keys' && <Keys data={data} revoke={key => setDialog({kind:'revoke',key})} connect={() => setSection('MCP')}/>}
@@ -82,8 +93,8 @@ export default function Developers({api,demo,revision}:FeatureProps) {
       <p className="hint">Monitor history marks deployments across the workspace. The latest 500 events are retained.</p>
       <Snippet code="downbad deployments record --environment production --commit $(git rev-parse HEAD)"/>
     </>}
-    {section==='MCP' && <MCP api={api} demo={demo}/>}
-    {section==='API explorer' && <Explorer api={api} demo={demo}/>}
+    {section==='MCP' && <MCP key={access} api={api} demo={demo}/>}
+    {section==='API explorer' && <Explorer key={access} api={api} demo={demo}/>}
     {(section==='CLI' || section==='Skills' || section==='Monitoring as code') && <Guide section={section}/>}
     {dialog?.kind==='issue' && <Modal close={close} title="Create API key">
       <ActionForm close={close} label="Create key" submit={async form => {
@@ -112,7 +123,8 @@ export default function Developers({api,demo,revision}:FeatureProps) {
     {dialog?.kind==='revoke' && <Modal close={close} title="Revoke API key?">
       <ActionForm close={close} label="Revoke key" submit={async () => {
         await api('/developers/'+encodeURIComponent(dialog.key.id),'DELETE');
-        close(); refresh();
+        if (!demo) announceChange('keys');
+        resetKeys();
       }}><p>Anything using <strong>{dialog.key.name} (#{dialog.key.id.slice(0,8)})</strong> will lose access immediately.</p></ActionForm>
     </Modal>}
     {dialog?.kind==='deployment' && <Modal close={close} title="Record deployment">

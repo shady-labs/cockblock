@@ -84,3 +84,41 @@ test('only compare timed observations on both sides of a deployment', () => {
   assert.deepEqual(compareLatency([before,after,{time:12,state:'down'},{time:32,state:'pending',latency:0}], event),
     {beforeCount:1,beforeMs:50,afterCount:1,afterMs:200});
 });
+
+test('a retired dashboard drops late reads, rejects stale writes and isolates the next workspace', async t => {
+  const outfile='dist/scope-'+process.pid+'.mjs';
+  await build({entryPoints:['src/ui/shared/http.ts'],outfile,bundle:true,format:'esm'});
+  t.after(()=>unlink(outfile));
+  const {makeRequest,guardRequest,inspectDeveloperApi}=await import('../'+outfile);
+  const calls=[];
+  let status=200;
+  let pending;
+  t.mock.method(globalThis,'fetch',async (path,options)=>{
+    calls.push({path,options});
+    if (path.endsWith('/slow')) return new Promise(resolve=>{pending=resolve});
+    if (path.startsWith('/app/api/')) return new Response('invalid',{status,headers:{'Content-Type':'application/json'}});
+    return Response.json({items:[]},{status});
+  });
+  const first=new AbortController();
+  const alpha=guardRequest(makeRequest(undefined,'alpha'),first.signal,()=>first.abort());
+  const late=alpha('/app/api/slow');
+  first.abort();
+  pending(Response.json({items:['first workspace']}));
+  await assert.rejects(late,{name:'AbortError'});
+  await assert.rejects(alpha('/app/api/incidents','POST',{}),{name:'AbortError'});
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].options.signal.aborted,true);
+  assert.equal(calls[0].options.headers['X-Downbad-Workspace'],'alpha');
+
+  for (status of [401,403]) {
+    const next=new AbortController();
+    const beta=guardRequest(makeRequest(undefined,'beta'),next.signal,()=>next.abort());
+    await assert.rejects(beta('/app/api/monitors'),{status});
+    assert.equal(calls.at(-1).options.headers['X-Downbad-Workspace'],'beta');
+    assert.equal(next.signal.aborted,true);
+    await assert.rejects(beta('/app/api/monitors','DELETE'),{name:'AbortError'});
+    const token='dbk_'+'z'.repeat(43);
+    await assert.rejects(inspectDeveloperApi('/v1/monitors',token,new AbortController().signal),
+      status===401 ? /expired, invalid or revoked/ : /required read scope/);
+  }
+});

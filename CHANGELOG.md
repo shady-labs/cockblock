@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Clear dashboard access and pending controls on workspace changes, revoked sessions and admin exit. Refresh developer tests when keys change across tabs.
+
 - Summarize sprint progress by epic and expand individual tasks on request or when they need attention.
 
 - Document [sprint delivery](AGENTS.md#sprint-delivery) with cross-repository epics, dependencies and verification before closing issues.
