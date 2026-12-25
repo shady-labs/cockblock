@@ -1,3 +1,4 @@
+import { guides } from './lib/guides.mjs';
 import express from 'express';
 import { fileURLToPath } from 'node:url';
 import { appHtml, helpHtml, homeHtml, statusHtml } from '../dist/render.mjs';
@@ -6,6 +7,7 @@ import { apiOrigin, gateway } from './lib/gateway.mjs';
 const assets = fileURLToPath(new URL('../public/assets/', import.meta.url));
 const home = homeHtml();
 const docs = helpHtml('docs');
+const machineGuides = guides(docs);
 const changelog = helpHtml('changelog');
 const demo = appHtml('demo');
 const admin = appHtml('admin');
@@ -37,6 +39,10 @@ export function createSite(api = process.env.OVERLINE_API_ORIGIN, app = express(
     res.set('Content-Security-Policy', policy + "; connect-src 'none'");
     res.send(demo);
   });
+  for (const [path, content] of machineGuides) {
+    app.get(path, (_, res) => res.type(path.endsWith('.md') ? 'text/markdown' : 'text/plain').send(content));
+  }
+  app.get('/skills', (_, res) => res.redirect('/docs#skills'));
   app.get('/docs', (_, res) => res.send(docs));
   app.get('/changelog', (_, res) => res.send(changelog));
   app.get('/admin', (req, res) => forward(req, res, () => res.send(admin)));

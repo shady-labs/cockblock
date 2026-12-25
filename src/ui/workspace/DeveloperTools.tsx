@@ -1,0 +1,109 @@
+import { useEffect, useRef, useState } from 'react';
+import { ActionForm, field } from '../shared/components';
+import { Dropdown, Input, Option } from '../shared/controls';
+import { explorerPaths, inspectDeveloperApi, type Request } from '../shared/http';
+
+export function Snippet({code}: {code: string}) {
+  const [notice, setNotice] = useState('');
+  return <div className="dev-code">
+    <pre><code>{code}</code></pre>
+    <button className="button secondary compact" onClick={async () => {
+      try { await navigator.clipboard.writeText(code); setNotice('Copied'); }
+      catch { setNotice('Select the text to copy manually.'); }
+    }}>Copy</button>
+    <small role="status">{notice}</small>
+  </div>;
+}
+
+function ReadTest({api, demo, path}: {api: Request; demo: boolean; path: string}) {
+  const [result, setResult] = useState<string>();
+  const controller = useRef<AbortController | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+  const mcp = path === '/mcp';
+  return <>
+    <ActionForm label={mcp ? 'Test connection' : 'Send request'} submit={async form => {
+      setResult(undefined);
+      const token = field(form, 'token').trim();
+      if (input.current) input.current.value = '';
+      controller.current = new AbortController();
+      const {signal} = controller.current;
+      const data = demo ? mcp ? {tools:['get_workspace_health','list_monitors','get_monitor_history','list_checks','list_incidents','get_incident']} : await api(path.slice(3))
+        : await inspectDeveloperApi(path, token, signal);
+      if (!signal.aborted) setResult(JSON.stringify(data, null, 2));
+    }}>
+      {demo ? <p className="hint">Simulated response · no credentials required</p> :
+        <label>Developer key for this request<Input ref={input} type="password" name="token" required
+          placeholder="dbk_…" autoComplete="off" spellCheck={false} /></label>}
+    </ActionForm>
+    {result && <div><p role="status">{demo ? 'Demo' : 'Connected'} · {mcp ? 'Available tools' : 'Response'}</p>
+      <pre className="dev-response" tabIndex={0}>{result}</pre></div>}
+  </>;
+}
+
+export function Explorer({api, demo}: {api: Request; demo: boolean}) {
+  const [path, setPath] = useState<string>(explorerPaths[0]);
+  return <section className="card card-body dev-tools"><h2>API explorer</h2>
+    <p>Try a read using your key’s permissions. <a href="/openapi.json">OpenAPI ↗</a></p>
+    <label>Endpoint<Dropdown value={path} onValueChange={setPath}>
+      {explorerPaths.map(value => <Option key={value} value={value}>GET {value}</Option>)}
+    </Dropdown></label>
+    <p className="hint">{path === '/v1/workspace' ? 'Any developer key' :
+      'Requires '+({'status-page':'status',webhooks:'alerts',deliveries:'alerts'}[path.split('/')[2]] ?? path.split('/')[2])+':read'}</p>
+    <Snippet key={'curl'+path} code={'curl -fsS -H "Authorization: Bearer $DOWNBAD_TOKEN" '+location.origin+path}/>
+    <ReadTest key={path} api={api} demo={demo} path={path}/>
+  </section>;
+}
+
+export function MCP({api, demo}: {api: Request; demo: boolean}) {
+  const [client, setClient] = useState('Codex');
+  const url = location.origin+'/mcp';
+  const code = client === 'Codex'
+    ? '[mcp_servers.downbad]\nurl = "'+url+'"\nbearer_token_env_var = "DOWNBAD_TOKEN"'
+    : JSON.stringify({mcpServers:{downbad:{url, ...(client === 'Claude Code' ? {type:'http'} : {}),
+        headers:{Authorization:'Bearer '+(client === 'Claude Code' ? '${DOWNBAD_TOKEN}' : '${env:DOWNBAD_TOKEN}')}}}},null,2);
+  return <div className="dev-grid">
+    <section className="card card-body dev-tools"><h2>Connect an assistant</h2>
+      <p>Give your client a read-only key through <code>DOWNBAD_TOKEN</code>. Keep the key out of chat and source control.</p>
+      <label>Client<Dropdown value={client} onValueChange={setClient}>
+        {['Codex', 'Claude Code', 'Cursor'].map(value => <Option key={value} value={value}>{value}</Option>)}
+      </Dropdown></label>
+      <strong>{client === 'Codex' ? '~/.codex/config.toml' : client === 'Cursor' ? '~/.cursor/mcp.json' : '.mcp.json'}</strong>
+      <Snippet key={client} code={code}/>
+      <a href="/docs#mcp">MCP setup guide ↗</a>
+    </section>
+    <section className="card card-body dev-tools"><h2>Check access</h2>
+      <p>List the tools available to this key at <code>{url}</code>.</p>
+      <ReadTest api={api} demo={demo} path="/mcp"/>
+      <h3>Try asking</h3>
+      <Snippet code="Which monitors are failing? Compare the last hour of checks and identify any gaps in the data."/>
+    </section>
+  </div>;
+}
+
+const guides = (origin: string) => ({
+  CLI: [
+    ['Install the Go CLI', 'Use Go 1.25 or newer. Open the dashboard from your terminal and paste a scoped key into the hidden prompt.',
+      'go install github.com/shady-labs/cockblock-api/cmd/downbad@latest\ndownbad login\ndownbad status --json', 'cli'],
+    ['Review a project', 'Start in your project directory. Inspect the plan before applying changes.',
+      'downbad init\ndownbad validate\ndownbad plan\ndownbad apply --dry-run', 'config'],
+  ],
+  Skills: [
+    ['Agent skills', 'Review the instructions and choose the skills to install for your coding assistant.',
+      'npx skills add shady-labs/downbad-skills', 'skills'],
+    ['Set up with AI', 'Copy this prompt into your assistant. Review the proposed changes before granting access.',
+      'Fetch '+origin+'/get-started.md and follow it to set up down bad monitoring. Ask before making changes.', 'skills'],
+  ],
+  'Monitoring as code': [
+    ['downbad.yaml', 'Start with this example. Replace the URL and keep credentials outside version control.',
+      'version: 1\nmonitors:\n  - name: Website\n    url: https://example.com\n    interval: 120s', 'config'],
+    ['Preview changes', 'Inspect the plan before running downbad apply --yes. Grant monitors:read to plan and monitors:write to apply changes.',
+      'downbad validate\ndownbad plan\ndownbad apply --dry-run', 'config'],
+  ],
+} as const);
+export function Guide({section}: {section: keyof ReturnType<typeof guides>}) {
+  return <div className="dev-grid">{guides(location.origin)[section].map(([title, text, code, anchor]) =>
+    <section className="card card-body dev-tools" key={title}><h2>{title}</h2>
+      <p>{text}</p><Snippet code={code}/><a href={'/docs#'+anchor}>Read the guide ↗</a>
+    </section>)}</div>;
+}

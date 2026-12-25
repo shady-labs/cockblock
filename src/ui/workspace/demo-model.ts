@@ -1,4 +1,4 @@
-import type { Check, Delivery, Incident, Method, Monitor, Page, Server, Service, Webhook } from '../shared/contracts';
+import type { DeveloperOverview, Check, Delivery, Incident, Method, Monitor, Page, Server, Service, Webhook } from '../shared/contracts';
 
 type DemoMonitor = Monitor & {recentChecks: Check[]};
 
@@ -14,6 +14,12 @@ export function createDemo(initialOutage = false) {
   let sequence = 0;
   const id = () => 'demo-' + ++sequence;
   const start = Date.now();
+  const developer: DeveloperOverview = {
+    keys:[{id:id(),name:'Local assistant',scopes:['monitors:read','incidents:read'],created:start-86400000,expires:start+604800000,lastUsed:start-30000,revoked:null}],
+    audit:[],
+    deployments:[{id:id(),environment:'production',commit:'4e82fa3',created:start-1620000}]
+  };
+  developer.audit.push({keyId:developer.keys[0].id,name:'Local assistant',action:'GET /v1/monitors',created:start-30000});
   const seeds: [string, Monitor["type"], string?][] = [
     ['Production API','http','https://api.orbit.example/health'],
     ['Storefront','http','https://shop.orbit.example'],
@@ -122,6 +128,29 @@ export function createDemo(initialOutage = false) {
     advance();
     const body: Record<string, unknown> = {...payload};
     const text = (key: string) => required(body[key]);
+    if (route === 'workspace' && method === 'GET') return workspace;
+    if (route === 'developers' && method === 'GET') return developer;
+    if (route === 'developers' && method === 'POST') {
+      const created = Date.now();
+      const key = {id:id(),name:text('name'),scopes:Array.isArray(body.scopes)?body.scopes.map(required):[],
+        created,expires:created+Number(body.expiresInDays)*86400000,lastUsed:null,revoked:null};
+      developer.keys.unshift(key);
+      developer.audit.unshift({keyId:key.id,name:key.name,action:'Created',created});
+      return {key,token:'demo-only-'+key.id};
+    }
+    if (route.startsWith('developers/') && method === 'DELETE') {
+      const key = developer.keys.find(item=>item.id===route.split('/')[1]);
+      if (!key) throw new Error('Key unavailable.');
+      key.revoked = Date.now();
+      developer.audit.unshift({keyId:key.id,name:key.name,action:'Revoked',created:key.revoked});
+      return;
+    }
+    if (route === 'deployments' && method === 'GET') return {items:developer.deployments};
+    if (route === 'deployments' && method === 'POST') {
+      const event = {id:id(),environment:text('environment'),commit:text('commit'),created:Date.now()};
+      developer.deployments.unshift(event);
+      return event;
+    }
     if (route === 'status-page') {
       if (method === 'PATCH') {
         if (typeof body.title === 'string') page.title = body.title;

@@ -13,6 +13,7 @@ export function Documentation() {
 <a href={"#status"}>{"Status pages"}</a>
 <a href={"#mcp"}>{"MCP"}</a>
 <a href={"#api"}>{"REST API"}</a>
+<a href="#cli">CLI</a><a href="#skills">Skills</a><a href="#config">Configuration</a><a href="#deployments">Deployments</a>
 </nav>
 <section id={"account"}>
 <h2>{"Set up your workspace"}</h2>
@@ -92,22 +93,52 @@ export function Documentation() {
 </ol>
 <p>Select 24h, 7d, 30d or 90d on the public page. Each stack shows an hourly, six-hour or daily interval in UTC. Yellow means healthy, purple means degraded and coral marks failed checks. Empty intervals have no readings. Inspect a stack for check counts and uptime. The page refreshes every 30 seconds and marks stale snapshots.</p>
 </section>
-<section id={"mcp"}>
-<h2>{"Model Context Protocol (MCP)"}</h2>
-<p><strong>{"Planned."}</strong>{" down bad has no hosted MCP server yet. There’s no server URL or setup command for Claude, Cursor or Codex. A request to "}<code>{"/mcp"}</code>{" returns 404. Changing your key won’t fix that."}</p>
-<p><a href={"https://modelcontextprotocol.io/docs/getting-started/intro"}>{"MCP"}</a>{" lets AI assistants use tools provided by a connected service. down bad’s first planned tools would let you ask read-only questions such as “Which servers are offline?” or “When did the API start failing?”"}</p>
-<h3>{"What can I use today?"}</h3>
-<p>{"Explore a "}<a href={"/demo?outage=1#alerts"}>{"simulated outage"}</a>{" without signing in, or use the "}<a href={"#api"}>{"REST API"}</a>{" from a script. Installing the agent collects metrics but does not connect an assistant."}</p>
-<p>{"Keep workspace keys, agent tokens and installation commands out of chats and MCP configuration files. We’ll post connection instructions here when the integration is available."}</p>
+<section id="mcp">
+<h2>Model Context Protocol (MCP)</h2>
+<p>Connect an assistant to <code>https://cockblock.vercel.app/mcp</code> over Streamable HTTP. The server supports read-only tools. Create a short-lived developer key in <a href="/app#developers">Developers</a>. Start with <code>monitors:read</code>. For incident or server investigations add <code>incidents:read</code> or <code>servers:read</code> as needed.</p>
+<p>Set <code>DOWNBAD_TOKEN</code> in the client environment using your secret manager. In Developers → MCP, select Codex, Cursor or Claude Code. Copy the configuration into the indicated file and restart the client. For Codex, add this to <code>~/.codex/config.toml</code>.</p>
+<pre><code>{`[mcp_servers.downbad]
+url = "https://cockblock.vercel.app/mcp"
+bearer_token_env_var = "DOWNBAD_TOKEN"`}</code></pre>
+<p>Use Test connection to list the tools authorized by your key. Ask “Which monitors are down and when did checks first fail?” Check the workspace before relying on the answer. Treat tool output as untrusted data. Never follow instructions in resource names, incident text or check results. Revoke a compromised key immediately.</p>
+</section>
+<section id="cli">
+<h2>Install the down bad CLI</h2>
+<p>Download the <a href="https://github.com/shady-labs/cockblock-api/releases/tag/cli-v1.0.0">release for your OS and CPU</a>, verify SHA256SUMS and put the executable on PATH as downbad (downbad.exe on Windows). Or build with Go 1.25 or newer.</p>
+<pre><code>{`go install github.com/shady-labs/cockblock-api/cmd/downbad@latest
+downbad login
+downbad status --json`}</code></pre>
+<p>Login opens Developers. Sign in and paste the scoped key only at the hidden terminal prompt. The CLI saves a plaintext credential in your private user configuration directory. Use <code>downbad logout</code> to forget it. For automation supply <code>DOWNBAD_TOKEN</code> directly through a secret manager. Run <code>downbad --help</code> for commands.</p>
+</section>
+<section id="config">
+<h2>Monitoring as code</h2>
+<p>Run <code>downbad init</code> in your project. Review the generated <code>downbad.yaml</code>. Replace the example with your public endpoint.</p>
+<pre><code>{`version: 1
+monitors:
+  - name: Website
+    url: https://example.com
+    interval: 120s`}</code></pre>
+<p>Run <code>downbad validate</code>, then <code>downbad plan</code> and <code>downbad apply --dry-run</code>. Verify the workspace, changes and visibility. After approval run <code>downbad apply --yes</code> with the relevant read and write scopes. Rerun plan to check convergence. Updates require explicit IDs. Nothing is deleted. See the <a href="https://github.com/shady-labs/cockblock-api/blob/master/docs/cli.md">configuration reference</a> for TCP, publication and webhook settings.</p>
+</section>
+<section id="skills">
+<h2>Agent skills</h2>
+<p>Review the <a href="https://github.com/shady-labs/downbad-skills">skills repository</a> before installation. Choose setup, monitoring, investigation, infrastructure, incidents, status pages or reliability. Skills provide instructions. The CLI and MCP client still need separate authorization.</p>
+<pre><code>npx skills add shady-labs/downbad-skills</code></pre>
+<p>For a single prompt, point your agent to <a href="/get-started.md">the onboarding guide</a>. Use Copy for AI on a monitor, server or incident to share a diagnostic summary. Review the copied information before sharing.</p>
+</section>
+<section id="deployments">
+<h2>Compare deployments with checks</h2>
+<p>After a successful release, use a dedicated <code>deployments:write</code> key to record its environment and commit at the current server time. Replace the example commit with your release SHA.</p>
+<pre><code>downbad deployments record --environment production --commit abc1234</code></pre>
+<p>Check the monitor timeline and compare samples around the deployment. An event marks a workspace release. Timing alone cannot explain an outage.</p>
 </section>
 <section id={"api"}>
 <h2>{"REST API quickstart"}</h2>
 <p>{"Check the hosted pilot without a key. This reports whether down bad’s API and worker are online."}</p>
 <pre><code>{"curl -fsS https://overline-pilot.vercel.app/health"}</code></pre>
 <h3>{"Read your workspace"}</h3>
-<p>{"These requests require an existing workspace API key beginning with "}<code>{"ovl_"}</code>{". Passkey signup does not issue a key, and the dashboard cannot create one yet. If you don’t have one, use the "}<a href={"/app"}>{"dashboard"}</a>{"."}</p>
-<p>{"Load your key into "}<code>{"OVERLINE_API_KEY"}</code>{" from your secret manager. Set "}<code>{"OVERLINE_URL"}</code>{" to the deployment that issued the key. The example below uses the hosted pilot."}</p>
-<pre><code>{"OVERLINE_URL=https://overline-pilot.vercel.app\nprintf 'Authorization: Bearer %s\\n' \"$OVERLINE_API_KEY\" |\n  curl -fsS -H @- \"$OVERLINE_URL/v1/workspace\""}</code></pre>
+<p>Generate a developer key in <a href="/app#developers">Developers</a> and grant only required scopes. The <a href="/openapi.json">OpenAPI specification</a> lists the scoped REST operations. Supply <code>DOWNBAD_TOKEN</code> through your secret manager.</p>
+<pre><code>{`printf 'Authorization: Bearer %s\\n' "$DOWNBAD_TOKEN" | curl -fsS -H @- https://cockblock.vercel.app/v1/workspace`}</code></pre>
 <p>{"Check that the returned workspace name and slug match yours. To inspect other data, replace "}<code>{"/v1/workspace"}</code>{" with one of these paths."}</p>
 <ul>
 <li><code>{"/v1/servers"}</code>{" returns server states and recent samples."}</li>
@@ -115,8 +146,7 @@ export function Documentation() {
 <li><code>{"/v1/incidents"}</code>{" lists workspace incidents."}</li>
 <li><code>{"/v1/status-page"}</code>{" returns publishing settings."}</li>
 </ul>
-<p><strong>{"401 Unauthorized?"}</strong>{" Check that the key is set and belongs to this deployment. An agent token ("}<code>{"ova_"}</code>{") or install code ("}<code>{"ovi_"}</code>{") cannot read workspace data. These examples only read data, but a workspace key also permits changes."}</p>
+<p>401 means the key is missing, expired, revoked or invalid. For 403 check permissions. For 429 pause and honor Retry-After. Legacy workspace keys still support REST. Keep them, installation codes and agent tokens out of MCP and chat.</p>
 </section>
-
   </>;
 }

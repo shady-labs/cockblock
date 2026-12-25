@@ -1,3 +1,4 @@
+import { AgentSetup } from './AgentSetup';
 import { Radar, RadarHero, useRadar } from './Radar';
 import { Brand } from '../shared/components';
 import { FeatureTrace, ResourceMeters } from './FeatureArt';
@@ -18,16 +19,17 @@ export default function Home({ radar }: { radar?: string }) {
 <section className={"hero"}>
 <div className={"wrap split"}>
 <div className={"intro"}>
-<a className={"release"} href={"/changelog"}><i></i>{"Docker + private checks "}<span>{"↗"}</span></a>
+<a className={"release"} href="#ai"><i></i>{"New · CLI, MCP & agent skills "}<span>{"↗"}</span></a>
 <h1>{"Is it down"}<br />{"or just me?"}<span aria-hidden={"true"}></span></h1>
 <p>{"Monitor public APIs, private services and Docker containers. Get a webhook when something breaks and keep users posted on your status page."}</p>
 <div className={"cta"}><a className={"button primary"} href={"/app"}>{"Start monitoring ↗"}</a><a className={"button secondary"} href={"/demo"}>{"▷ Try live demo"}</a></div>
-<small>{"Try the demo without an account."}</small>
+<small><a href="#ai">Set up with AI →</a> · Try the demo without an account.</small>
 </div>
 <RadarHero feed={feed} />
 </div>
 </section>
 <Radar feed={feed} />
+<AgentSetup />
 <section className={"wrap block"} id={"product"}>
 <span className={"kicker"}>{"Features"}</span>
 <h2>{"From probe to public update"}<span>{"."}</span></h2>
@@ -52,7 +54,7 @@ export default function Home({ radar }: { radar?: string }) {
 <details><summary>{"Do I need a domain or a health endpoint?"}</summary><p>{"No. A TCP check can test a public IP and port directly. For HTTP checks, choose a URL that returns a successful response. Use the agent for private IPs and localhost."}</p></details>
 <details><summary>{"Can I publish a status page without monitors?"}</summary><p>{"Yes. Add components, set their status and post updates manually. You can connect a monitor whenever you’re ready."}</p></details>
 <details><summary>{"What does the agent need?"}</summary><p>{"Windows runs a service at boot. macOS starts the agent at login. Linux uses curl and Docker, with cron for container discovery. All platforms need outbound HTTPS. "}<a href={"/docs#private"}>{"See requirements ↗"}</a></p></details>
-<details><summary>{"Can I connect an AI assistant?"}</summary><p>{"MCP support is planned. Scripts can already use the REST API with a workspace key. "}<a href={"/docs#mcp"}>{"MCP and API docs ↗"}</a></p></details>
+<details><summary>{"Can I connect an AI assistant?"}</summary><p>{"Yes. Create a scoped developer key and connect your assistant using read-only MCP. Use the CLI to review monitoring changes before applying them. "}<a href={"/docs#mcp"}>{"MCP and API docs ↗"}</a></p></details>
 <details><summary>{"What can visitors see?"}</summary><p>{"Your public page shows published components and public incidents. Server metrics, container names and private checks stay in your workspace unless you share them."}</p></details>
 </div>
 </section>

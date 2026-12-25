@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add Developers, CLI and MCP setup, Markdown guides, agent prompt examples, redacted diagnostics and deployment markers with before/after latency.
+
 - Show a pixel bot on slow page and panel loads in Light and Graphite. Reduced motion keeps it still.
 
 - Share lightweight stack inspection across charts. Add monitor percentiles, tiered infrastructure history, separate network directions, persistent Infrastructure style and public uptime windows with automatic refresh.

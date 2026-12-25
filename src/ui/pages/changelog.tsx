@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in down bad"}</p>
 <section>
+<h2>Developers and AI setup</h2>
+<p>Connect a coding assistant with scoped read access, manage monitoring from the CLI and compare deployments with checks. Try the <a href="/#ai">interactive example</a> or open <a href="/app#developers">Developers</a>.</p>
+</section>
+<section>
 <h2>Monitor analytics and server history</h2>
 <p>Inspect individual stacks across down bad. Monitor details include P95 and P99 latency. Infrastructure separates incoming and outgoing traffic and stores numeric trends for up to 90 days. Public status pages refresh in place and support four uptime windows.</p>
 </section>

@@ -19,16 +19,16 @@ export function gateway(origin, appOrigin) {
     const path = req.originalUrl;
     const target = new URL(origin + path);
     if (target.origin !== origin || target.pathname !== path.split('?')[0] ||
-        !/^\/(?:$|health$|install\.sh$|v1\/|heartbeat\/|status\/|admin(?:\/|$)|app\/(?:auth|api)\/)/.test(target.pathname)) {
+        !/^\/(?:$|health$|mcp$|openapi\.json$|install\.sh$|v1\/|heartbeat\/|status\/|admin(?:\/|$)|app\/(?:auth|api)\/)/.test(target.pathname)) {
       return res.sendStatus(404);
     }
     const headers = new Headers();
-    for (const key of ['accept', 'origin', 'content-type', 'authorization']) {
+    for (const key of ['accept', 'origin', 'content-type', 'authorization','mcp-protocol-version']) {
       if (req.headers[key]) headers.set(key, req.headers[key]);
     }
     const cookies = (req.headers.cookie || '').split(/;\s*/).filter(pair =>
       /^(?:__Host-)?overline-(session|challenge)=/.test(pair));
-    if (cookies.length) headers.set('cookie', cookies.join('; '));
+    if (cookies.length && target.pathname !== '/mcp') headers.set('cookie', cookies.join('; '));
     const hasBody = !['GET','HEAD'].includes(req.method);
     // Radar requests are disposable when a visitor leaves mid-poll.
     const radar = target.pathname === '/v1/radar' && req.method === 'GET';

@@ -1,6 +1,8 @@
+import {DiagnosticCopy} from './DiagnosticCopy';
+import {compareLatency, monitorReport, deploymentSlots, markDeployments} from './diagnostics';
 import { useCallback, useState } from 'react';
 import { Chart, Ranges, stamp, type Point } from '../shared/charts/Chart';
-import type { Check, List, Monitor, MonitorAnalytics, RadarBucket } from '../shared/contracts';
+import type { Check, Deployment, List, Monitor, MonitorAnalytics, RadarBucket } from '../shared/contracts';
 import type { Request } from '../shared/http';
 import { useResource } from '../shared/useResource';
 import { Loading, Pill, Table, time } from '../shared/components';
@@ -66,7 +68,12 @@ export function CheckHistory({api,item,demo}:{api:Request;item:Monitor;demo:bool
     return {checks:logs.items,stats:demo && span!=='Live'?demoBins(logs.items,span):stats,span};
   },[api,item.id,span,demo]);
   const {data,error,refresh}=useResource(load,0,demo?5000:20000);
+  const loadDeployments=useCallback((signal:AbortSignal)=>api<List<Deployment>>('/deployments','GET',undefined,signal),[api]);
+  const deployments=useResource(loadDeployments,0,30000);
   const checks=data?.checks??[], stats=data?.stats;
+  const groups=deploymentSlots(deployments.data?.items??[],checks,stats??undefined);
+  const visibleEvents=Array.from(groups.values()).flat().sort((a,b)=>b.created-a.created);
+  const comparison=visibleEvents.length ? compareLatency(checks,visibleEvents[0]) : null;
   const s=stats??summary(checks);
   const stale=!item.paused && checks[0] && Date.now()-checks[0].time>(item.intervalSeconds*2+60)*1000;
   return <>
@@ -75,7 +82,11 @@ export function CheckHistory({api,item,demo}:{api:Request;item:Monitor;demo:bool
     {!error && data?.span!==span && <Loading inline label="Loading checks…" />}
     {data?.span===span && <>
       <p className="hint">{item.paused?'Paused':stale?'Stale':demo?'Simulated':'Latest check'} · {time(checks[0]?.time)} · {stats?'Average response':'Latest 24 checks'}</p>
-      <Chart key={span} points={stats?history(stats):readings(checks)} label={item.name+' response'} className="metric-plot"/>
+      <Chart key={span} points={markDeployments(stats?history(stats):readings(checks),groups)} label={item.name+' response'} className="metric-plot"/>
+      {visibleEvents.length>0 && <small className="hint">◆ {visibleEvents.length} workspace deployment{visibleEvents.length===1?'':'s'} · inspect a marker for details</small>}
+      {comparison && <p className="hint">Recent average response around {visibleEvents[0].commit.slice(0,8)} · {comparison.beforeMs} ms before ({comparison.beforeCount} samples) · {comparison.afterMs} ms after ({comparison.afterCount} samples). Timing alone does not establish cause.</p>}
+      {deployments.error && <small role="alert">Deployment history unavailable or stale.</small>}
+      <div className="actions"><DiagnosticCopy report={monitorReport(item,checks,visibleEvents)}/></div>
       <dl className="monitor-stats">{Object.entries({'Uptime':uptime(s.passing,s.total),'Passing':s.passing,'Failed':s.total-s.passing,'Avg':ms(s.average),'Min':ms(s.min),'Max':ms(s.max),P95:ms(s.p95),P99:ms(s.p99)}).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     </>}
     {data && <Table title="Recent checks" columns={['Time','Status','Result']} rows={checks.map((c,i)=>({

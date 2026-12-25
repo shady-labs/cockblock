@@ -10,6 +10,7 @@ await Promise.all([
     ...config,
     entryPoints: {
       main: 'src/ui/main.tsx',
+      guide: 'src/ui/pages/guide.ts',
 
       theme: 'src/ui/styles/theme.css',
       app: 'src/ui/styles/app.css',

@@ -29,6 +29,7 @@ function documentPage(title: string, body: ReactNode, options: {
         {(options.styles ?? []).map(style => <link key={style} rel="stylesheet" href={'/assets/' + style + '.css'} />)}
         {!options.status && <script src="/assets/theme-init.js" />}
         {options.status && <script type="module" src="/assets/status-history.js" />}
+        {options.guide && <script type="module" src="/assets/guide.js" />}
         {options.page && <script type="module" src="/assets/main.js" />}
       </head>
       <body data-app-origin={options.appOrigin} data-surface={options.status ? 'status' : options.guide ? 'guide' : options.page} className={options.guide ? 'guide' : options.page === 'admin' ? 'god' : undefined} data-demo={options.page === 'demo' ? '' : undefined}>
@@ -55,7 +56,10 @@ export function helpHtml(page: 'docs' | 'changelog') {
   return documentPage(title + ' · ' + brandName, <>
     <header><Brand /><nav><a href="/docs">Documentation</a><a href="/changelog">Changelog</a></nav>
       <a className="button primary" href="/app">Open app ↗</a></header>
-    <main><h1 className="page-heading">{title}</h1>{page === 'docs' ? <Documentation /> : <Changelog />}</main>
+    <main><h1 className="page-heading">{title}</h1>{page === 'docs' ? <>
+      <nav aria-label="AI documentation"><a href="/docs.md">View Markdown</a><a href="/llms.txt">Index</a><a href="/openapi.json">OpenAPI</a>
+      <button type="button" className="button secondary compact" data-copy-guide="">Copy for AI</button><span role="status" /></nav>
+      <article><Documentation /></article></> : <Changelog />}</main>
   </>, { guide: true, styles: ['app'] });
 }
 
