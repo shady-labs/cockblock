@@ -42,3 +42,8 @@
   .demo-tools div { width:100%; }
   .demo-tools .button { font-size:.75rem; padding-inline:.48rem; }
 }
+
+.guide .start-guide {display:grid;gap:.65rem}
+.guide .start-guide a {display:block;padding:1rem;border:1px solid var(--line);background:var(--panel);text-decoration:none}
+.guide .start-guide a:hover {border-color:var(--console-purple)}
+.guide details summary {cursor:pointer;padding:.75rem 0;font-weight:650}

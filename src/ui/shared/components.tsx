@@ -5,7 +5,7 @@ import { brandName } from './brand';
 import { errorMessage } from './http';
 
 export const stateNames: Record<string, string> = {
-  operational: 'Operational', degraded: 'Degraded', down: 'Down', pending: 'Pending',
+  stale: 'Stale', operational: 'Operational', degraded: 'Degraded', down: 'Down', pending: 'Pending',
   maintenance: 'Under maintenance', paused: 'Paused', investigating: 'Investigating',
   identified: 'Identified', monitoring: 'Monitoring', resolved: 'Resolved', online: 'Online',
   offline: 'Offline', warning: 'High usage', attention: 'Needs attention',

@@ -178,6 +178,31 @@ test('abandoning a radar poll cancels the pending upstream request', {timeout:50
   assert.equal(await (await fetch(site+'/health')).text(), 'ok');
 });
 
+test('abandoned workspace reads release the upstream body even when headers arrive late', {timeout:5000}, async t => {
+  const started = Promise.withResolvers();
+  const gone = Promise.withResolvers();
+  const stopped = Promise.withResolvers();
+  const upstream = await listen(t, async (req,res) => {
+    if (req.url === '/health') return res.end('ok');
+    started.resolve();
+    await gone.promise;
+    res.once('close', () => stopped.resolve());
+    res.write('{"items":');
+  });
+  const app = createSite(upstream);
+  const site = await listen(t, (req,res) => {
+    res.once('close', () => gone.resolve());
+    app(req,res);
+  });
+  const controller = new AbortController();
+  const pending = fetch(site+'/app/api/monitors', {signal:controller.signal});
+  await started.promise;
+  controller.abort();
+  await assert.rejects(pending, {name:'AbortError'});
+  await stopped.promise;
+  assert.equal(await (await fetch(site+'/health')).text(), 'ok');
+});
+
 test('public status keeps the 90-day default, supports shorter ranges and escapes hydration content', () => {
   const html=statusHtml({...page,title:'<script>sample</script>',components:[
     {id:'one',name:'API',state:'operational',windows:[{days:90,until:1800000000000,total:4,passing:3,buckets:[{slot:89,total:4,passing:3,degraded:false}]}]}

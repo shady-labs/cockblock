@@ -1,14 +1,27 @@
 # down bad web
 
-**Next sprint** · [Product quality and reliability](IDEAS.md#sprint-47--product-quality-and-reliability) · [Sprint 4.7 board](https://github.com/orgs/shady-labs/projects/1/views/9). Start with the four epics and expand their sub-issues for acceptance tests and dependencies.
+## Sprint 4.7 · Start with one task
+
+[Delivery board](https://github.com/orgs/shady-labs/projects/1/views/9) · [Roadmap](IDEAS.md#sprint-47--product-quality-and-reliability) · [Explore the demo](https://cockblock.vercel.app/demo)
+
+Choose a website, a machine or a status page when you create a workspace. You can skip setup. Each path works independently.
+
+- **Monitor a website.** Enter a public URL. The display name is optional. Open Customize to change timing or visibility. Select the monitor name for history, deployment markers and alerts. A stale result means the last check is older than the configured interval plus 90 seconds. Editing a name keeps history. Changing the target requires consent to clear checks and is blocked during an automatic outage. Create a separate monitor to keep both histories.
+- **Connect a machine.** Choose Set up with AI or Install manually on the target host. Keep private checks local. A current CPU sample does not establish that Docker inventory is complete. Look at the observation time and limit. If setup stops, inspect the existing server before retrying. Only an expired, unused enrollment can be cleared. An active machine never needs to be replaced for a missing first report.
+- **Share status.** Add a manual component, preview and publish. Select incident impact separately from investigation progress. On a published page everyone with its link can read the update. Page-wide incidents can coexist with passing individual checks.
+- **Test a webhook.** Open Alerts, save a rule and select Send test. Check the matching delivery time, result and details. Demo deliveries are simulated. Turning a rule off cancels outstanding automatic retries. Already dispatched requests can still arrive.
+- **Protect access.** In Workspace & account → Passkeys, verify an existing passkey and add another. Test it before retiring the original. Sign in on the same domain. There is no password or email reset.
+- **Connect an assistant if useful.** Integrations groups Assistants, API & CLI, Connections and Activity. Monitoring continues without an assistant. Browser authorization is a separate decision.
+
+[Light dashboard](docs/sprint47/monitors-light-1366.png) · [Graphite dashboard](docs/sprint47/monitors-graphite-1366.png) · [Light phone](docs/sprint47/infrastructure-light-390.png) · [Graphite phone](docs/sprint47/infrastructure-graphite-390.png)
 
 ## Sprint 4.6 · Connect a machine
 
 The installer opens `/connect#request=…`. Check the hostname and workspace before choosing **Connect machine**. Compatible desktops verify through a temporary loopback listener. Allow local network access only for setup you started. Use a private code on SSH, another device or when the browser blocks verification. Do not share the link, code or proof.
 
-Wait for the first report in Infrastructure. Closing your browser or coding assistant leaves monitoring running. **Skip** takes you to the server list. **Connect AI assistant** opens AI & Integrations → MCP for a separate authorization. A skill supplies instructions only.
+Wait for the first report in Infrastructure. Closing your browser or coding assistant leaves monitoring running. **Skip** takes you to the server list. **Connect AI assistant** opens Integrations → Assistants for a separate authorization. A skill supplies instructions only.
 
-[v1.3.0 downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.3.0) · [Review a machine](docs/developers/connect-light.png) · [First report](docs/developers/connect-graphite.png)
+[v1.3.1 downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.3.1) · [Review a machine](docs/developers/connect-light.png) · [First report](docs/developers/connect-graphite.png)
 
 Existing agents keep running. Earlier installers still require a private code.
 
@@ -28,9 +41,9 @@ The dashboard remembers your preference in this browser. At 760 pixels wide or l
 
 ## Connect the CLI or an assistant
 
-1. Open [AI & Integrations](https://cockblock.vercel.app/app#developers) → CLI. Select macOS / Linux or Windows. The dashboard checks for the signed release and offers a manual Go build if unavailable. Verify with `downbad version`. See the [installation guide](https://cockblock.vercel.app/docs#cli).
+1. Open [Integrations](https://cockblock.vercel.app/app#developers) → API & CLI → CLI. Select macOS / Linux or Windows. The dashboard checks for the signed release and offers a manual Go build if unavailable. Verify with `downbad version`. See the [installation guide](https://cockblock.vercel.app/docs#cli).
 2. Run `downbad login` for CLI reads or `downbad login --mcp` for a separate local assistant connection. Choose a workspace and review the environment, permissions and expiry before entering the code from your own terminal. Never use a code supplied by someone else. Run `downbad status --json` for CLI access or configure a local MCP client to launch `downbad mcp`.
-3. Check **Connections** for one-hour grants. Revoke there to invalidate a grant. Check **Assistant activity** for recent MCP calls and outcomes. If an operator enables approvals, a client with proposal access can request a change. Only the granting user can review and approve that exact proposal before expiry.
+3. Check **Connections** for one-hour grants. Revoke there to invalidate a grant. Check **Activity** for recent MCP calls and outcomes. If an operator enables approvals, a client with proposal access can request a change. Only the granting user can review and approve that exact proposal before expiry.
 
 The **Approvals** shortcut appears in the sidebar when you have proposals waiting in this workspace. Its yellow count updates every 30 seconds while the dashboard is visible. Open it to jump to [pending reviews](https://overline-pilot.vercel.app/app#developers?approvals). Check the current and proposed values, then choose **Cancel proposal** or **Approve and apply**. Opening the shortcut never changes a resource.
 
@@ -40,7 +53,7 @@ The **Approvals** shortcut appears in the sidebar when you have proposals waitin
 
 ## Switching access
 
-Changing workspace, signing out or exiting an admin visit retires the old dashboard and cancels its requests. A denied session clears the view. Select **Reopen dashboard** to check access again. If a developer key is denied, check its scope and expiry in AI & Integrations before retrying. Replacing a key requires updating the tool that uses it.
+Changing workspace, signing out or exiting an admin visit retires the old dashboard and cancels its requests. A denied session clears the view. Select **Reopen dashboard** to check access again. If a developer key is denied, check its scope and expiry in Integrations before retrying. Replacing a key requires updating the tool that uses it.
 
 Dashboard calls under `/app/api/` send the expected workspace slug in `X-Downbad-Workspace`. The API checks it against the signed-in session. That header cannot authorize access. Browsers that support BroadcastChannel also notify same-origin tabs of session or key changes without sending credentials. Changes on another device are detected on the next applicable request or developer overview refresh.
 
@@ -62,7 +75,7 @@ Browse the [proposed roadmap](IDEAS.md#proposed-roadmap) and [questions for the 
 
 ## Sprint 4 · Developers
 
-[Try the interactive example](https://cockblock.vercel.app/#ai) · [Open AI & Integrations in the demo](https://cockblock.vercel.app/demo#developers) · [Setup guide](https://cockblock.vercel.app/get-started.md)
+[Try the interactive example](https://cockblock.vercel.app/#ai) · [Open Integrations in the demo](https://cockblock.vercel.app/demo#developers) · [Setup guide](https://cockblock.vercel.app/get-started.md)
 
 ### Monitor this machine
 
@@ -70,7 +83,7 @@ Give your assistant on the target computer one prompt.
 
 > Monitor this machine using https://cockblock.vercel.app/get-started.md
 
-The prompt stays readable while the buttons load. The assistant should confirm the intended host, match OS and CPU to one of the six [agent downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.3.0), check its SHA-256 against the published guide and get permission before running the executable with the single argument `enroll`. Leave the OS and browser prompts to the person installing.
+The prompt stays readable while the buttons load. The assistant should confirm the intended host, match OS and CPU to one of the six [agent downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.3.1), check its SHA-256 against the published guide and get permission before running the executable with the single argument `enroll`. Leave the OS and browser prompts to the person installing.
 
 - Windows runs the EXE directly as Administrator. No PowerShell script or execution policy change is needed.
 - macOS runs the executable as the signed-in desktop user and registers a LaunchAgent.
@@ -84,7 +97,7 @@ Sign in at https://overline-pilot.vercel.app/connect and choose **Connect machin
 
 ### Connect developer tools
 
-Create a named, expiring key in Developers. Start with just the read scope you need. Copy the client configuration for Codex, Claude Code or Cursor, supply `DOWNBAD_TOKEN` privately and test discovery. Review activity, revoke keys and explore REST reads in the same section. The demo uses simulated data and never contacts a workspace.
+Create a named, expiring key in Integrations → API & CLI → API keys. Start with just the read scope you need. Copy the client configuration for Codex, Claude Code or Cursor, supply `DOWNBAD_TOKEN` privately and test discovery. Review activity, revoke keys and explore REST reads in the same section. The demo uses simulated data and never contacts a workspace.
 
 - [Markdown docs](https://cockblock.vercel.app/docs.md), [index](https://cockblock.vercel.app/llms.txt), [full bundle](https://cockblock.vercel.app/llms-full.txt), [OpenAPI](https://cockblock.vercel.app/openapi.json), [CLI](https://github.com/shady-labs/cockblock-api/blob/master/docs/cli.md) and [agent skills](https://github.com/shady-labs/downbad-skills).
 - Copy for AI exports selected observations from monitors, incidents and servers. Review before sharing. Recorded deployment markers help compare latency around workspace releases. Missing data stays missing.
@@ -137,13 +150,13 @@ For real sessions start the API with PostgreSQL on port 4388. Open [the dashboar
 
 ## Infrastructure console
 
-In **Infrastructure → Add server**, choose the target OS. On Windows, run PowerShell as Administrator to install the **down bad Agent** service. It starts at boot and continues after sign-out. On macOS, use Terminal to install the per-user agent, which starts at sign-in. Both desktop commands verify their [release assets](https://github.com/shady-labs/cockblock-api/releases). Linux uses a shell with curl and Docker. Keep each one-time command private. The in-app **Infrastructure** docs explain data collection, Windows Services, Event Viewer and removal.
+In **Infrastructure → Add server**, choose Install manually and select the target OS. On Windows, run PowerShell as Administrator to install the **down bad Agent** service. It starts at boot and continues after sign-out. On macOS, use Terminal to install the per-user agent, which starts at sign-in. Both desktop commands verify their [release assets](https://github.com/shady-labs/downbad-agent/releases). Linux uses a shell with curl and Docker. Keep each one-time command private. The in-app **Infrastructure** docs explain data collection, Windows Services, Event Viewer and removal.
 
 [Light setup preview](docs/agent/light.png) · [Graphite setup preview](docs/agent/graphite.png)
 
-Select a server from the tabs in **Infrastructure**. The visible dashboard checks for new agent reports every five seconds. The agent normally sends one report every 30 seconds. The default **Blocks** view shows up to 24 reports, one stack per report. Each stack keeps its health color, including the newest reading. Hover to inspect the timestamp and value. Choose **Line** to connect adjacent readings. The browser remembers this preference. Network in and Network out are separate charts. Choose Live, 1m, 5m, 10m, 15m, 1h, 6h, 24h, 7d, 30d or 90d. Historical buckets show means and peak severity, including the partial current interval. Hover, tap or focus and use arrow keys to inspect values. Numeric history starts when the upgraded API receives reports. The agent needs no changes.
+Select a server from the tabs or mobile picker in **Infrastructure**. The visible dashboard checks for new agent reports every five seconds. The agent normally sends one report every 30 seconds. The default **Blocks** view shows up to 24 reports, one stack per report. Each stack keeps its health color, including the newest reading. Hover to inspect the timestamp and value. Choose **Line** to connect adjacent readings. The browser remembers this preference. Network in and Network out are separate charts. Choose Live, 1m, 5m, 10m, 15m, 1h, 6h, 24h, 7d, 30d or 90d. Historical buckets show means and peak severity, including the partial current interval. Hover, tap or focus and use arrow keys to inspect values. Numeric history starts when the upgraded API receives reports. The agent needs no changes.
 
-**Monitors → Details** shows up to 24 live checks or 1h, 6h, 24h, 7d, 30d and 90d of historical results. Review passing and failed counts, uptime, minimum, maximum, average, P95 and P99 latency. Missing latency is excluded from timing statistics. Recent check details remain visible. The demo calculates from its own short simulated history.
+**Monitors → select a monitor** shows up to 24 live checks or 1h, 6h, 24h, 7d, 30d and 90d of historical results. Review passing and failed counts, uptime, minimum, maximum, average, P95 and P99 latency. Missing latency is excluded from timing statistics. Recent check details remain visible. The demo calculates from its own short simulated history.
 
 [Light example](docs/observability/light.png) · [Graphite example](docs/observability/graphite.png) · [Monitor details](docs/observability/monitor.png)
 

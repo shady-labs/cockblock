@@ -57,38 +57,47 @@ export function Explorer({api, demo}: {api: Request; demo: boolean}) {
 }
 
 export function MCP({api, demo}: {api: Request; demo: boolean}) {
+  const [expanded, setExpanded]=useState(false);
   const [client, setClient] = useState('Codex');
   const url = location.origin+'/mcp';
   const code = client === 'Codex'
     ? '[mcp_servers.downbad]\nurl = "'+url+'"\nbearer_token_env_var = "DOWNBAD_TOKEN"'
     : JSON.stringify({mcpServers:{downbad:{url, ...(client === 'Claude Code' ? {type:'http'} : {}),
         headers:{Authorization:'Bearer '+(client === 'Claude Code' ? '${DOWNBAD_TOKEN}' : '${env:DOWNBAD_TOKEN}')}}}},null,2);
-  return <div className="dev-grid">
+  return <div className={expanded?'dev-grid':'assistant-intro'}>
     <section className="card card-body dev-tools"><h2>Connect an assistant</h2>
-      <p>MCP lets an assistant read the workspace data you allow. Installing the monitoring agent never gives an assistant access.</p>
-      <p>For a local stdio client, run this command yourself. In your client, set the executable to <code>downbad</code> and pass <code>mcp</code> as its only argument.</p>
-      <Snippet code="downbad login --mcp"/>
-      <h3>Hosted HTTP alternative</h3>
-      <p>Give your client a read-only key through <code>DOWNBAD_TOKEN</code>. Keep the key out of chat and source control.</p>
-      <label>Client<Dropdown value={client} onValueChange={setClient}>
+      <p>MCP lets an assistant read the workspace data you allow. Machine monitoring works independently.</p>
+      <label>Which client do you use?<Dropdown value={client} onValueChange={setClient}>
         {['Codex', 'Claude Code', 'Cursor'].map(value => <Option key={value} value={value}>{value}</Option>)}
       </Dropdown></label>
-      <strong>{client === 'Codex' ? '~/.codex/config.toml' : client === 'Cursor' ? '~/.cursor/mcp.json' : '.mcp.json'}</strong>
-      <Snippet key={client} code={code}/>
-      <a href="/docs#mcp">MCP setup guide ↗</a>
+      {!expanded ? <div className="actions">
+        <button className="button primary" onClick={()=>setExpanded(true)}>Show {client} setup</button>
+        <a className="button quiet" href="#infrastructure">Add server</a>
+      </div> : <>
+      <p>Install the <a href="#developers?cli">CLI</a>. Run this command yourself and review access in your browser.</p>
+      <Snippet code="downbad login --mcp"/>
+      <p>In {client}, set the local MCP executable to <code>downbad</code> with <code>mcp</code> as its only argument.</p>
+      <a href="/docs#mcp">MCP setup guide ↗</a></>}
     </section>
-    <section className="card card-body dev-tools"><h2>Check access</h2>
-      <p>List the tools available to this key at <code>{url}</code>.</p>
-      <ReadTest api={api} demo={demo} path="/mcp"/>
-      <h3>Try asking</h3>
+    {expanded && <section className="card card-body dev-tools"><h2>Verify in {client}</h2>
+      <p>Ask about a monitor you know and compare its status with the <a href="#monitors">monitor list</a>.</p>
       <Snippet code="Which monitors are failing? Compare the last hour of checks and identify any gaps in the data."/>
-    </section>
+      <details><summary>Alternative · Hosted HTTP</summary>
+        <div className="dev-tools">
+          <p>Give {client} a <a href="#developers?api">read-only key</a> through <code>DOWNBAD_TOKEN</code>. Keep it out of chat and source control.</p>
+          <strong>{client === 'Codex' ? '~/.codex/config.toml' : client === 'Cursor' ? '~/.cursor/mcp.json' : '.mcp.json'}</strong>
+          <Snippet key={client} code={code}/>
+          <p>List tools available to this key at <code>{url}</code>.</p>
+          <ReadTest key={client} api={api} demo={demo} path="/mcp"/>
+        </div>
+      </details>
+    </section>}
   </div>;
 }
 
 const guides = () => ({
   Skills: [
-    ['Agent skills', 'Review the instructions and choose the skills to install for your coding assistant.',
+    ['Agent skills', 'Skills are optional instructions. Installing one does not grant workspace access. Review the instructions before installation.',
       'npx skills add shady-labs/downbad-skills', 'skills'],
     ['Set up with AI', 'Copy this prompt into your assistant. Review the proposed changes before granting access.',
       machinePrompt, 'skills'],
@@ -98,7 +107,7 @@ const guides = () => ({
   'Monitoring as code': [
     ['downbad.yaml', 'Start with this example. Replace the URL and keep credentials outside version control.',
       'version: 1\nmonitors:\n  - name: Website\n    url: https://example.com\n    interval: 120s', 'config'],
-    ['Preview changes', 'Inspect the plan before running downbad apply --yes. Grant monitors:read to plan and monitors:write to apply changes.',
+    ['Preview changes', 'Confirm the workspace and review target replacements before running downbad apply --yes. Grant monitors:read to plan and monitors:write to apply changes.',
       'downbad validate\ndownbad plan\ndownbad apply --dry-run', 'config'],
   ],
 } as const);

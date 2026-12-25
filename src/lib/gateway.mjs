@@ -49,6 +49,12 @@ export function gateway(origin, appOrigin) {
       headers, method: req.method, redirect: 'manual', signal: radar ? AbortSignal.any([controller.signal, AbortSignal.timeout(8500)]) : AbortSignal.timeout(55000),
       ...(hasBody ? {body:req, duplex:'half'} : {})
     });
+    // A tab may have left before the API sent headers. Do not attach a
+    // Node readable to a closed response. Its later timeout could go unhandled.
+    if (res.destroyed || res.writableEnded) {
+      await response.body?.cancel();
+      return;
+    }
     if (render && response.ok) return render(response);
     res.status(response.status);
     for (const key of ['content-type','location','www-authenticate','x-visit-ended','retry-after','x-downbad-correlation']) {

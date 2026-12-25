@@ -1,6 +1,12 @@
 export type Theme = 'light' | 'graphite';
 export type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
+export interface WorkspaceLimits {
+  monitorLimit?: number;
+  serverLimit?: number;
+  hookLimit?: number;
+}
+
 export interface Workspace {
   slug: string;
   name: string;
@@ -39,6 +45,8 @@ export interface Monitor {
   status: string;
   recentChecks?: Check[];
   checkedAt?: number;
+  createdAt?: number;
+  freshness?: string;
   heartbeatPath?: string;
 }
 
@@ -51,6 +59,7 @@ export interface Webhook {
 }
 
 export interface Delivery {
+  id?: string;
   subscription: string;
   event: string;
   state: string;
@@ -59,12 +68,15 @@ export interface Delivery {
 }
 
 export interface Service {
+  checkedAt?:number;
+  intervalSeconds?:number;
+  freshness?:string;
   id: string;
   name: string;
   state: string;
   source?: string;
   daily?: Record<number, number>;
-  windows?: {days:number; until:number; total:number; passing:number; buckets:{slot:number;total:number;passing:number;degraded:boolean}[]}[];
+  windows?: {since?:number; observed?:number; days:number; until:number; total:number; passing:number; buckets:{slot:number;total:number;passing:number;degraded:boolean}[]}[];
   uptime?: number;
 }
 
@@ -116,6 +128,13 @@ export interface ServerSample {
   uptime: number;
   services?: {
     docker: string;
+    dockerIssue?:string;
+    dockerComplete?:boolean;
+    dockerObservedAt?:number;
+    dockerLimit?:number;
+    checksComplete?:boolean;
+    checksObservedAt?:number;
+    checksIssue?:string;
     config: string;
     containers: { name: string; state: string; health: string }[];
     checks: { name: string; type: string; up: boolean; code?: number; latency: number }[];
@@ -123,6 +142,7 @@ export interface ServerSample {
 }
 
 export interface Server {
+  enrollmentState?: 'unclaimed'|'expired'|'claimed'|'active'|'failed';
   id: string;
   name: string;
   state: string;
@@ -151,7 +171,7 @@ export interface RadarItem {
   period: number;
   checked: number | null;
   samples: {time: number; latency: number | null; state: string}[] | null;
-  windows: {days: number; passing: number; total: number; since: number; until?: number; buckets?: RadarBucket[]}[] | null;
+  windows: {days: number; passing: number; total: number; since: number; observed?:number; until?: number; buckets?: RadarBucket[]}[] | null;
   incidents: {opened: number; resolved: number | null}[] | null;
 }
 
@@ -163,7 +183,7 @@ interface WorkspaceRow {
 interface UserRow { id: string; handle: string; name: string; created: number; sessions: number; owner: boolean; admin: boolean; suspended: boolean }
 export interface AdminOverview {
   handle: string; now: number; until: number; worker: boolean; canManageAdmins: boolean;
-  settings: { heartbeat: number; capacity: number };
+  settings: { completed?:number; last_failure?:number; overdue?:number; oldest_due?:number; heartbeat: number; capacity: number };
   workspaces: WorkspaceRow[];
   users: UserRow[];
   servers: { id: string; workspace: string; name: string; seen?: number; cpu?: number; used: number; memory: number; disk_used: number; disk: number }[];
@@ -177,6 +197,7 @@ export interface DemoSource {
 }
 
 export interface MonitorAnalytics {
+  since?:number; observed?:number;
   until:number; width:number; slots:number; total:number; passing:number;
   average:number|null; min:number|null; max:number|null; p95:number|null; p99:number|null;
   buckets:RadarBucket[];

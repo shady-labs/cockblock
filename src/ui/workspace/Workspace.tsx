@@ -1,3 +1,5 @@
+import {SetupContext} from './FirstSteps';
+import {Passkeys} from './Passkeys';
 import {AccessState, announceChange, useAccess, useAccessChanges} from '../shared/access';
 import { Dropdown, Option, Input } from '../shared/controls';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -18,7 +20,7 @@ const sections = {
   infrastructure: { label: 'Infrastructure', icon: 'M2 2h12v5H2zM2 9h12v5H2zM4 4.5h2M4 11.5h2', Page: lazy(() => import('./Infrastructure')) },
   alerts: { label: 'Alerts', icon: 'M8 1v2M5 3h6v2h1v5h2v2H2v-2h2V5h1zM7 14h2', Page: lazy(() => import('./Alerts')) },
   status: { label: 'Status Pages', icon: 'M2 2h12v12H2zM3 6h10M5 9h6M5 11h4', Page: lazy(() => import('./StatusPages')) },
-  developers: { label: 'AI & Integrations', icon: 'M5 4L1 8l4 4M11 4l4 4-4 4M10 1L6 15', Page: lazy(() => import('./Developers')) },
+  developers: { label: 'Integrations', icon: 'M5 4L1 8l4 4M11 4l4 4-4 4M10 1L6 15', Page: lazy(() => import('./Developers')) },
 };
 type Section = keyof typeof sections;
 const shortcuts: { section: Section; action: FeatureCommand; label: string }[] = [
@@ -41,13 +43,15 @@ function WorkspaceLayout({ account, request, demo, visit }: {
 }) {
   const [section, setSection] = useState(currentSection);
   const [revision, setRevision] = useState(0);
-  const [dialog, setDialog] = useState<'link' | 'quick' | 'tools' | 'switch'>();
+  const [dialog, setDialog] = useState<'link' | 'quick' | 'tools' | 'switch' | 'passkeys' | 'demo'>();
   const [search, setSearch] = useState('');
   const [command, setCommand] = useState<{ section: Section; action: FeatureCommand }>();
   const consumeCommand = useCallback(() => setCommand(undefined), []);
   const {request: guarded, retire, deny, message} = useAccess(demo, visit ? undefined : account.workspace.slug);
   const [notice, setNotice] = useState('');
 
+  const [skipped, skipSetup] = useState(false);
+  const [menu, setMenu] = useState(false);
   const compact = usePreferences(state => state.compact);
   const toggleCompact = usePreferences(state => state.toggleCompact);
   const { Page } = sections[section];
@@ -65,8 +69,9 @@ function WorkspaceLayout({ account, request, demo, visit }: {
     } catch { deny(); }
   }, [request, visit, retire, deny]);
   useEffect(() => {
-    function handleHash() { setSection(currentSection()); window.scrollTo(0, 0); }
+    function handleHash() { setMenu(false); setSection(currentSection()); window.scrollTo(0, 0); }
     function handleKey(event: KeyboardEvent) {
+      if(event.key==='Escape') setMenu(false);
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k' || document.querySelector('dialog[open]')) return;
       event.preventDefault();
       setSearch('');
@@ -99,15 +104,23 @@ function WorkspaceLayout({ account, request, demo, visit }: {
   const tools = <>
         {account.admin && !visit && <a className="button quiet compact" href="/admin">God Mode</a>}
         {!demo && !visit && <button className="button quiet compact" onClick={() => setDialog('link')}>Link workspace</button>}
+        {!demo && !visit && <button className="button quiet compact" onClick={()=>setDialog('passkeys')}>Passkeys</button>}
         <ThemeButton />
         {demo ? <a className="button quiet compact" href="/">Exit demo</a> : <button className="button quiet compact" onClick={() => void accountAction('/sign-out')}>Sign out</button>}
         <a href="/docs">Documentation</a>
   </>;
+  const needle=search.trim().toLowerCase();
+  const aliases:Partial<Record<FeatureCommand,string>>={
+    'new-monitor':'website url tcp http endpoint job', 'add-server':'vps machine host docker agent',
+    'new-alert':'webhook notifications', 'post-incident':'outage downtime',
+  };
+  const matches=shortcuts.filter(item=>(item.label+' '+(aliases[item.action]??'')).toLowerCase().includes(needle));
+  const destinations=available.filter(key=>(sections[key].label+' '+(key==='developers'?'ai mcp assistant api cli developers':'')).toLowerCase().includes(needle));
   const toggleLabel = compact ? 'Expand sidebar' : 'Collapse sidebar';
   const dashboard = <div className={compact ? 'dashboard compact-rail react-dashboard' : 'dashboard react-dashboard'} id="dashboard">
     <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to main content</a>
-    <aside className="rail" aria-label="Workspace navigation">
-      <div className="rail-header">
+    <aside className={menu?'rail open-nav':'rail'} aria-label="Workspace navigation">
+      <div className="rail-header" aria-label="down bad">
         <Brand href={demo ? '/demo' : '/app'} />
         <button className="rail-toggle" type="button" aria-label={toggleLabel} title={toggleLabel}
           aria-expanded={!compact} onClick={toggleCompact}>
@@ -127,13 +140,16 @@ function WorkspaceLayout({ account, request, demo, visit }: {
             {account.workspaces.map(item => <Option key={item.slug} value={item.slug}>{item.name}</Option>)}
           </Dropdown></label>
       </div>
-      <nav className="react-nav" aria-label="Workspace">
+      <button className="button secondary compact mobile-menu" aria-label="Menu" aria-expanded={menu} aria-controls="workspace-navigation" onClick={()=>setMenu(!menu)}>
+        <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
+      </button>
+      {!visit && !demo && <ApprovalLink/>}
+      <nav id="workspace-navigation" className="react-nav" onClick={()=>setMenu(false)} aria-label="Workspace">
         {available.map(key => <a key={key} href={'#' + key} title={sections[key].label} aria-label={sections[key].label}
           aria-current={section === key ? 'page' : undefined}>
           <svg aria-hidden="true" viewBox="0 0 16 16" className="console-icon"><path d={sections[key].icon} /></svg>
           <span>{sections[key].label}</span>
         </a>)}
-        {!visit && !demo && <ApprovalLink/>}
       </nav>
       <div className="react-rail-actions">
         <button className="button secondary compact" onClick={() => { setSearch(''); setDialog('quick'); }} title="Quick actions" aria-label="Quick actions">
@@ -146,33 +162,44 @@ function WorkspaceLayout({ account, request, demo, visit }: {
             <path d="M1 4h3m3 0h8M1 12h8m3 0h3"/><circle cx="5.5" cy="4" r="1.8"/><circle cx="10.5" cy="12" r="1.8"/>
           </svg>
         </button>
-        <details className="rail-menu"><summary>Workspace tools</summary><div className="rail-menu-body">
-          {tools}
-        </div></details>
+        <button className="button quiet compact account-menu" onClick={()=>setDialog('switch')}>Workspace &amp; account</button>
+        <a className="account-menu" href="/docs">Help &amp; docs ↗</a>
       </div>
     </aside>
     <main ref={main} id="main-content" tabIndex={-1}>
       {visit && <section className="admin-visit"><strong>God Mode · {account.workspace.name}</strong>
         <span>Changes are live and logged</span><button className="button secondary compact" onClick={() => void exitVisit()}>Exit workspace</button></section>}
       {demo && <section className="demo-tools" aria-label="Demo controls">
-        <div><strong>Interactive demo</strong><small>Simulated data · Changes reset on reload</small></div>
+        <strong>Simulated data</strong>
         <button className="button secondary compact" onClick={() => {
           const failed = demo.toggle();
           setNotice(failed ? 'API down. Check Alerts and Status Pages.' : 'API restored. The incident is resolved.');
           refresh();
         }}>{demo.outage ? 'Restore API' : 'Simulate outage'}</button>
-        <a className="button quiet compact" href="/demo">Reset</a><a className="button primary compact" href="/app">Get started</a>
+        <button className="button quiet compact" onClick={()=>setDialog('demo')}>Options</button>
       </section>}
-      {notice && <p role="status">{notice}</p>}
+      {notice && <p role="status">{notice} {demo?.outage && <><a className="link-inline" href="#alerts">View alert</a> · <a className="link-inline" href="#status">View incident</a></>}</p>}
       {!available.includes(section) ? <p role="alert">Developer access requires a direct workspace session.</p> :
-      <Suspense fallback={<Loading inline />}><Page key={account.workspace.slug + ':' + section}
+      <SetupContext.Provider value={visit||demo?null:{
+        name:account.workspace.name,api,skipped,skip:()=>skipSetup(true),backup:()=>setDialog('passkeys'),
+        server:()=>{setCommand({section:'infrastructure',action:'add-server'});location.hash='infrastructure';},
+        page:()=>{location.hash='status';},
+      }}><Suspense fallback={<Loading inline />}><Page key={account.workspace.slug + ':' + section}
         command={command?.section === section ? command.action : undefined} consumeCommand={consumeCommand}
-        workspace={account.workspace.slug} api={api} demo={Boolean(demo)} pilot={Boolean(account.workspace.pilot)} revision={revision} /></Suspense>}
+        workspace={account.workspace.slug} api={api} demo={Boolean(demo)} pilot={Boolean(account.workspace.pilot)} revision={revision} /></Suspense></SetupContext.Provider>}
     </main>
+    {dialog==='demo' && demo && <Modal title="Interactive demo" close={()=>setDialog(undefined)}>
+      <p>All data is simulated. Your changes reset on reload.</p>
+      <div className="actions"><a href="/demo" className="button secondary">Reset demo</a>
+        <a href="/app" className="button primary">Create account</a></div>
+    </Modal>}
+    {dialog==='passkeys' && !demo && !visit && <Modal title="Passkeys" close={()=>setDialog(undefined)}>
+      <Passkeys request={request}/>
+    </Modal>}
     {dialog === 'tools' && <Modal title="Workspace tools" close={()=>setDialog(undefined)}>
       <div className="rail-menu-body">{tools}</div>
     </Modal>}
-    {dialog === 'switch' && <Modal title="Workspace" close={()=>setDialog(undefined)}>
+    {dialog === 'switch' && <Modal title="Workspace &amp; account" close={()=>setDialog(undefined)}>
       <div className="rail-menu-body">
         {account.workspaces.map(item=><button key={item.slug} className="button secondary"
           aria-current={item.slug===account.workspace.slug ? 'true' : undefined}
@@ -180,6 +207,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
           onClick={()=>void accountAction('/workspace/select',{slug:item.slug})}>
           {item.name}{item.slug===account.workspace.slug && ' · Current'}
         </button>)}
+        {tools}
       </div>
     </Modal>}
     {dialog === 'link' && <Modal title="Link an existing workspace" close={() => setDialog(undefined)}>
@@ -190,11 +218,11 @@ function WorkspaceLayout({ account, request, demo, visit }: {
       </ActionForm>
     </Modal>}
     {dialog === 'quick' && <Modal title="Quick actions" close={() => setDialog(undefined)}>
-      <label>Find a section<Input type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
-      <div className="actions">{available
-        .filter(key => sections[key].label.toLowerCase().includes(search.trim().toLowerCase()))
+      <label>Find a section<Input type="search" placeholder="Try URL, VPS or webhook" value={search} onChange={event => setSearch(event.target.value)} /></label>
+      {!destinations.length && !matches.length && <p role="status">No actions found. <button className="button secondary compact" onClick={()=>setSearch('')}>Clear search</button></p>}
+      <div className="actions">{destinations
         .map(key => <a className="button secondary compact" key={key} href={'#' + key} onClick={() => setDialog(undefined)}>{sections[key].label}</a>)}
-        {shortcuts.filter(item => item.label.toLowerCase().includes(search.trim().toLowerCase())).map(item =>
+        {matches.map(item =>
           <a key={item.action} className="button secondary compact" href={'#' + item.section} onClick={() => {
             setDialog(undefined);
             setCommand(item);

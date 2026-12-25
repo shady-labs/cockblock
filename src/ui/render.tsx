@@ -57,8 +57,11 @@ export function helpHtml(page: 'docs' | 'changelog') {
     <header><Brand /><nav><a href="/docs">Documentation</a><a href="/changelog">Changelog</a></nav>
       <a className="button primary" href="/app">Open app ↗</a></header>
     <main><h1 className="page-heading">{title}</h1>{page === 'docs' ? <>
-      <nav aria-label="AI documentation"><a href="/docs.md">View Markdown</a><a href="/llms.txt">Index</a><a href="/openapi.json">OpenAPI</a>
-      <button type="button" className="button secondary compact" data-copy-guide="">Copy for AI</button><span role="status" /></nav>
+      <nav className="start-guide" aria-label="Quick start">
+        <a href="#monitors">Monitor a website →</a><a href="#servers">Connect a machine →</a><a href="#status">Publish service status →</a>
+      </nav>
+      <details><summary>Developer formats</summary><nav aria-label="AI documentation"><a href="/docs.md">View Markdown</a><a href="/llms.txt">Index</a><a href="/openapi.json">OpenAPI</a>
+      <button type="button" className="button secondary compact" data-copy-guide="">Copy for AI</button><span role="status" /></nav></details>
       <article><Documentation /></article></> : <Changelog />}</main>
   </>, { guide: true, styles: ['app'] });
 }

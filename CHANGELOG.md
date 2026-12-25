@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-- Plan Sprint 4.7 around customer data, monitoring accuracy, agent recovery and onboarding. Link the four delivery epics and their shared board.
+- Pin verified agent v1.3.1 downloads for new installations on Windows, macOS and Linux.
+- Start with a website, machine or status page. Add a backup passkey and review assistant access separately.
+- Keep server removal tied to one machine and require confirmation before replacing a monitor target.
+- Show actual coverage, overdue checks, first reports, delivery outcomes and incomplete inventories. Separate incident impact from progress.
+- Simplify mobile navigation, setup, history, administration and integrations. Keep the dotted background and lowercase radar label.
+- Cancel late gateway response bodies after browser navigation.
 
 - Use signed v1.3.0 agent downloads for browser verification. Keep SSH and Windows fallback codes private.
 

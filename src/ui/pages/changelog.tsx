@@ -2,28 +2,39 @@ export function Changelog() {
   return <>
 <p>{"What’s new in down bad"}</p>
 <section>
+<h2>Workspace setup and backup access</h2>
+<p>Dec 26, 2026 · Dashboard · Optional</p>
+<p>Start with a website, machine or status page. Add a backup passkey under Workspace &amp; account before replacing your device. <a href="/docs#account">See setup steps →</a></p>
+</section>
+<section>
+<h2>Check machine setup progress</h2>
+<p>Agent v1.3.1 · New installs include clearer Windows errors and retry temporary connection failures. Existing agents stay on their installed version.</p>
+<p>Incomplete Docker and private checks now show gaps in coverage. <a href="/docs#servers">Review machine setup →</a></p>
+</section>
+<section>
 <h2>Connect a machine</h2>
+<p>Dec 26, 2026 · Agent v1.3.0 · Existing installs need no changes. <a href="/docs#servers">Machine guide →</a></p>
 <p>Review the machine and workspace in your browser. Compatible desktop installers can verify locally. Use a private code on remote hosts. After the first report, open Infrastructure or connect an AI assistant separately.</p>
 </section>
 <section>
 <h2>Browser connections</h2>
-<p>Connect the latest CLI or a local MCP client to one workspace. Review permissions, revoke connections and inspect assistant activity from <a href="/app#developers">AI &amp; Integrations</a>. The CLI tab checks installer availability for your platform.</p>
+<p>Connect the latest CLI or a local MCP client to one workspace. Review permissions, revoke connections and inspect assistant activity from <a href="/app#developers">Integrations</a>. API &amp; CLI → CLI checks installer availability for your platform.</p>
 </section>
 <section>
 <h2>Assistant setup</h2>
-<p>Connect a coding assistant with scoped read access, manage monitoring from the CLI and compare deployments with checks. Try the <a href="/#ai">interactive example</a> or open <a href="/app#developers">AI &amp; Integrations</a>.</p>
+<p>Connect a coding assistant with scoped read access, manage monitoring from the CLI and compare deployments with checks. Try the <a href="/#ai">interactive example</a> or open <a href="/app#developers">Integrations</a>.</p>
 </section>
 <section>
 <h2>Monitor analytics and server history</h2>
 <p>Inspect individual stacks across down bad. Monitor details include P95 and P99 latency. Infrastructure separates incoming and outgoing traffic and stores numeric trends for up to 90 days. Public status pages refresh in place and support four uptime windows.</p>
 </section>
 <section>
-<h2>Radar history</h2>
+<h2>radar history</h2>
 <p>Start with the latest 24 checks or switch to hourly, six-hour and daily history. Inspect a stack for latency, uptime and check count.</p>
 </section>
 <section>
 <h2>Live gateway</h2>
-<p>The homepage graph follows the real down bad gateway. Radar shows how old each reading is and when the next check is due.</p>
+<p>The homepage graph follows the real down bad gateway. The radar page shows how old each reading is and when the next check is due.</p>
 </section>
 <section>
 <h2>Monitor visibility</h2>

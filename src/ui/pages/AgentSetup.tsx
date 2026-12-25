@@ -31,8 +31,8 @@ export function AgentSetup() {
       <div className="agent-tasks">{flows.map((item, i) => <button disabled={!ready} key={item.label} className={'button '+(i === index ? 'primary' : 'secondary')}
         aria-pressed={i === index} onClick={() => {select(i); advance(0); announce('');}}>{item.label}</button>)}</div>
       {flow.prompt === machinePrompt ?
-        <p>Windows, macOS or Linux with Docker. Confirm with your assistant, then approve in your browser. Monitoring runs in the background. No MCP needed. <a href="/docs#servers">How it works ↗</a></p> :
-        <p><a href="/docs#mcp">Connect MCP ↗</a> · <a href="/demo#developers">Try AI &amp; Integrations ↗</a></p>}
+        <p>Windows, macOS or Linux with Docker. Confirm with your assistant, then approve at overline-pilot.vercel.app in your browser. Monitoring runs in the background. No MCP needed. <a href="/docs#servers">How it works ↗</a></p> :
+        <p><a href="/docs#mcp">Connect MCP ↗</a> · <a href="/demo#developers">Try Integrations ↗</a></p>}
     </div>
     <div className="terminal">
       <div><span>Assistant prompt</span><span>Simulated demo</span></div>

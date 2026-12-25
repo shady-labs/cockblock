@@ -1,0 +1,74 @@
+// Run against a disposable, empty localhost web + Go + PostgreSQL fixture only.
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const origin='http://localhost:34875';
+const browser=await chromium.launch({channel:'chrome'});
+try {
+  const page=await browser.newPage();
+  page.setDefaultTimeout(8000);
+  const client=await page.context().newCDPSession(page);
+  await client.send('WebAuthn.enable');
+  const add=()=>client.send('WebAuthn.addVirtualAuthenticator',{options:{
+    protocol:'ctap2',transport:'internal',hasResidentKey:true,hasUserVerification:true,
+    isUserVerified:true,automaticPresenceSimulation:true,
+  }});
+  const first=await add();
+  const button=name=>page.getByRole('button',{name,exact:true});
+  const handle='backup-'+Date.now().toString(36);
+  await page.goto(origin+'/app');
+  assert.equal(new URL(page.url()).origin,origin);
+  await page.getByLabel('Workspace name').fill('Backup rehearsal');
+  await page.getByLabel('Username').fill(handle);
+  await button('Create account with a passkey').click();
+  const see=t=>page.getByText(t).first().waitFor();
+  const modal=page.locator('dialog');
+  const submit=async()=>{await modal.locator('form button.primary').press('Enter');await modal.waitFor({state:'detached'});};
+  page.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),new URL(r.url()).pathname.split('/').slice(0,4).join('/'));});
+  await see('Workspace limits');
+  await button('Add website').click();
+  await page.locator('[name=target]').fill('https://example.com/');
+  await submit();
+  await see('Waiting for first check');
+  console.log('Monitor creation');
+  await button('example.com').click();
+  await button('Edit monitor').click();
+  await page.locator('[name=target]').fill('https://example.org/');
+  await page.locator('dialog [type=checkbox][required]').check();
+  await submit();
+  await see('example.org');
+  console.log('Explicit replacement');
+  await page.goto(origin+'/app#alerts');
+  await button('Create webhook alert').click();
+  await page.locator('dialog [name=name]').fill('Support');
+  await page.locator('dialog [name=url]').fill('https://example.org/notify');
+  await submit();
+  await button('Send test').click();
+  await see('Test · queued');
+  console.log('Queued test on disposable database only');
+  await page.goto(origin+'/app#status');
+  await button('Add component').click();
+  await modal.locator('[name=name]').fill('Checkout');
+  await submit();
+  await see('Checkout');
+  await button('Post incident').click();
+  await modal.locator('[name=title]').fill('Orders delayed');
+  await modal.locator('[name=impact]').focus();await page.keyboard.press('m');await page.keyboard.press('Tab');
+  await modal.locator('[name=message]').fill('Investigating orders');
+  await submit();
+  await see('Orders delayed');
+  await button('Preview status page').click();
+  await submit();
+  const href=await page.getByRole('link',{name:'Open status page'}).getAttribute('href');
+  assert.ok(href.startsWith('/status/'));
+  const pub=await browser.newPage();await pub.goto(origin+href);
+  await pub.getByText('Investigating orders').waitFor({timeout:5000});
+  await button('Details').click();
+  const progress=modal.locator('button[role=combobox]').first();
+  await progress.press('Enter');await page.keyboard.press('End');await page.keyboard.press('Enter');
+  await modal.locator('[name=message]').fill('Orders restored');
+  await submit();
+  await pub.reload();
+  await pub.locator('details summary').first().click({timeout:5000});
+  await pub.getByText('Orders restored').waitFor({timeout:5000});
+  console.log('Manual component, incident, preview, publication and resolution passed');
+} finally {await browser.close();}

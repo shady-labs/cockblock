@@ -1,12 +1,12 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {AccessState, announceChange, useAccess} from '../shared/access';
 import {Brand, Loading, time} from '../shared/components';
-import type {Account, ConnectionRequest} from '../shared/contracts';
+import type {Account, ConnectionRequest, List, Server} from '../shared/contracts';
 import {Dropdown, Input, Option} from '../shared/controls';
 import {HttpError, machineProof, type Request} from '../shared/http';
 import {ThemeButton} from '../shared/preferences';
 import {useResource} from '../shared/useResource';
-import {checkEnrollment, enrollmentID} from './connection';
+import {checkEnrollment, enrollmentID, validID} from './connection';
 
 const progress = {
   approved:'Approved. Waiting for your installer…',
@@ -14,6 +14,20 @@ const progress = {
   claimed:'Starting the monitoring service…',
   running:'Service running. Waiting for the first report…',
 };
+
+// A failed installer can have a different request ID from the original agent.
+// Only select an unambiguous matching server in the current workspace.
+function FindServer({api,name}:{api:Request;name:string}) {
+  const load=useCallback(async(signal:AbortSignal)=>{
+    const result=await api<List<Server>>('/app/api/servers','GET',undefined,signal);
+    const matches=result.items.filter(item=>item.name.toLowerCase()===name.toLowerCase()&&validID(item.id));
+    return matches.length===1?matches[0]:null;
+  },[api,name]);
+  const {data}=useResource(load,0);
+  return <a className="button secondary" href={data?'/app#infrastructure?server='+data.id:'/app#infrastructure'}>
+    {data?'View existing server · '+data.name:'View infrastructure'}
+  </a>;
+}
 
 export default function Connect({account, request}:{account:Account; request:Request}) {
   const [id,setID] = useState(()=>enrollmentID(location.hash));
@@ -107,28 +121,33 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
     }
   }
 
+  const destination=data?.serverId && validID(data.serverId) ? '/app#infrastructure?server='+data.serverId : '/app#infrastructure';
+  const lastStage=stage && stage!=='failed' && stage!=='reported' ? progress[stage] : undefined;
   if (message!==undefined) return <AccessState message={message}/>;
   if (decision==='deny') return <><h1>Installation denied.</h1><a href="/app">Return to dashboard</a></>;
   if (expired || error) return <>
-    <h1>Setup unavailable.</h1>
-    <p role="alert">{stage ? 'Check Infrastructure for a recent report before trying again.' :
+    <h1>{expired?'Setup expired.':'Setup unavailable.'}</h1>
+    {lastStage && <p>Last update · {lastStage}</p>}
+    <p role="alert">{stage ? 'Check this machine in Infrastructure. Restart setup only if the registration expired before it was claimed.' :
       'The link may have expired or already been used. Start a new request from your machine if needed.'}</p>
-    <div className="actions"><a className="button secondary" href="/app#infrastructure">View infrastructure</a>
+    <div className="actions">{data?.name && !data.serverId ? <FindServer api={api} name={data.name}/> :
+      <a className="button secondary" href={destination}>View infrastructure</a>}
       {!expired && <button className="button quiet" onClick={refresh}>Retry</button>}</div>
   </>;
   if (!data) return <Loading inline label="Checking machine request…"/>;
   if (stage==='failed') return <>
     <h1>Setup failed.</h1>
-    <p role="alert">Review the installer message and check for an existing server before retrying.</p>
-    <a className="button secondary" href="/app#infrastructure">View infrastructure</a>
+    <p>Registration did not finish for <strong>{data.name}</strong> in {account.workspace.name}.</p>
+    <p role="alert">Check for an existing server with this machine name in Infrastructure. If registered, check its service and keep the existing history.</p>
+    {data.name && <FindServer api={api} name={data.name}/>}
   </>;
   if (stage==='reported') return <>
     <small>FIRST REPORT RECEIVED</small>
     <h1>Your machine is monitored.</h1>
-    <p role="status"><strong>{data.name}</strong> sent its first report to {account.workspace.name}. The agent runs in the background. You can close this tab.</p>
-    <a className="button primary" href={'/app#infrastructure?server='+data.serverId}>View infrastructure</a>
-    <aside><h2>Ask AI about your servers?</h2>
-      <p>Optional · Connect an assistant through MCP to read selected workspace data. Monitoring works without it.</p>
+    <p role="status"><strong>{data.name}</strong> sent its first report to {account.workspace.name}. The agent runs in the background. You can close the browser and assistant.</p>
+    <a className="button primary" href={'/app#infrastructure?server='+data.serverId}>View server</a>
+    <aside>
+      <p>Optional · Let an assistant read selected workspace data through MCP.</p>
       <div className="actions"><a className="button secondary" href="/app#developers?mcp">Connect AI assistant</a>
         <a className="button quiet" href={'/app#infrastructure?server='+data.serverId}>Skip</a></div>
     </aside>
@@ -137,7 +156,8 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
     <small>{account.workspace.name} / {data.name}</small>
     <h1>Connecting your machine…</h1>
     <Loading inline label={progress[stage]}/>
-    <p>Keep the installer open until the first report arrives.</p>
+    <p>Keep the installer open until the first report arrives. If interrupted, check the existing server before starting again.</p>
+    <a href={destination}>Check Infrastructure</a>
   </>;
   return <>
     <small>MACHINE SETUP · Expires {time(data.expires)}</small>
