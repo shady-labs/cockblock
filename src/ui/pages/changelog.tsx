@@ -7,6 +7,11 @@ export function Changelog() {
 <p>Start with a website, machine or status page. Add a backup passkey under Workspace &amp; account before replacing your device. <a href="/docs#account">See setup steps →</a></p>
 </section>
 <section>
+<h2>Check machine setup progress</h2>
+<p>Agent v1.3.1 · New installs include clearer Windows errors and retry temporary connection failures. Existing agents stay on their installed version.</p>
+<p>Incomplete Docker and private checks now show gaps in coverage. <a href="/docs#servers">Review machine setup →</a></p>
+</section>
+<section>
 <h2>Connect a machine</h2>
 <p>Dec 26, 2026 · Agent v1.3.0 · Existing installs need no changes. <a href="/docs#servers">Machine guide →</a></p>
 <p>Review the machine and workspace in your browser. Compatible desktop installers can verify locally. Use a private code on remote hosts. After the first report, open Infrastructure or connect an AI assistant separately.</p>
@@ -29,7 +34,7 @@ export function Changelog() {
 </section>
 <section>
 <h2>Live gateway</h2>
-<p>The homepage graph follows the real down bad gateway. Radar shows how old each reading is and when the next check is due.</p>
+<p>The homepage graph follows the real down bad gateway. The radar page shows how old each reading is and when the next check is due.</p>
 </section>
 <section>
 <h2>Monitor visibility</h2>

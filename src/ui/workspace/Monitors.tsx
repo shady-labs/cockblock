@@ -26,7 +26,7 @@ function MonitorForm({ item, seed, separate, pilot, demo, close, save }: {
   const [target,setTarget] = useState(item?.target ?? seed?.target ?? '');
   const [name,setName] = useState(item?.name ?? '');
   const changed = item && type!=='heartbeat' && targetIdentity(target,type)!==targetIdentity(item.target??'',type);
-  const defaultName = safeTarget(target).split('/')[0].slice(0,80);
+  const defaultName = type==='heartbeat'?'': safeTarget(target).split('/')[0].slice(0,80);
   return <ActionForm close={close} label={changed ? 'Replace target' : item ? 'Save monitor' : 'Create monitor'} submit={data => save({
     name: field(data, 'name') || defaultName, type,
     ...(changed ? {replaceTarget:true, expectedTarget:item.target} : {}),
@@ -44,7 +44,7 @@ function MonitorForm({ item, seed, separate, pilot, demo, close, save }: {
     {changed && <section key={target} className="quality-warning" aria-live="polite">
       <strong>Replace this endpoint?</strong>
       <p>{safeTarget(item.target)} → {safeTarget(target)}</p>
-      <p>Previous checks will be cleared. Resolve any active automatic incident first, or keep its history by creating another monitor.</p>
+      <p>Previous checks will be cleared. Wait for recovery if there’s an active automatic incident, or keep its history by creating another monitor.</p>
       <button type="button" className="button secondary" onClick={()=>separate({...item,target})}>Create separate monitor</button>
       <label className="checkbox"><Input type="checkbox" required/>I understand the history will be lost</label>
     </section>}
@@ -80,24 +80,24 @@ export default function Monitors({ api, demo, pilot, revision, command, consumeC
     if(item){setMode({kind:'details',item});setRequested(null);}
   },[requested,data]);
   return <>
-    {(!data || !!monitors.length) && <Heading title="Monitors" description="Check results for endpoints and scheduled jobs.">
+    {(!data || !!monitors.length) && <Heading title="Monitors" description={monitors.length+' checks · '+monitors.filter(m=>checkState(m)==='operational').length+' operational'}>
       <button className="button primary" onClick={() => setMode({ kind: 'new' })}>New monitor</button>
     </Heading>}
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
     {!data && !error && <Loading inline label="Loading monitors…" />}
     {data && !monitors.length && <FirstSteps start={()=>setMode({kind:'new'})}/>}
     {!!monitors.length && <section className="card card-body monitor-list" aria-label="Check activity">
-      <div className="actions"><strong>{monitors.length} monitors</strong><small>Last 24 checks · {demo?'Simulated':'Auto-refreshing'}</small></div>
+      <div className="actions"><small>Latest checks · {demo?'Simulated':error?'Last snapshot':'Auto-refreshing'}</small></div>
       {monitors.map(item=>{
-        const state=checkState(item);
+        const state=error&&!item.paused&&item.status!=='down'?'stale':checkState(item);
         const latency=item.recentChecks?.[0]?.latency;
         return <article className="monitor-line" key={item.id}>
           <div><button className="monitor-link" onClick={()=>setMode({kind:'details',item})}>{item.name}</button>
-          <small>{safeTarget(item.target) || 'Scheduled job'} · {visibilityLabel(item)}</small></div>
+          <small><span className="target-text">{safeTarget(item.target) || 'Scheduled job'}</span>{visibilityLabel(item)}</small></div>
           <CheckStrip checks={item.recentChecks ?? []}/>
           <Pill state={state}/>
           <div>{latency!=null && <strong>{latency} ms</strong>}
-            <small>{item.checkedAt?time(item.checkedAt):item.paused?'Paused':item.type==='heartbeat'?'Waiting for first heartbeat':'Waiting for first check · within '+item.intervalSeconds+'s'}</small>
+            <small>{item.checkedAt?<time title={time(item.checkedAt)}>{Math.max(0,Math.floor((Date.now()-item.checkedAt)/1000))}s ago</time>:item.paused?'Paused':item.type==='heartbeat'?'Waiting for first heartbeat':'Waiting for first check · within '+item.intervalSeconds+'s'}</small>
             {state==='stale' && <small>Overdue · Check scheduling before retrying.</small>}</div>
           <button className="button quiet compact" aria-label={'Edit '+item.name} onClick={()=>setMode({kind:'edit',item})}>Edit</button>
         </article>;
@@ -119,7 +119,10 @@ export default function Monitors({ api, demo, pilot, revision, command, consumeC
     {(mode?.kind === 'new' || mode?.kind === 'edit') && <Modal title={mode.kind === 'new' ? 'New monitor' : 'Edit monitor'} close={close}>
       <MonitorForm key={mode.kind} seed={mode.kind==='new'?mode.seed:undefined} separate={seed=>setMode({kind:'new',seed})} item={mode.kind === 'edit' ? mode.item : undefined} pilot={pilot} demo={demo} close={close} save={async payload => {
         const saved = await api<Monitor>(mode.kind === 'edit' ? '/monitors/' + mode.item.id : '/monitors', mode.kind === 'edit' ? 'PATCH' : 'POST', payload).catch(error=>{
-          if(error instanceof HttpError && error.status===409) refresh();
+          if(error instanceof HttpError && error.status===409) {
+            refresh();
+            throw new Error(error.message+' Close and reopen the monitor to review its latest settings.');
+          }
           throw error;
         });
         if (saved.heartbeatPath) setMode({ kind: 'heartbeat', url: new URL(saved.heartbeatPath, location.origin).href });

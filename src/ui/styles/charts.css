@@ -11,4 +11,4 @@
 .time-picker button[aria-pressed=true] {color:var(--action-ink);background:var(--action-fill);font-weight:700}
 @media(prefers-reduced-motion:no-preference){.inspect-chart g {transition:opacity .12s}}
 
-.time-picker select {background:var(--panel); color:var(--text); font:inherit; font-size:.8rem; border:1px solid var(--line); padding:.4rem; max-width:6rem}
+.time-picker select {width:auto;min-width:0;background:var(--panel); color:var(--text); font:inherit; font-size:.8rem; border:1px solid var(--line); padding:.4rem; max-width:6rem}

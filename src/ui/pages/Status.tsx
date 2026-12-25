@@ -44,9 +44,10 @@ function History({ item, today, days }: { item: Service; today:number; days:numb
       rows:value==null?[['History','No checks']]:bin?[['Uptime',percentage(value)],['Checks',bin.total],['Failed',bin.total-bin.passing]]:[['Uptime',percentage(value)]],
     };
   });
-  const uptime=w?100*w.passing/w.total:days===90?item.uptime:null;
+  const uptime=w?(w.total?100*w.passing/w.total:null):days===90?item.uptime:null;
   return <>
     <Chart key={days} points={points} label={item.name+' uptime'} className="history"/>
+    {w && <small>{w.total} checks · {days===1?'24h':days+'d'}{w.since && w.observed ? ' · '+utc(w.since)+' – '+utc(w.observed):''}</small>}
     <div className="history-scale"><span>{dateLabel.format(start)}</span>
       <strong>{uptime==null?'No check history':percentage(uptime)+' uptime'}</strong><span>Today</span></div>
   </>;

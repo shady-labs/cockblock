@@ -2,6 +2,10 @@
 
 Keep machine setup separate from assistant authorization. Test /connect, login, local verification, code fallback, denial, progress, first report and optional MCP links. Never log a grant, code, proof or URL fragment. Preserve legacy #developers links and match downloads to the signed agent release.
 
+## Product conventions
+
+Use lowercase **down bad** and **radar** in customer copy. Keep the dotted background in Light and Graphite. Start with the customer task, make the next action clear and disclose optional settings on demand. Keep legacy integration hashes. Distinguish page refresh, last observation and partial coverage. Never use a fallback selection for destructive operations. Test changing workspaces, missing targets and a reordered list while dialogs are open.
+
 ## Team updates
 
 - For roadmap questions, lead with the next relevant sprint and its goal. For sprint plans, progress reports and handoffs, summarize each relevant epic once across repositories. Use a short line with the epic link, current outcome or status, and next action. Surface blockers, decisions and failed or skipped checks even in a brief update.

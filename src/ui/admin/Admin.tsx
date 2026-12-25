@@ -87,7 +87,7 @@ function AdminView({request, retire}: ReturnType<typeof useAccess>) {
             <div className="actions">
               <a href="#fleet">{data.servers.filter(s=>!s.seen||data.now-s.seen>90000).length} missing reports</a>
               <a href="#monitoring">{data.settings.overdue??'—'} late checks</a>
-              <a href="#monitoring">{data.deliveries.filter(row=>row.state==='failed').length} recent delivery failures</a>
+              <a href="#monitoring">{(data.deliveries??[]).filter(row=>row.state==='failed').length} recent delivery failures</a>
             </div>
             <p>Last completed cycle · {time(data.settings.completed)} · Oldest due notification · {data.settings.oldest_due?time(data.settings.oldest_due):'None'}</p>
             {!!data.settings.last_failure && <p role="status">Recent processing failure · {time(data.settings.last_failure)}</p>}

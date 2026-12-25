@@ -41,7 +41,7 @@ export default function Infrastructure({ api, workspace, demo, revision, command
   }, [selected, selection]);
   const sample = selected?.history.at(-1);
   return <>
-    <Heading title="Infrastructure" description="Linux, Windows and macOS hosts, Docker containers and private checks.">
+    <Heading title="Infrastructure" description={servers.length?servers.length+' machines · '+servers.filter(s=>s.state==='online').length+' online':'Connect a Windows, macOS or Linux machine.'}>
       <button className="button primary" onClick={() => setDialog('add')}>Add server</button>
     </Heading>
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
@@ -74,7 +74,7 @@ export default function Infrastructure({ api, workspace, demo, revision, command
       </div>
       <div id="server-telemetry" role="tabpanel" aria-labelledby={'server-tab-' + selected.id}>
         <header className="server-heading">
-          <div><h2>{selected.name}</h2>{sample && <p className="hint">Last agent report {time(sample.time)}</p>}</div>
+          <div><h2 className="selected-server">{selected.name}</h2>{sample && <p className="hint">Last agent report {time(sample.time)}</p>}</div>
           <div className="actions">
             <button className="button secondary compact" onClick={() => setDialog('alert')}>Alert on all servers</button>
             <details><summary>Manage server</summary>

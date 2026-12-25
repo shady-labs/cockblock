@@ -58,6 +58,7 @@ export function compareLatency(checks:Check[], event:Deployment) {
 
 export function monitorReport(item:Monitor, checks:Check[], events:Deployment[]) {
   return report('Monitor', {
+    freshness: ['pending','paused','fresh','stale'].includes(item.freshness??'')?item.freshness:'unknown',
     type:item.type, paused:item.paused, intervalSeconds:item.intervalSeconds,
     recentChecks: checks.slice(0,24).map(c=>({time:utc(c.time),state:state(c.state),latencyMs:c.latency ?? null})),
     latencyAroundLatestWorkspaceDeployment:events.length ? compareLatency(checks,events[0]) : null,
@@ -71,6 +72,11 @@ export function serverReport(server:Server) {
     state:state(server.state), lastReport:utc(sample.time), cpuPercent:sample.cpu,
     memoryPercent:ratio(sample.memoryUsed,sample.memory), diskPercent:ratio(sample.diskUsed,sample.disk),
     rxBytesPerSecond:sample.rx, txBytesPerSecond:sample.tx,
+    dockerComplete:sample.services?.dockerComplete??null,
+    dockerObservedAt:sample.services?.dockerObservedAt?utc(sample.services.dockerObservedAt):null,
+    dockerLimit:sample.services?.dockerLimit??null,
+    checksComplete:sample.services?.checksComplete??null,
+    checksObservedAt:sample.services?.checksObservedAt?utc(sample.services.checksObservedAt):null,
     unhealthyContainers:sample.services?.containers?.filter(c=>c.health==='unhealthy').length ?? null,
     failedPrivateChecks:sample.services?.checks?.filter(c=>!c.up).length ?? null,
   });

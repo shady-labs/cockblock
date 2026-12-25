@@ -3,7 +3,7 @@ import { History, RangePicker, type Selection } from './RadarChart';
 import { ms, percent, period, ranges, resolution, slots, validBuckets } from './radarHistory';
 import { refreshSeconds, stateOf, timing } from './radarTime';
 import { Loading } from '../shared/components';
-import { usePreferences } from '../shared/preferences';
+
 import type { RadarFeed, RadarItem } from '../shared/contracts';
 import { useResource } from '../shared/useResource';
 import { makeRequest } from '../shared/http';
@@ -81,7 +81,7 @@ function intervalCoverage(item: RadarItem, days: number) {
 
 export function RadarHero({feed}: {feed: Feed}) {
   const now = useNow(feed.offset);
-  const {theme, setTheme} = usePreferences();
+
   const item = feed.items?.find(row => row.slug === 'down-bad');
   const state = item ? stateOf(item, now) : 'pending';
   const label = feed.error ? (item ? 'Last snapshot' : 'Offline') : !feed.items ? 'Connecting' :
@@ -94,8 +94,7 @@ export function RadarHero({feed}: {feed: Feed}) {
   return <section className="showcase" aria-label="Live gateway monitor">
     <div className="stage">
       <div className="stage-top"><span data-live={label === 'Live'}><i />{label} / HTTPS</span>
-        <div className="switch">{(['light','graphite'] as const).map(t =>
-          <button key={t} aria-pressed={theme === t} onClick={() => setTheme(t)}>{t === 'light' ? 'Light' : 'Graphite'}</button>)}</div>
+        <a href="/radar">radar ↗</a>
       </div>
       <div className="readout"><div>down bad gateway {item && <small data-state={state}>{state}</small>}</div>
         <strong id="latency">{days > 0 && <small>Latest </small>}{ms(samples.at(-1)?.latency)}</strong></div>
@@ -107,7 +106,7 @@ export function RadarHero({feed}: {feed: Feed}) {
         <div>{days ? 'Low avg' : 'Fastest'}<strong>{ms(times[0])}</strong></div>
         <div>{days ? 'High avg' : 'Slowest'}<strong>{ms(times.at(-1))}</strong></div>
       </div>
-      {windowStats && item && <small>{period(days||1)} uptime based on {windowStats.total} checks · {coverage(windowStats.since,item.checked??windowStats.since)} observed</small>}
+      {windowStats && item && <small>{period(days||1)} uptime based on {windowStats.total} checks · {coverage(windowStats.since,windowStats.observed??item.checked??windowStats.since)} observed</small>}
       <div className="pane-footer"><a href="/radar/down-bad">Check history ↗</a><a href="/demo?outage=1">Simulate outage ↗</a></div>
     </div>
   </section>;
@@ -129,7 +128,7 @@ function Detail({item, now, days, setDays}: {item: RadarItem; now: number} & Sel
     <div className="radar-stats">{ranges.map(days => {
       const w = item.windows?.find(w => w.days === days);
       return <div key={days}><small>{period(days)} uptime</small><strong>{uptime(item,days)}</strong>
-        <small>{w ? w.passing + ' / ' + w.total + ' passing · ' + coverage(w.since,item.checked ?? w.since)+' observed' : 'No data'}</small></div>;
+        <small>{w ? w.passing + ' / ' + w.total + ' passing · ' + coverage(w.since,w.observed??item.checked ?? w.since)+' observed' : 'No data'}</small></div>;
     })}</div>
     <h3>Outages and recoveries · 90d</h3>
     {item.incidents?.length ? item.incidents.map(i => <div className="radar-bar" key={i.opened}>
@@ -185,7 +184,7 @@ export function Radar({path,feed}: {path?:string; feed: Feed}) {
           return <div className="radar-row radar-service" key={item.slug}>
             <div><a className="service-link" href={'/radar/'+item.slug}><strong>{item.name}</strong></a><small data-state={status}><i/>{status}</small></div>
             <History key={days} item={item} days={days}/><b>{ms(item.samples?.at(-1)?.latency)}</b>
-            <div><strong>{uptime(item,days)} · {period(days||1)}</strong><small>{window ? window.total + (window.total === 1 ? ' check' : ' checks') + ' · ' + coverage(window.since,item.checked ?? window.since)+' observed' : 'No checks'}</small></div><span>↗</span><small className="check-clock">{timing(item,now)}{intervalCoverage(item,days)}</small>
+            <div><strong>{uptime(item,days)} · {period(days||1)}</strong><small>{window ? window.total + (window.total === 1 ? ' check' : ' checks') + ' · ' + coverage(window.since,window.observed??item.checked ?? window.since)+' observed' : 'No checks'}</small></div><span>↗</span><small className="check-clock">{timing(item,now)}{intervalCoverage(item,days)}</small>
           </div>;
         })}
       </div>

@@ -76,7 +76,7 @@ export interface Service {
   state: string;
   source?: string;
   daily?: Record<number, number>;
-  windows?: {days:number; until:number; total:number; passing:number; buckets:{slot:number;total:number;passing:number;degraded:boolean}[]}[];
+  windows?: {since?:number; observed?:number; days:number; until:number; total:number; passing:number; buckets:{slot:number;total:number;passing:number;degraded:boolean}[]}[];
   uptime?: number;
 }
 
@@ -171,7 +171,7 @@ export interface RadarItem {
   period: number;
   checked: number | null;
   samples: {time: number; latency: number | null; state: string}[] | null;
-  windows: {days: number; passing: number; total: number; since: number; until?: number; buckets?: RadarBucket[]}[] | null;
+  windows: {days: number; passing: number; total: number; since: number; observed?:number; until?: number; buckets?: RadarBucket[]}[] | null;
   incidents: {opened: number; resolved: number | null}[] | null;
 }
 
@@ -197,6 +197,7 @@ export interface DemoSource {
 }
 
 export interface MonitorAnalytics {
+  since?:number; observed?:number;
   until:number; width:number; slots:number; total:number; passing:number;
   average:number|null; min:number|null; max:number|null; p95:number|null; p99:number|null;
   buckets:RadarBucket[];

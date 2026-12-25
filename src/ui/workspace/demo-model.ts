@@ -62,7 +62,7 @@ export function createDemo(initialOutage = false) {
       time, cpu, kernel:'6.8.0', arch:'amd64', cores:8, uptime:299040+Math.floor((time-start)/1000),
       memory:16*GiB,memoryUsed:Math.round((8+wave*.6)*GiB),disk:160*GiB,diskUsed:Math.round((49+2*Math.cos(x*.13))*GiB),
       rx:Math.round(2380000+710000*wave),tx:Math.round(1200000+320000*Math.sin(x)),
-      services:{docker:'ok',config:'ok',containers:['api','redis','worker'].map((name,n)=>({
+      services:{docker:'ok',config:'ok',dockerComplete:true,checksComplete:true,checksObservedAt:time,dockerObservedAt:time,dockerLimit:50,containers:['api','redis','worker'].map((name,n)=>({
         name,state:'running',health:n===0 && high?'unhealthy':'healthy'
       })),checks:[
         {name:'api-health',type:'http',up:!high,code:high?503:200,latency:high?458:23},
@@ -236,6 +236,12 @@ export function createDemo(initialOutage = false) {
       return;
     }
     if (method === 'PATCH') {
+      if ('recentChecks' in item && typeof body.target==='string' && item.target!==body.target) {
+        if (item===api && outage) throw new Error('Restore the API before changing its target.');
+        if (body.replaceTarget!==true || body.expectedTarget!==item.target) throw new Error('Review target changes before replacing this monitor.');
+        item.recentChecks=[];
+        item.checkedAt=undefined;
+      }
       if (typeof body.name === 'string') item.name = body.name;
       if ('recentChecks' in item) {
         if (typeof body.target === 'string') item.target = body.target;
@@ -243,7 +249,7 @@ export function createDemo(initialOutage = false) {
         if (typeof body.published === 'boolean') item.published = body.published;
         if (typeof body.intervalSeconds === 'number') item.intervalSeconds = body.intervalSeconds;
         if (typeof body.failureThreshold === 'number') item.failureThreshold = body.failureThreshold;
-        item.status = item.paused ? 'paused' : item===api && outage ? 'down' : 'operational';
+        item.status = item.paused ? 'paused' : !item.checkedAt?'pending':item===api && outage ? 'down' : 'operational';
       }
       if ('enabled' in item && typeof body.enabled === 'boolean') item.enabled = body.enabled;
       if ('state' in item && typeof body.state === 'string') item.state = body.state;

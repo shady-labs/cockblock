@@ -1,12 +1,19 @@
 # down bad web handoff
 
-## Sprint 4.7 · Planning
+## Sprint 4.7 · Delivery
 
-Use the [sprint board](https://github.com/orgs/shady-labs/projects/1/views/9) and the four linked epics in IDEAS.md. This change schedules work only. Start with server removal and monitor history. Agree on observation and enrollment contracts before integrating dependent clients. Use synthetic identities, delayed samples, disposable receivers and clean hosts. Keep the previous agent release supported. No release was requested for this planning change.
+The agent v1.3.1 release passed hosted native and packaging checks. Verified its nine assets, signature, module and installer before pinning downloads. Keep CLI distribution separate through the API’s served version. The new CLI review ships in v1.1.1.
 
-Agent #27 stays open at P3 under Next agent release. It also appears in Sprint 4.7 under agent reliability. The controlled Windows retry succeeded and the original cause remains unknown. Keep the broader agent diagnostics backlog separate.
+The compatible [API](https://github.com/shady-labs/downbad-infra/pull/109) shipped first. Its production build applied migration 015 and passed Go preflight. The pilot returned fresh samples and denied signed-out workspace reads. Verify the final rollout and issue evidence on the [board](https://github.com/orgs/shady-labs/projects/1/views/9).
 
-Sprint 4.8 remains conditional on measured bottlenecks. Keep Security Pulse in Sprint 5. No new due dates or individual assignments were set.
+- [Data integrity](https://github.com/shady-labs/downbad-infra/issues/98) — Removal is bound to the workspace, ID and name shown at confirmation. The replacement screen requires review, offers a separate monitor and sends the original target for comparison. Avoid restoring clients that omit these checks.
+- [Monitoring reliability](https://github.com/shady-labs/downbad-infra/issues/99) — Use observation time, sample count and coverage. Preserve manual status, known failures and blank intervals. Check worker completion separately from heartbeat. Webhook tests use delivery IDs.
+- [Agent reliability](https://github.com/shady-labs/downbad-agent/issues/28) — Reissue requires confirming the expired unused setup before starting again. A claimed server needs a report, not a new install. Keep desktop and Linux pins synchronized with the verified release. Existing machines keep their installed version.
+- [Customer experience](https://github.com/shady-labs/downbad-interface/issues/72) — The four integration groups retain legacy routes. Account settings support verified backup passkeys. Keep the dotted surface, lowercase radar label, compact navigation and both themes.
+
+Run npm ci --ignore-scripts, npm run build and npm test with Node 24. In a disposable checkout with Playwright and external Chrome run scripts/check-{quality,public,access,assistants,onboarding}.mjs individually with Node. The passkeys and journey scripts require a disposable Go and PostgreSQL environment through localhost port 34875 with no external worker. Never point them at a live workspace. Tests cover desktop, phone, keyboard, cancellation, access retirement, replacement, manual status publication, webhook queuing, and two virtual authenticators. Native OS and service checks belong to the agent release. Screenshots use synthetic data.
+
+For rollback restore the previous web deployment before reverting a dependent API. Retain SQL and correct migrations forward. Keep the previous installer assets available. Check the PR and Vercel for the deployed SHA, signed-out routes, radar progress and the worker after promotion.
 
 ## Agent v1.3.0 rollout
 

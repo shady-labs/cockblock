@@ -50,10 +50,11 @@ export function ServerMetrics({ sample,history,live,api,server }: {
   const slots=grouped?Array.from({length:grouped.slots},(_,i)=>grouped.until-(grouped.slots-i)*grouped.width):items.map(i=>i.time);
   const current=values(sample);
   const services=sample.services;
-  const docker = services?.dockerComplete==null?'Unknown coverage':!live || services.dockerIssue==='stale'?'Stale':
-    services.dockerComplete?'Complete':services.dockerIssue || services.docker;
+  const docker = !live || services?.docker==='stale'||services?.dockerIssue==='stale'||(services?.dockerObservedAt && Date.now()-services.dockerObservedAt>150000)?'Stale':
+    services?.docker==='limited'?'Limited':services?.dockerComplete==null?'Unknown coverage':
+    services.dockerComplete?'Complete':services.dockerIssue && services.dockerIssue!=='none'?services.dockerIssue:'Incomplete';
   const checks = services?.checksComplete==null?'Unknown coverage':!live?'Stale':
-    services.checksComplete?'Complete':services.checksIssue || services.config;
+    services.checksComplete?'Complete':services.checksIssue && services.checksIssue!=='none'?services.checksIssue:'Incomplete';
   const failed = services?.checks.filter(c=>!c.up) ?? [];
   const uptime=Math.floor(sample.uptime/3600);
   const details=['Processor utilization',bytes(sample.memoryUsed)+' of '+bytes(sample.memory),bytes(sample.diskUsed)+' of '+bytes(sample.disk),'Received per second','Sent per second'];
@@ -101,9 +102,9 @@ export function ServerMetrics({ sample,history,live,api,server }: {
     {services ? <div className="service-stack">
       <details><summary><strong>Docker</strong><span>{services.containers.length} containers · {docker} {services.dockerLimit && '· Limit '+services.dockerLimit}</span></summary>
         <p>{services.dockerObservedAt?'Observed '+time(services.dockerObservedAt):'Observation time unknown'} · {services.docker}</p>
-        <Table title={docker==='Complete'?'Docker containers':'Last reported containers'} columns={['Container', 'State', 'Health']} rows={services.containers.map(item => ({
+        {services.containers.length===0 && docker==='Complete' ? <p>No containers found.</p> : <Table title={docker==='Complete'?'Docker containers':'Last reported containers'} columns={['Container', 'State', 'Health']} rows={services.containers.map(item => ({
           id: item.name, cells: [item.name, item.state, item.health],
-        }))} />
+        }))} />}
       </details>
       <details><summary><strong>Private checks</strong><span>{services.checks.length} checks · {checks}</span></summary>
         <p>{services.checksObservedAt?'Observed '+time(services.checksObservedAt):'Observation time unknown'} · Configuration {services.config}</p>

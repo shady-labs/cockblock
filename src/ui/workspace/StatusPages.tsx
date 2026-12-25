@@ -24,7 +24,7 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
     ]);
     return { page, services, incidents: incidents.items };
   }, [api]);
-  const { data, error, refresh } = useResource(load, revision);
+  const { data, error, refresh } = useResource(load, revision, 20000, true);
   const [mode, setMode] = useState<Mode>();
   useEffect(() => {
     if (!data || !command) return;
@@ -43,7 +43,7 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
     ? 'Public · Anyone with the link can read this update immediately.'
     : 'Draft · Visitors will see this update when you publish the page.';
   return <>
-    <Heading title="Status Pages" description="Publish component status and keep visitors informed during incidents.">
+    <Heading title="Status Pages" description={demo?'Simulated · Only you can see this preview.':page.enabled?'Anyone with the link can view updates.':'Only your workspace can see this draft.'}>
       <button className={page.enabled && !empty ? 'button primary':'button secondary'} onClick={() => setMode({ kind: 'incident' })}>Post incident</button>
     </Heading>
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
@@ -51,7 +51,7 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
       <div className="publishing-identity"><h2>{page.title}</h2><span className="metric">{page.path}</span></div>
       <div className="publishing-actions"><Pill state={page.enabled ? 'operational' : 'paused'}>
         {page.enabled ? (demo ? 'Preview' : 'Published') : 'Draft'}</Pill>
-        {demo || !page.enabled ? <button className={empty ? 'button quiet compact':'button primary compact'} onClick={() => setMode({ kind: 'preview' })}>Preview status page</button>
+        {demo || !page.enabled ? <button className={empty || page.enabled ? 'button quiet compact':'button primary compact'} onClick={() => setMode({ kind: 'preview' })}>Preview status page</button>
           : page.enabled && <a className="button quiet compact" href={page.path}>Open status page</a>}
         <button className="button secondary compact" onClick={() => setMode({ kind: 'settings' })}>Page settings</button>
       </div>
@@ -59,10 +59,10 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
     <div className="actions"><button className={empty?'button primary':'button secondary'} onClick={() => setMode({ kind: 'component' })}>Add component</button></div>
     <div className="status-layout">
       <Table title="Components" columns={['Component', 'Status', 'Source', 'Actions']} rows={[
-        ...services.items.map(item => ({ id: item.id, cells: [item.name, <Pill state={item.state} />, 'Manual',
+        ...services.items.map(item => ({ id: item.id, cells: [item.name, <Pill state={item.freshness==='stale'&&item.state!=='down'?'stale':item.state} />, 'Manual',
           <div className="actions"><button className="button secondary compact" onClick={() => setMode({ kind: 'component', item })}>Edit</button>
             <button className="button quiet compact" onClick={() => setMode({ kind: 'remove', item })}>Remove</button></div>] })),
-        ...services.monitors.map(item => ({ id: item.id, cells: [item.name, <Pill state={item.state} />, 'Monitor', <a href={'#monitors?monitor='+encodeURIComponent(item.id)}>View monitor</a>] })),
+        ...services.monitors.map(item => ({ id: item.id, cells: [item.name, <Pill state={item.freshness==='stale'&&item.state!=='down'?'stale':item.state} />, 'Monitor', <a href={'#monitors?monitor='+encodeURIComponent(item.id)}>View monitor</a>] })),
       ]} />
       <section className="card"><div className="table-header"><h2 className="card-title">Incident log</h2></div>
         {incidents.length ? <ul className="incident-feed">{incidents.map(item => <li className="incident-entry" key={item.id}>
@@ -130,10 +130,10 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
     </Modal>}
     {mode?.kind === 'preview' && <Modal title="Status page preview" close={close}>
       {!demo && !page.enabled && <ActionForm label="Publish page" close={close} submit={async () => {
-        await api('/status-page','PATCH',{title:page.title, description:page.description, theme:page.theme, enabled:true}); done();
+        await api('/status-page','PATCH',{enabled:true}); done();
       }}><p>Anyone with the link can read these services and incidents at {page.path}.</p></ActionForm>}
       <section className="demo-preview" data-theme={page.theme}><h2>{page.title}</h2><p>{page.description}</p>
-        {[...services.items, ...services.monitors].map(item => <div key={item.id}><strong>{item.name}</strong><Pill state={item.state} /></div>)}
+        {[...services.items, ...services.monitors].map(item => <div key={item.id}><strong>{item.name}</strong><Pill state={item.freshness==='stale'&&item.state!=='down'?'stale':item.state} /></div>)}
         <h3>Incident history</h3>{incidents.map(item => <div key={item.id}><strong>{item.title}</strong><Pill state={item.state} />
           <p>{item.updates.at(-1)?.message}</p></div>)}
       </section>

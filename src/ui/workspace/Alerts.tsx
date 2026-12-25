@@ -37,6 +37,14 @@ export function AlertForm({ api, demo, monitors, infrastructure, selected, close
 }
 
 export default function Alerts({ api, demo, revision, command, consumeCommand }: FeatureProps) {
+  const [testId,track] = useState<{id?:string;rule:string}>();
+  const [fast,watch] = useState(false);
+  useEffect(()=>{
+    if(!testId)return;
+    watch(true);
+    const timer=setTimeout(()=>watch(false),60000);
+    return ()=>clearTimeout(timer);
+  },[testId]);
   const load = useCallback(async (signal: AbortSignal) => {
     const [monitors, rules, deliveries] = await Promise.all([
       api<List<Monitor>>('/monitors', 'GET', undefined, signal),
@@ -45,7 +53,7 @@ export default function Alerts({ api, demo, revision, command, consumeCommand }:
     ]);
     return { monitors: monitors.items, rules: rules.items, deliveries: deliveries.items };
   }, [api]);
-  const { data, error, refresh } = useResource(load, revision, demo ? 5000 : 20000, true);
+  const { data, error, refresh } = useResource(load, revision, fast ? 3000 : demo ? 5000 : 20000, true);
   const [dialog, setDialog] = useState<'new' | Webhook>();
   useEffect(() => {
     if (data && command === 'new-alert') {
@@ -54,7 +62,6 @@ export default function Alerts({ api, demo, revision, command, consumeCommand }:
     }
   }, [data, command, consumeCommand]);
   const [origin,setOrigin] = useState(()=>new URLSearchParams(location.hash.split('?')[1]).get('monitor'));
-  const [testId,track] = useState<{id?:string;rule:string}>();
   const [all,expand] = useState(false);
   const selected = data?.monitors.find(item=>item.id===origin);
   useEffect(()=>{if(selected) setDialog('new');},[selected?.id]);
@@ -65,7 +72,7 @@ export default function Alerts({ api, demo, revision, command, consumeCommand }:
   async function update(rule: Webhook, test: boolean) {
     setPending(rule.id);
     setFailure('');
-    setNotice('');track(undefined);
+    setNotice('');track(undefined);watch(false);
     try {
       if (test) {
         const result=await api<{deliveryId:string}|undefined>('/webhooks/'+rule.id+'/test','POST');
@@ -91,7 +98,7 @@ export default function Alerts({ api, demo, revision, command, consumeCommand }:
         id: rule.id, cells: [<>{rule.name}
           {testId?.rule===rule.id && <small role="status">{demo?'Simulated test':'Test'} · {(() => {
             const delivery = data.deliveries.find(d=>d.subscription===rule.id && d.event==='test' && (demo || (!!testId.id && d.id===testId.id)));
-            return delivery ? delivery.state+' · '+time(delivery.created)+' · '+(delivery.detail || 'See recent deliveries') : 'Queued · Waiting for delivery';
+            return delivery ? delivery.state+' · '+time(delivery.created)+' · '+(delivery.detail || 'See recent deliveries') : fast?'Queued · Waiting for delivery':'Delivery unavailable · Check Recent deliveries';
           })()}</small>}</>, rule.event === 'infrastructure' ? 'All servers' : data.monitors.find(item => item.id === rule.monitor)?.name ?? 'All monitors',
           events[rule.event] ?? rule.event, <Pill state={rule.enabled ? 'operational' : 'paused'}>{rule.enabled ? 'Enabled' : 'Disabled'}</Pill>,
           <div className="actions">

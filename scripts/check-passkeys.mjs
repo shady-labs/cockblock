@@ -26,7 +26,7 @@ try {
   await page.evaluate(()=>{
     Object.defineProperty(navigator.credentials,'get',{configurable:true,value:async()=>{throw new DOMException('Cancelled','NotAllowedError');}});
   });
-  await button('Add backup passkey').click();
+  await page.getByRole('dialog').getByRole('button',{name:'Add backup passkey'}).click();
   await page.getByText(/Passkey prompt cancelled/).waitFor();
   await page.evaluate(()=>delete navigator.credentials.get);
   await page.route('**/app/auth/passkeys/register',async route=>{
@@ -36,7 +36,7 @@ try {
     await add();
     await route.fulfill({response});
   });
-  await button('Add backup passkey').click();
+  await page.getByRole('dialog').getByRole('button',{name:'Add backup passkey'}).click();
   await page.getByText('Backup passkey saved.').waitFor();
   await page.getByText('Saved passkeys (2)').waitFor();
   await page.keyboard.press('Escape');
@@ -47,8 +47,7 @@ try {
   await page.getByText('Backup rehearsal · Current').waitFor();
   await button('Passkeys').click();
   await page.evaluate(()=>Object.defineProperty(window,'PublicKeyCredential',{value:undefined}));
-  await button('Add backup passkey').click();
+  await page.getByRole('dialog').getByRole('button',{name:'Add backup passkey'}).click();
   await page.getByText(/current browser that supports passkeys/).waitFor();
   console.log('Backup passkey · cancellation, fresh verification, sign-in on second authenticator and unsupported browser passed');
 } finally {await browser.close();}
-

@@ -19,7 +19,7 @@ body {font: .88rem/1.55 var(--mono);letter-spacing:-.025em}
 .button.secondary {background:var(--panel);border:1px solid var(--line-strong);color:var(--text)}
 .top .button {min-height:2.4rem;padding:.6rem .95rem}
 .links a:hover,.access a:not(.button):hover,.pane-footer a:hover,.setup a:hover,footer a:hover,.release:hover {text-decoration:underline;text-underline-offset:.3em}
-.hero {background:linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px);background-size:52px 52px;background-position:center top;border-bottom:1px solid var(--line)}
+.hero {border-bottom:1px solid var(--line)}
 .split,.setup,.questions {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(2rem,5vw,5rem)}
 .split {align-items:center;padding-block:clamp(4.5rem,8vw,8rem)}
 .release,.kicker,.stage-top,.scale,.terminal>div,.intro small {font-size:.78rem;color:var(--muted)}
@@ -264,3 +264,7 @@ footer .brand {margin-right:auto}
 .hero .intro small {min-height:2.5rem}
 .hero .intro .kicker {color:var(--console-purple);font-weight:700}
 .hero .intro .kicker::before {content:'';display:inline-block;width:.48rem;height:.48rem;background:currentColor;box-shadow:3px -3px var(--action-fill);margin-right:.65rem}
+
+@media(max-width:22rem) {
+  .radar-service {grid-template-columns:minmax(5.5rem,1fr) auto minmax(0,1fr)}
+}

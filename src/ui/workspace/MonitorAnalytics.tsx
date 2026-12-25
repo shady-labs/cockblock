@@ -83,6 +83,7 @@ export function CheckHistory({api,item,demo}:{api:Request;item:Monitor;demo:bool
     {!error && data?.span!==span && <Loading inline label="Loading checks…" />}
     {data?.span===span && <>
       <p className="hint">{item.paused?'Paused':stale?'Stale':!checks.length?'Waiting for first check':demo?'Simulated':'Latest check'} {checks.length>0 && ' · '+time(checks[0].time)} · {stats?'Average response':'Latest 24 checks'}</p>
+      {stats && <p className="hint">{stats.total} checks · {span}{stats.since && stats.observed ? ' · '+time(stats.since)+' – '+time(stats.observed):''}</p>}
       <Chart key={span} points={markDeployments(stats?history(stats):readings(checks),groups)} label={item.name+' response'} className="metric-plot"/>
       {visibleEvents.length>0 && <small className="hint">◆ {visibleEvents.length} workspace deployment{visibleEvents.length===1?'':'s'} · inspect a marker for details</small>}
       {comparison && <p className="hint">Recent average response around {visibleEvents[0].commit.slice(0,8)} · {comparison.beforeMs} ms before ({comparison.beforeCount} samples) · {comparison.afterMs} ms after ({comparison.afterCount} samples). Timing alone does not establish cause.</p>}

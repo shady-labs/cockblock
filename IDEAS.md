@@ -144,7 +144,7 @@ A developer should be able to ask an assistant to set up monitoring for a reposi
 
 [Delivery board](https://github.com/orgs/shady-labs/projects/1/views/9) · [All epics](https://github.com/orgs/shady-labs/projects/1/views/1)
 
-The audit found two reproducible data integrity problems and stale public status. Fix those before adding product surface area. Use each epic’s native sub-issues for scope, acceptance tests and blockers.
+The 4.7 rollout covers data integrity, observation quality, setup recovery and a simpler interface. The delivery board tracks remaining verification. Use each epic’s native sub-issues for scope, acceptance tests and blockers.
 
 | Epic | Customer outcome | Evidence to close |
 | --- | --- | --- |
