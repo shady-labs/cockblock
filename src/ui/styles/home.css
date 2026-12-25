@@ -258,3 +258,9 @@ footer .brand {margin-right:auto}
 .ai-setup li {margin-bottom:.8rem}
 .ai-setup li::marker {color:#ffda24}
 .ai-setup small {display:block;margin-top:.5rem}
+
+.hero .intro h1 {font-weight:740;letter-spacing:-.075em;line-height:1}
+.hero .intro em {color:var(--console-purple);font-style:normal}
+.hero .intro small {min-height:2.5rem}
+.hero .intro .kicker {color:var(--console-purple);font-weight:700}
+.hero .intro .kicker::before {content:'';display:inline-block;width:.48rem;height:.48rem;background:currentColor;box-shadow:3px -3px var(--action-fill);margin-right:.65rem}

@@ -108,6 +108,7 @@ try{
     assert.equal(decision,'approve');
     await button('Revoke').press('Enter');
     await button('Revoke key').press('Enter');
+    await button('Show inactive clients').click();
     await see('Revoked');
     assert.ok(revoked);
     await badge.press('Enter');
@@ -174,7 +175,9 @@ try{
       await page.keyboard.press('Escape');
       await screen('compact');
       await page.setViewportSize({width:320,height:850});
+      await button('Menu').press('Enter');
       await page.getByText('Infrastructure',{exact:true}).first().waitFor();
+      await button('Menu').press('Enter');
       assert.equal(await button('Expand sidebar').count(),0);
       await fits();
       await page.setViewportSize({width,height:900});
@@ -190,6 +193,7 @@ try{
     await badge.waitFor();
     assert.equal(posts,3);
     assert.ok(!(await page.locator('body').innerText()).includes('private-test-marker'));
+    await button('API & CLI').press('Enter');
     await button('CLI').press('Enter');
     await see(/Signed installer unavailable/);
     available=true;

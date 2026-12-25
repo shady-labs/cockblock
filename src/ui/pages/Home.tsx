@@ -11,24 +11,25 @@ export default function Home({ radar }: { radar?: string }) {
 
 <header className={"top"}><nav className={"wrap"} aria-label={"Main"}>
 <Brand />
-<div className={"links"}><a href="/radar">radar</a><a href={"/#product"}>{"Features"}</a><a href={"/docs"}>{"Docs"}</a><a href={"/changelog"}>{"Changelog"}</a><a href={"/#faq"}>{"FAQ"}</a></div>
+<div className={"links"}><a href="/radar">radar</a><a href={"/docs"}>{"Docs"}</a><a href={"/changelog"}>{"Changelog"}</a></div>
 <div className={"access"}><a className="mobile-radar" href="/radar">radar</a><ThemeButton />
-<a href={"/app?login"}>{"Sign in"}</a><a className={"button primary"} href={"/app"}>{"Get started ↗"}</a></div>
+<a href={"/app?login"}>{"Sign in"}</a></div>
 </nav></header>
 <main>{radar ? <Radar feed={feed} path={radar}/> : <>
 <section className={"hero"}>
 <div className={"wrap split"}>
 <div className={"intro"}>
-<a className={"release"} href="#ai"><i></i>{"New · CLI, MCP & agent skills "}<span>{"↗"}</span></a>
-<h1>{"Is it down"}<br />{"or just me?"}<span aria-hidden={"true"}></span></h1>
-<p>{"Monitor public APIs, private services and Docker containers. Get a webhook when something breaks and keep users posted on your status page."}</p>
-<div className={"cta"}><a className={"button primary"} href={"/app"}>{"Start monitoring ↗"}</a><a className={"button secondary"} href={"/demo"}>{"▷ Try live demo"}</a></div>
+<div className="kicker">Uptime &amp; infrastructure</div>
+<h1>Know when<br/>things go<br/><em>down.</em></h1>
+<p>Watch websites and servers, get alerted and keep customers updated from one workspace.</p>
+<div className={"cta"}><a className={"button primary"} href={"/app"}>{"Start monitoring ↗"}</a><a className={"button quiet"} href={"/demo"}>{"Try live demo"}</a></div>
 <small><a href="#ai">Set up with AI →</a> · Try the demo without an account.</small>
 </div>
 <RadarHero feed={feed} />
 </div>
 </section>
 <Radar feed={feed} />
+<div className="wrap"><a className="release" href="/changelog"><i/>What’s new in down bad ↗</a></div>
 <AgentSetup />
 <section className={"wrap block"} id={"product"}>
 <span className={"kicker"}>{"Features"}</span>
@@ -60,7 +61,7 @@ export default function Home({ radar }: { radar?: string }) {
 </section>
 <section className={"wrap closing"}><h2>{"Ready to run your first check?"}</h2><div className={"cta"}><a className={"button primary"} href={"/app"}>{"Create workspace ↗"}</a><a className={"button secondary"} href={"/demo"}>{"Try live demo"}</a></div></section>
 </>}</main>
-<footer className={"wrap"}><Brand /><a href="/radar">radar</a><a href={"/docs"}>{"Documentation"}</a><a href={"/docs#mcp"}>{"MCP & API"}</a><a href={"/changelog"}>{"Changelog"}</a><a href={"/app?login"}>{"Sign in"}</a></footer>
+<footer className={"wrap"}><Brand /><a href="/#product">Features</a><a href="/#faq">FAQ</a><a href="/radar">radar</a><a href={"/docs"}>{"Documentation"}</a><a href={"/docs#mcp"}>{"MCP & API"}</a><a href={"/changelog"}>{"Changelog"}</a><a href={"/app?login"}>{"Sign in"}</a></footer>
 
   </>;
 }

@@ -1,6 +1,12 @@
 export type Theme = 'light' | 'graphite';
 export type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
+export interface WorkspaceLimits {
+  monitorLimit?: number;
+  serverLimit?: number;
+  hookLimit?: number;
+}
+
 export interface Workspace {
   slug: string;
   name: string;
@@ -136,6 +142,7 @@ export interface ServerSample {
 }
 
 export interface Server {
+  enrollmentState?: 'unclaimed'|'expired'|'claimed'|'active'|'failed';
   id: string;
   name: string;
   state: string;

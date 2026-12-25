@@ -79,13 +79,13 @@ try {
       await pause(800);
       assert.equal(await page.getByText('Alpha monitor').count(),0);
       assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
-      await page.goto(site.origin+'/app#developers');
+      await page.goto(site.origin+'/app#developers?api');
       await page.getByText('Sample key',{exact:true}).waitFor();
       await page.getByRole('button',{name:'API explorer'}).click();
       const submit=page.getByRole('button',{name:'Send request'});
       const key=page.locator('[name=token]');
       const other=await ctx.newPage();
-      await other.goto(site.origin+'/app#developers');
+      await other.goto(site.origin+'/app#developers?api');
       await other.getByRole('button',{name:'Revoke',exact:true}).click();
       await key.fill(token);
       const sent=page.waitForRequest(r=>r.url().endsWith('/v1/monitors'));

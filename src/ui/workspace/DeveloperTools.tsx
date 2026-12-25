@@ -65,30 +65,34 @@ export function MCP({api, demo}: {api: Request; demo: boolean}) {
         headers:{Authorization:'Bearer '+(client === 'Claude Code' ? '${DOWNBAD_TOKEN}' : '${env:DOWNBAD_TOKEN}')}}}},null,2);
   return <div className="dev-grid">
     <section className="card card-body dev-tools"><h2>Connect an assistant</h2>
-      <p>MCP lets an assistant read the workspace data you allow. Installing the monitoring agent never gives an assistant access.</p>
-      <p>For a local stdio client, run this command yourself. In your client, set the executable to <code>downbad</code> and pass <code>mcp</code> as its only argument.</p>
-      <Snippet code="downbad login --mcp"/>
-      <h3>Hosted HTTP alternative</h3>
-      <p>Give your client a read-only key through <code>DOWNBAD_TOKEN</code>. Keep the key out of chat and source control.</p>
+      <p>MCP lets an assistant read the workspace data you allow. To monitor this machine, <a href="#infrastructure">add a server</a> instead. Monitoring works without an assistant.</p>
       <label>Client<Dropdown value={client} onValueChange={setClient}>
         {['Codex', 'Claude Code', 'Cursor'].map(value => <Option key={value} value={value}>{value}</Option>)}
       </Dropdown></label>
-      <strong>{client === 'Codex' ? '~/.codex/config.toml' : client === 'Cursor' ? '~/.cursor/mcp.json' : '.mcp.json'}</strong>
-      <Snippet key={client} code={code}/>
+      <p>Install the <a href="#developers?cli">CLI</a>. Run this command yourself and review access in your browser.</p>
+      <Snippet code="downbad login --mcp"/>
+      <p>In {client}, set the local MCP executable to <code>downbad</code> with <code>mcp</code> as its only argument.</p>
       <a href="/docs#mcp">MCP setup guide ↗</a>
     </section>
-    <section className="card card-body dev-tools"><h2>Check access</h2>
-      <p>List the tools available to this key at <code>{url}</code>.</p>
-      <ReadTest api={api} demo={demo} path="/mcp"/>
-      <h3>Try asking</h3>
+    <section className="card card-body dev-tools"><h2>Verify in {client}</h2>
+      <p>Ask about a monitor you know and compare its status with the <a href="#monitors">monitor list</a>.</p>
       <Snippet code="Which monitors are failing? Compare the last hour of checks and identify any gaps in the data."/>
+      <details><summary>Alternative · Hosted HTTP</summary>
+        <div className="dev-tools">
+          <p>Give {client} a <a href="#developers?api">read-only key</a> through <code>DOWNBAD_TOKEN</code>. Keep it out of chat and source control.</p>
+          <strong>{client === 'Codex' ? '~/.codex/config.toml' : client === 'Cursor' ? '~/.cursor/mcp.json' : '.mcp.json'}</strong>
+          <Snippet key={client} code={code}/>
+          <p>List tools available to this key at <code>{url}</code>.</p>
+          <ReadTest key={client} api={api} demo={demo} path="/mcp"/>
+        </div>
+      </details>
     </section>
   </div>;
 }
 
 const guides = () => ({
   Skills: [
-    ['Agent skills', 'Review the instructions and choose the skills to install for your coding assistant.',
+    ['Agent skills', 'Skills are optional instructions. Installing one does not grant workspace access. Review the instructions before installation.',
       'npx skills add shady-labs/downbad-skills', 'skills'],
     ['Set up with AI', 'Copy this prompt into your assistant. Review the proposed changes before granting access.',
       machinePrompt, 'skills'],

@@ -1,3 +1,4 @@
+import {PasskeyHelp, friendlyPasskeyError, requirePasskeys} from './Passkeys';
 import {announceChange} from '../shared/access';
 import { BlockGraph } from '../shared/BlockGraph';
 import { Input } from '../shared/controls';
@@ -13,10 +14,7 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
   const title = admin ? 'Confirm admin access' : login ? 'Sign in to down bad' : 'Create your workspace';
 
   async function authenticate(form: FormData) {
-    const key = window.PublicKeyCredential;
-    if (!key?.parseCreationOptionsFromJSON || !key.parseRequestOptionsFromJSON || !navigator.credentials) {
-      throw new Error('Open down bad in a current browser that supports passkeys.');
-    }
+    const key = requirePasskeys();
     const route = login ? '/app/auth/login' : '/app/auth/register';
     const payload = Object.fromEntries(form);
     const credential = login
@@ -49,8 +47,12 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
       </div>}
       <h2>{title}</h2>
       <p>{connect ? 'Use a passkey to choose where to monitor your machine. You’ll review the installation before connecting.' : 'Use a passkey from your device or password manager.'}</p>
+      {login ? <details><summary>Can’t use your passkey?</summary>
+        <p>Retry a cancelled prompt or choose another device in your browser. Open the same address you used to register.</p>
+        <PasskeyHelp/>
+      </details> : <><PasskeyHelp/><p>After signup, open your workspace menu → Passkeys to add a backup.</p></>}
       {error && <p className="error-message" role="alert">{error}</p>}
-      <ActionForm key={String(login)} label={login ? 'Sign in with a passkey' : 'Create account with a passkey'} submit={authenticate}>
+      <ActionForm key={String(login)} label={login ? 'Sign in with a passkey' : 'Create account with a passkey'} submit={async data=>{try { await authenticate(data); } catch (err) {throw friendlyPasskeyError(err);}}}>
         {!login && <>
           <label>Workspace name<Input name="name" maxLength={60} placeholder="Acme Engineering" required /></label>
           <label>Username<Input name="handle" maxLength={32} minLength={3} spellCheck={false} autoComplete="username webauthn" placeholder="acme-eng" required /></label>

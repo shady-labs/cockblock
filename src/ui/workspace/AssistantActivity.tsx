@@ -75,6 +75,7 @@ function ActivityPage({api,workspace,cursor,move,feed}:PageProps & {feed:Feed}) 
     onClick={()=>setPlan(item)}>{item.state==='pending'?'Review':'View'} plan</button>;
   return <>
     <div className="actions">
+      {!cursor && <h2>{proposals.length ? proposals.length+' approval'+(proposals.length===1?'':'s')+' waiting' : 'No approvals waiting'}</h2>}
       <Pill state={data.writesEnabled?'attention':'paused'}>{data.writesEnabled?'Approval required':'Changes disabled'}</Pill>
       <span className="hint">Workspace · {workspace}</span>
       <button className="button compact secondary" onClick={refresh}>Refresh</button>

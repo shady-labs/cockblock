@@ -7,10 +7,16 @@ import {useResource} from '../shared/useResource';
 import {checkGrant, validID} from './connection';
 
 export function Connections({keys,revoke}: {keys:DeveloperKey[]; revoke(key:DeveloperKey):void}) {
+  const [history,showHistory]=useState(false);
+  const now=Date.now();
+  const clients=keys.filter(k=>k.client==='cli'||k.client==='mcp');
+  const active=(k:DeveloperKey)=>!k.revoked&&k.expires>now;
   return <>
     <p className="hint">Run <code>downbad login</code> for the CLI or <code>downbad login --mcp</code> for an assistant. Open the link from your own terminal.</p>
-    <Table title="Connected clients" columns={['Client','Permissions','Last used','Expires','Access']}
-      rows={keys.filter(k=>k.client==='cli' || k.client==='mcp').map(k=>({id:k.id,cells:[
+    {clients.some(k=>!active(k)) && <button className="button compact quiet" aria-pressed={history}
+      onClick={()=>showHistory(!history)}>{history?'Active only':'Show inactive clients'}</button>}
+    <Table title="Connected clients"  columns={['Client','Permissions','Last used','Expires','Access']}
+      rows={clients.filter(k=>history||active(k)).map(k=>({id:k.id,cells:[
         <><strong>{k.client?.toUpperCase()}</strong><small>{k.name} · #{k.id.slice(0,8)}</small></>,
         <div className="dev-scopes">{k.scopes.map(scope=><code key={scope}>{scope}</code>)}</div>,
         time(k.lastUsed),time(k.expires),

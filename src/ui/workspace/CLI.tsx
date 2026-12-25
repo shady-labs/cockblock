@@ -26,9 +26,9 @@ export function CLI({demo}:{demo:boolean}) {
       <p>{windows?'PowerShell 7.4+':'Shell with curl and sha256sum or shasum'} · Detects x64 (amd64) or ARM64. Review the script before running it.</p>
       <p>Use an authenticated GitHub CLI with <code>gh attestation verify</code> support.</p>
       <Installer key={String(windows)} demo={demo} windows={windows}/>
-      <h3>Manual build</h3>
+      <details><summary>Manual build</summary>
       <p>Use Git and Go 1.25+ in a new directory. Review the checkout before installing.</p>
-      <Snippet code={cliCommands.manual}/>
+      <Snippet code={cliCommands.manual}/></details>
     </section>
     <section className="card card-body dev-tools">
       <h2>2 · Verify and connect</h2>
