@@ -81,6 +81,7 @@ try {
       assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
       await page.goto(site.origin+'/app#developers?api');
       await page.getByText('Sample key',{exact:true}).waitFor();
+      await page.getByRole('button',{name:'API & CLI'}).click();
       await page.getByRole('button',{name:'API explorer'}).click();
       const submit=page.getByRole('button',{name:'Send request'});
       const key=page.locator('[name=token]');

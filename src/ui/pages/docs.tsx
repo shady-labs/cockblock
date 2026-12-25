@@ -112,7 +112,7 @@ export function Documentation() {
 <h2>Model Context Protocol (MCP)</h2>
 <p>For local stdio, install the <a href="#cli">CLI</a> and run <code>downbad login --mcp</code> yourself. Review the request in your browser. Configure your assistant to run <code>downbad</code> with the single argument <code>mcp</code>. It uses a separate local credential.</p>
 <p>When you have pending proposals, select <a href="/app#developers?approvals">Approvals</a> in the workspace sidebar to review them. The count refreshes every 30 seconds while the dashboard is visible. Opening the list never applies a change. In Integrations → Activity, review tool decisions and outcomes from the last 30 days. Expand an event ID to see its full correlation ID. On installations with proposals enabled, <code>downbad login --mcp --propose</code> can request proposal access. Proposals cover a monitor’s slow threshold, an existing webhook’s enabled state or the status page theme. Only the granting user can review a plan. Check the resource, current and proposed values and visibility before approving. Cancel unexpected changes. Ask for a new plan if the target changes or the plan expires.</p>
-<p>Connect an assistant to <code>https://cockblock.vercel.app/mcp</code> over Streamable HTTP. The server supports read-only tools. Create a short-lived developer key in <a href="/app#developers?api">Integrations → API &amp; CLI</a>. Start with <code>monitors:read</code>. For incident or server investigations add <code>incidents:read</code> or <code>servers:read</code> as needed.</p>
+<p>Connect an assistant to <code>https://cockblock.vercel.app/mcp</code> over Streamable HTTP. The server supports read-only tools. Create a short-lived developer key in <a href="/app#developers?api">Integrations → API &amp; CLI → API keys</a>. Start with <code>monitors:read</code>. For incident or server investigations add <code>incidents:read</code> or <code>servers:read</code> as needed.</p>
 <p>Set <code>DOWNBAD_TOKEN</code> in the client environment using your secret manager. In Integrations → Assistants, select Codex, Cursor or Claude Code. Copy the configuration into the indicated file and restart the client. For Codex, add this to <code>~/.codex/config.toml</code>.</p>
 <pre><code>{`[mcp_servers.downbad]
 url = "https://cockblock.vercel.app/mcp"
@@ -121,7 +121,7 @@ bearer_token_env_var = "DOWNBAD_TOKEN"`}</code></pre>
 </section>
 <section id="cli">
 <h2>Install the down bad CLI</h2>
-<p>Open <a href="/app#developers?api">Integrations → API &amp; CLI</a> → CLI to check whether a signed installer is available. Use an authenticated GitHub CLI with <code>gh attestation verify</code> supporting <code>--source-ref</code>, <code>--deny-self-hosted-runners</code> and <code>--signer-workflow</code>. The installer selects amd64 (x64) or arm64. Review the script before running it. When no verified release is available, build from source.</p>
+<p>Open <a href="/app#developers?cli">Integrations → API &amp; CLI → CLI</a> to check whether a signed installer is available. Use an authenticated GitHub CLI with <code>gh attestation verify</code> supporting <code>--source-ref</code>, <code>--deny-self-hosted-runners</code> and <code>--signer-workflow</code>. The installer selects amd64 (x64) or arm64. Review the script before running it. When no verified release is available, build from source.</p>
 <p>macOS or Linux with curl and sha256sum or shasum</p>
 <pre><code>{cliCommands.shell}</code></pre>
 <p>Windows with PowerShell 7.4 or newer</p>
@@ -162,7 +162,7 @@ monitors:
 <p>{"Check the hosted pilot without a key. This reports whether down bad’s API and worker are online."}</p>
 <pre><code>{"curl -fsS https://overline-pilot.vercel.app/health"}</code></pre>
 <h3>{"Read your workspace"}</h3>
-<p>Generate a developer key in <a href="/app#developers?api">Integrations → API &amp; CLI</a> and grant only required scopes. The <a href="/openapi.json">OpenAPI specification</a> lists the scoped REST operations. Supply <code>DOWNBAD_TOKEN</code> through your secret manager.</p>
+<p>Generate a developer key in <a href="/app#developers?api">Integrations → API &amp; CLI → API keys</a> and grant only required scopes. The <a href="/openapi.json">OpenAPI specification</a> lists the scoped REST operations. Supply <code>DOWNBAD_TOKEN</code> through your secret manager.</p>
 <pre><code>{`printf 'Authorization: Bearer %s\\n' "$DOWNBAD_TOKEN" | curl -fsS -H @- https://cockblock.vercel.app/v1/workspace`}</code></pre>
 <p>{"Check that the returned workspace name and slug match yours. To inspect other data, replace "}<code>{"/v1/workspace"}</code>{" with one of these paths."}</p>
 <ul>

@@ -139,15 +139,15 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
     <h1>Setup failed.</h1>
     <p>Registration did not finish for <strong>{data.name}</strong> in {account.workspace.name}.</p>
     <p role="alert">Check for an existing server with this machine name in Infrastructure. If registered, check its service and keep the existing history.</p>
-    <FindServer api={api} name={data.name!}/>
+    {data.name && <FindServer api={api} name={data.name}/>}
   </>;
   if (stage==='reported') return <>
     <small>FIRST REPORT RECEIVED</small>
     <h1>Your machine is monitored.</h1>
     <p role="status"><strong>{data.name}</strong> sent its first report to {account.workspace.name}. The agent runs in the background. You can close the browser and assistant.</p>
-    <a className="button primary" href={'/app#infrastructure?server='+data.serverId}>View infrastructure</a>
-    <aside><h2>Ask AI about your servers?</h2>
-      <p>Optional · Connect an assistant through MCP to read selected workspace data. Monitoring works without it.</p>
+    <a className="button primary" href={'/app#infrastructure?server='+data.serverId}>View server</a>
+    <aside>
+      <p>Optional · Let an assistant read selected workspace data through MCP.</p>
       <div className="actions"><a className="button secondary" href="/app#developers?mcp">Connect AI assistant</a>
         <a className="button quiet" href={'/app#infrastructure?server='+data.serverId}>Skip</a></div>
     </aside>

@@ -140,7 +140,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
             {account.workspaces.map(item => <Option key={item.slug} value={item.slug}>{item.name}</Option>)}
           </Dropdown></label>
       </div>
-      <button className="button compact mobile-menu" aria-label="Menu" aria-expanded={menu} aria-controls="workspace-navigation" onClick={()=>setMenu(!menu)}>
+      <button className="button secondary compact mobile-menu" aria-label="Menu" aria-expanded={menu} aria-controls="workspace-navigation" onClick={()=>setMenu(!menu)}>
         <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
       </button>
       {!visit && !demo && <ApprovalLink/>}

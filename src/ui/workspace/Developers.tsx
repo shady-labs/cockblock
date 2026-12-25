@@ -14,16 +14,16 @@ import {approvalsHash, useActivity} from './ActivityFeed';
 import {CLI} from './CLI';
 
 
-const sections = ['API keys', 'Connections', 'Assistant activity', 'MCP', 'CLI', 'Skills', 'Monitoring as code', 'API explorer', 'Deployments', 'Audit log'] as const;
+const sections = ['Automation','API keys', 'Connections', 'Assistant activity', 'MCP', 'CLI', 'Skills', 'Monitoring as code', 'API explorer', 'Deployments', 'Audit log'] as const;
 type Section = typeof sections[number];
 const groups = [
   {name:'Assistants', items:['MCP','Skills']},
-  {name:'API & CLI', items:['API keys','CLI','Monitoring as code','API explorer','Deployments']},
+  {name:'API & CLI', items:['Automation','API keys','CLI','Monitoring as code','API explorer','Deployments']},
   {name:'Connections', items:['Connections']},
   {name:'Activity', items:['Assistant activity','Audit log']},
 ] satisfies {name:string;items:Section[]}[];
 const links: Record<Section,string> = {
-  MCP:'#developers?mcp',Skills:'#developers?skills','API keys':'#developers?api',CLI:'#developers?cli',
+  Automation:'#developers?automation',MCP:'#developers?mcp',Skills:'#developers?skills','API keys':'#developers?api',CLI:'#developers?cli',
   'Monitoring as code':'#developers?config','API explorer':'#developers?explorer',Deployments:'#developers?deployments',
   Connections:'#developers?connections','Assistant activity':approvalsHash,'Audit log':'#developers?audit'
 };
@@ -31,14 +31,26 @@ function currentTab():Section {
   return sections.find(name=>links[name]===location.hash)??'MCP';
 }
 type Dialog = {kind:'issue'} | {kind:'issued'; token:string} | {kind:'revoke'; key:DeveloperKey} | {kind:'deployment'};
+const automation: [Section,string][]=[
+  ['API keys','Give a script scoped access.'],
+  ['CLI','Install and verify the command line.'],
+  ['API explorer','Test a read request.'],
+  ['Monitoring as code','Preview configuration changes.'],
+  ['Deployments','Add a release marker to monitor history.'],
+];
 const resources = ['monitors','incidents','servers','alerts','status','deployments'];
 
 function Permissions() {
   const [writes, setWrites] = useState(false);
+  const [reads, setReads] = useState(['monitors']);
   return <>
+    <div className="actions" role="group" aria-label="Read presets">
+      <button type="button" className="button secondary compact" onClick={()=>{setReads(['monitors']);setWrites(false);}}>Monitor reports</button>
+      <button type="button" className="button secondary compact" onClick={()=>{setReads(['servers']);setWrites(false);}}>Server health</button>
+    </div>
     <fieldset className="dev-permissions"><legend>Read access</legend>
       {resources.map(value => <label key={value}><Input type="checkbox" name="scopes" value={value+':read'}
-        defaultChecked={value === 'monitors'}/>{value}:read</label>)}
+        checked={reads.includes(value)} onChange={event=>setReads(event.target.checked ? [...reads,value] : reads.filter(read=>read!==value))}/>{value}:read</label>)}
     </fieldset>
     <label className="dev-check"><Input type="checkbox" checked={writes}
       onChange={event => setWrites(event.target.checked)}/>Grant additional REST write permissions</label>
@@ -49,16 +61,11 @@ function Permissions() {
   </>;
 }
 
-function Keys({data, revoke, connect}: {data: DeveloperOverview; revoke(key:DeveloperKey):void; connect():void}) {
+function Keys({data, revoke}: {data: DeveloperOverview; revoke(key:DeveloperKey):void}) {
   const now = Date.now();
   const active = data.keys.filter(key => !key.revoked && key.expires > now).length;
   return <>
-    <div className="dev-summary">
-      <div><small>Active keys</small><strong>{active} / 25</strong></div>
-      <div><small>Last activity</small><strong>{time(data.audit[0]?.created)}</strong></div>
-      <div><small>Latest deployment</small><strong>{data.deployments[0]?.commit.slice(0,8) ?? 'None'}</strong></div>
-      <button className="button secondary" onClick={connect}>Set up MCP ↗</button>
-    </div>
+    <p className="hint">Active credentials · {active} / 25</p>
     <Table title="Workspace keys" columns={['Key','Permissions','Last used','Expires','Access']} rows={data.keys.map(key => ({
       id:key.id, cells:[
         <><strong>{key.name}</strong><small>#{key.id.slice(0,8)} · {time(key.created)}</small></>,
@@ -124,11 +131,18 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
       {groups.map(group=><button className="button compact" key={group.name} aria-pressed={active===group}
         onClick={()=>chooseSection(group.items[0])}>{group.name}</button>)}
     </div>
-    {active.items.length>1 && <div className="actions integration-actions" role="group" aria-label={active.name}>
+    {active.name==='Activity' && <div className="actions integration-actions" role="group" aria-label={active.name}>
       {active.items.map(item=><button className="button compact quiet" key={item} aria-pressed={section===item}
         onClick={()=>chooseSection(item)}>{item}</button>)}
-      {active.name==='API & CLI' && <a className="button compact quiet" href="#alerts">Webhooks ↗</a>}
     </div>}
+    {section==='Automation' && <div className="dev-grid automation">
+      {automation.map(([name,hint])=><button key={name} className="button secondary task-choice" aria-label={name}
+        onClick={()=>chooseSection(name)}>{name}<small>{hint}</small></button>)}
+      <a className="button secondary task-choice" href="#alerts">Webhooks ↗<small>Manage notifications in Alerts.</small></a>
+    </div>}
+    {active.name==='API & CLI' && section!=='Automation' &&
+      <button className="button compact quiet" onClick={()=>chooseSection('Automation')}>← All automation tools</button>}
+    {section==='Skills' && <button className="button compact quiet" onClick={()=>chooseSection('MCP')}>← Assistants</button>}
     {section==='API keys' && <div className="actions">
       <button className="button primary" onClick={()=>setDialog({kind:'issue'})}>Create API key</button>
       <p className="hint">For scripts and automation. Revoke any key here.</p></div>}
@@ -142,7 +156,7 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
       {data && <Connections keys={data.keys} revoke={key=>setDialog({kind:'revoke',key})}/>}
     </>}
     {section==='Assistant activity' && <AssistantActivity api={api} workspace={workspace} revision={revision}/>}
-    {data && section==='API keys' && <Keys data={data} revoke={key => setDialog({kind:'revoke',key})} connect={() => chooseSection('MCP')}/>}
+    {data && section==='API keys' && <Keys data={data} revoke={key => setDialog({kind:'revoke',key})}/>}
     {data && section==='Audit log' && <>
       <div className="actions"><span className="hint">Most recent 100 events</span>
         <button className="button compact secondary" onClick={refresh}>Refresh</button></div>
@@ -157,7 +171,13 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
       <p className="hint">Monitor history marks deployments across the workspace. The latest 500 events are retained.</p>
       <Snippet code="downbad deployments record --environment production --commit $(git rev-parse HEAD)"/>
     </>}
-    {section==='MCP' && <MCP key={access} api={api} demo={demo}/>}
+    {section==='MCP' && <>
+      <MCP key={access} api={api} demo={demo}/>
+      <details className="skill-disclosure"><summary>Optional skills</summary>
+        <p>Skills give your assistant instructions without granting workspace access.</p>
+        <button className="button secondary compact" onClick={()=>chooseSection('Skills')}>Browse skills →</button>
+      </details>
+    </>}
     {section==='API explorer' && <Explorer key={access} api={api} demo={demo}/>}
     {section==='CLI' && <CLI demo={demo}/>}
     {(section==='Skills' || section==='Monitoring as code') && <Guide section={section}/>}

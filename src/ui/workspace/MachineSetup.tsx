@@ -8,13 +8,13 @@ export function MachineSetup({demo,children}:{demo:boolean;children:ReactNode}) 
   const [path,setPath]=useState<'assistant'|'manual'>();
   if (demo) return <>{children}</>;
   return <>
-    <p>Check for an existing server with the same name before continuing. Run setup on the machine you want to monitor. Use Windows with administrator access, macOS or Linux with Docker. Sign in at <strong>overline-pilot.vercel.app</strong> for browser approval.</p>
+    <p>Check for an existing server first. Run setup on the target machine.</p>
     <div className="actions">
       <button type="button" className="button secondary" aria-pressed={path==='assistant'} onClick={()=>setPath('assistant')}>Set up with AI</button>
       <button type="button" className="button secondary" aria-pressed={path==='manual'} onClick={()=>setPath('manual')}>Install manually</button>
     </div>
     {path==='assistant' && <div className="dev-tools">
-      <p>Paste the prompt into a local assistant that can run commands. Review installation permissions, then approve your machine and workspace in your browser.</p>
+      <p>Windows administrator, signed-in macOS user or Linux with Docker. Paste into a local assistant and approve in your browser at <strong>overline-pilot.vercel.app</strong>.</p>
       <CopyValue label="Assistant prompt" value={machinePrompt}/>
       <p className="hint">Monitoring continues after you close the assistant. No MCP connection is required. Keep the approval link and private code out of chat.</p>
       <a href="/docs#servers" target="_blank" rel="noreferrer">Setup and troubleshooting ↗</a>

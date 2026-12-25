@@ -288,7 +288,7 @@
   background:var(--console-purple-panel);color:var(--text);border-color:var(--console-purple);
 }
 .first-steps {max-width:46rem; margin:1rem auto; }
-.first-steps .task-choice {display:grid;justify-content:start;text-align:start;white-space:normal;gap:.3rem;padding:1rem}
+.react-dashboard .task-choice {display:grid;justify-content:start;text-align:start;white-space:normal;gap:.3rem;padding:1rem}
 .task-choice small {color:var(--muted); font-weight:450}
 @media(min-width:761px){
   .compact-rail .account-menu, .compact-rail .approval-link span {display:none}
@@ -316,6 +316,15 @@
   .react-dashboard .demo-tools .button {font-size:.7rem;padding:.45rem}
 }
 @media(max-width:26rem){
-  .rail .rail-header .brand {font-size:0;gap:0}
+  .rail .rail-header .brand {font-size:1rem;gap:.4rem}
   .open-nav .react-nav {grid-template-columns:1fr}
 }
+
+.automation {grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.react-dashboard .automation .task-choice {padding:1rem 1.25rem;font-size:1rem}
+.automation small {font-weight:450;font-size:.8rem}
+.assistant-intro {max-width:46rem}
+.skill-disclosure {margin:1.25rem 0}
+.skill-disclosure summary {cursor:pointer;font-weight:650}
+.skill-disclosure p {margin:.75rem 0}
+@media(max-width:40rem){.automation {grid-template-columns:minmax(0,1fr)}}

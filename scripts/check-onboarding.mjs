@@ -115,7 +115,11 @@ try {
     await page.goto(origin+'/app#developers?mcp');
     await see('Connect an assistant');
     await fit('integrations');
+    await button('Show Codex setup').press('Enter');
+    await see('Verify in Codex');
     await button('API & CLI').click();
+    await fit('automation');
+    await button('API keys').click();
     await button('Create API key').waitFor();
     assert.deepEqual(errors,[]);
     await page.close();
