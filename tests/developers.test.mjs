@@ -44,6 +44,7 @@ test('diagnostics omit free text, addresses, labels and secrets and retain obser
     time:100,cpu:84,memory:0,disk:0,services:{containers:[{name:secret,health:'unhealthy'}],checks:[{name:secret,up:false}]}
   }]});
   const incident = incidentReport({opened:1,title:secret,state:'resolved',updates:[{state:'identified',message:secret,time:100}]});
+  for (const report of [monitor,server,incident]) assert.match(report,/Read-only analysis. Do not make changes/);
   assert.ok(!(monitor+server+incident).includes(secret));
   assert.match(monitor,/"latencyMs": 83/);
   assert.match(server,/"failedPrivateChecks": 1/);

@@ -1,5 +1,9 @@
 # down bad web handoff
 
+## Assistant approvals
+
+Local typecheck, build, 46 tests and Chrome keyboard checks passed in both themes at 320 and 1280 px. Keep consent in src/lib/guides.mjs across the onboarding guide, index, full guide and standalone sections. Read-only diagnostics never authorize changes. Check the machine prompt before downloads and review visibility and notification changes separately. Roll back by reverting this guide change. No permissions changed. Verify native choices and chat fallback separately in the target client. Automated tests check the instructions, not the rendering in third-party clients.
+
 ## Native browser enrollment · agent v1.2.0
 
 [Agent #23](https://github.com/shady-labs/downbad-agent/pull/23) uses the existing machine grant and migration 013. The shared prompt points to get-started.md. The guide and manual desktop installation commands use src/ui/shared/agent-release.json. Update only after verifying the release tag, signed SHA256SUMS and all assets. Verify the manifest against the separately distributed public key in tests/machine.test.mjs. Keep project setup separate. Only the user sees the terminal code and chooses the workspace.

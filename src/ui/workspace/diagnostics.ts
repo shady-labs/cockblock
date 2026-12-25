@@ -42,7 +42,7 @@ const state = (value:string) => [
 const report = (kind:string, observations:object) => [
   'down bad · '+kind+' · UTC',
   JSON.stringify(observations, null, 2),
-  'Analyze these observations. Separate evidence from hypotheses and flag missing data.'
+  'Read-only analysis. Do not make changes. Analyze these observations. Separate evidence from hypotheses and flag missing data.'
 ].join('\n');
 const utc = (time:number) => new Date(time).toISOString();
 const ratio = (used:number,total:number) => total > 0 ? Math.round(100*used/total) : null;

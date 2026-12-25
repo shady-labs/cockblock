@@ -1,5 +1,11 @@
 # down bad web
 
+## Assistant approvals
+
+Assistants should offer native Approve and Decline choices when supported and ask in chat otherwise. Users still handle OS and browser approvals.
+
+[Light setup](docs/developers/assistant-approval-light.png) · [Graphite setup](docs/developers/assistant-approval-graphite.png)
+
 ## Workspace sidebar
 
 On desktop, use the button next to the down bad logo to collapse the sidebar. Hover over an icon for its label. Select the workspace initial to switch workspaces, the lightning bolt for quick actions or the sliders for workspace tools. The yellow number opens pending approvals. Use the button below the logo to expand the sidebar again.
