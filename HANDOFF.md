@@ -1,5 +1,11 @@
 # down bad web handoff
 
+## Roadmap discussion · Sprints 4.4–9.5
+
+[IDEAS.md](IDEAS.md#proposed-roadmap) separates proposals from [shipped work](IDEAS.md#shipped). Start with [questions for the team](IDEAS.md#questions-for-the-team). Agree on the first customer use case, owner and release check before scheduling work. Sprint 4.4 covers internal safeguards before the proposed expansion of AI access in 4.5.
+
+Documentation only. Verified the twelve sprint rows against their sections. Node 24 typecheck, all 33 tests and the production build passed. Preview and production verification are pending at PR creation. After merge, check the master links, Vercel SHA and pilot health. No migration, API, credential or runtime changes.
+
 ## Sprint 4 · Developers
 
 Deploy after the companion API with migration 010. No router, passkey, worker or browser secret changes. The site proxies /mcp and /openapi.json. Test signed-out denial, docs, onboarding and the demo on both public domains. Restore the previous web deployment if necessary.
