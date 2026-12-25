@@ -1,0 +1,129 @@
+import {useCallback, useState} from 'react';
+import {ActionForm, CopyValue, Heading, Loading, Modal, Pill, Table, field, time} from '../shared/components';
+import type {DeveloperKey, DeveloperOverview, IssuedKey} from '../shared/contracts';
+import {Input} from '../shared/controls';
+import {useResource} from '../shared/useResource';
+import {Explorer, Guide, MCP, Snippet} from './DeveloperTools';
+import type {FeatureProps} from './resources';
+
+const sections = ['API keys', 'MCP', 'CLI', 'Skills', 'Monitoring as code', 'API explorer', 'Deployments', 'Audit log'] as const;
+type Section = typeof sections[number];
+type Dialog = {kind:'issue'} | {kind:'issued'; token:string} | {kind:'revoke'; key:DeveloperKey} | {kind:'deployment'};
+const resources = ['monitors','incidents','servers','alerts','status','deployments'];
+
+function Permissions() {
+  const [writes, setWrites] = useState(false);
+  return <>
+    <fieldset className="dev-permissions"><legend>Read access</legend>
+      {resources.map(value => <label key={value}><Input type="checkbox" name="scopes" value={value+':read'}
+        defaultChecked={value === 'monitors'}/>{value}</label>)}
+    </fieldset>
+    <label className="dev-check"><Input type="checkbox" checked={writes}
+      onChange={event => setWrites(event.target.checked)}/>Grant additional REST write permissions</label>
+    {writes && <fieldset className="dev-permissions"><legend>Allow creation and updates</legend>
+      {resources.filter(value => value !== 'servers').map(value =>
+        <label key={value}><Input type="checkbox" name="scopes" value={value+':write'}/>{value}</label>)}
+    </fieldset>}
+  </>;
+}
+
+function Keys({data, revoke, connect}: {data: DeveloperOverview; revoke(key:DeveloperKey):void; connect():void}) {
+  const now = Date.now();
+  const active = data.keys.filter(key => !key.revoked && key.expires > now).length;
+  return <>
+    <div className="dev-summary">
+      <div><small>Active keys</small><strong>{active} / 25</strong></div>
+      <div><small>Last activity</small><strong>{time(data.audit[0]?.created)}</strong></div>
+      <div><small>Latest deployment</small><strong>{data.deployments[0]?.commit.slice(0,8) ?? 'None'}</strong></div>
+      <button className="button secondary" onClick={connect}>Set up MCP ↗</button>
+    </div>
+    <Table title="Workspace keys" columns={['Key','Permissions','Last used','Expires','Access']} rows={data.keys.map(key => ({
+      id:key.id, cells:[
+        <><strong>{key.name}</strong><small>#{key.id.slice(0,8)} · {time(key.created)}</small></>,
+        <div className="dev-scopes">{key.scopes.map(scope => <code key={scope}>{scope}</code>)}</div>,
+        time(key.lastUsed), time(key.expires),
+        key.revoked ? <Pill state="paused">Revoked</Pill> : key.expires <= now ? <Pill state="paused">Expired</Pill> :
+        <button className="button danger compact" onClick={() => revoke(key)}>Revoke</button>,
+      ]
+    }))}/>
+    <p className="hint">Use a separate key per integration. Each key is limited to 120 requests per minute.</p>
+  </>;
+}
+
+export default function Developers({api,demo,revision}:FeatureProps) {
+  const [section,setSection] = useState<Section>('API keys');
+  const [dialog,setDialog] = useState<Dialog>();
+  const close = () => setDialog(undefined);
+  const load = useCallback((signal:AbortSignal) => api<DeveloperOverview>('/developers','GET',undefined,signal),[api]);
+  const {data,error,refresh} = useResource(load,revision,30000,true);
+  return <>
+    <Heading title="Developers" description="Connect your tools and control workspace access.">
+      <button className="button primary" onClick={() => setDialog({kind:'issue'})}>Create API key</button>
+    </Heading>
+    <div className="dev-tabs" role="group" aria-label="Developer tools">
+      {sections.map(item => <button className="button compact" key={item} aria-pressed={section===item}
+        onClick={() => setSection(item)}>{item}</button>)}
+      <a className="button compact quiet" href="#alerts">Webhooks ↗</a>
+    </div>
+    {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
+    {!data && !error && ['API keys','Deployments','Audit log'].includes(section) && <Loading inline label="Loading developer tools…"/>}
+    {data && section==='API keys' && <Keys data={data} revoke={key => setDialog({kind:'revoke',key})} connect={() => setSection('MCP')}/>}
+    {data && section==='Audit log' && <>
+      <div className="actions"><span className="hint">Most recent 100 events</span>
+        <button className="button compact secondary" onClick={refresh}>Refresh</button></div>
+      <Table title="API activity" columns={['Time','Key','Action']} rows={data.audit.map((entry,index) =>
+        ({id:entry.keyId+':'+index,cells:[time(entry.created),<>{entry.name}<small>#{entry.keyId.slice(0,8)}</small></>,entry.action]}))}/>
+    </>}
+    {data && section==='Deployments' && <>
+      <div className="actions"><button className="button secondary" onClick={() => setDialog({kind:'deployment'})}>Record deployment</button>
+        <a href="/docs#deployments">CLI guide ↗</a></div>
+      <Table title="Workspace deployments" columns={['Time','Environment','Commit']} rows={data.deployments.map(event =>
+        ({id:event.id,cells:[time(event.created),event.environment,<code>{event.commit}</code>]}))}/>
+      <p className="hint">Monitor history marks deployments across the workspace. The latest 500 events are retained.</p>
+      <Snippet code="downbad deployments record --environment production --commit $(git rev-parse HEAD)"/>
+    </>}
+    {section==='MCP' && <MCP api={api} demo={demo}/>}
+    {section==='API explorer' && <Explorer api={api} demo={demo}/>}
+    {(section==='CLI' || section==='Skills' || section==='Monitoring as code') && <Guide section={section}/>}
+    {dialog?.kind==='issue' && <Modal close={close} title="Create API key">
+      <ActionForm close={close} label="Create key" submit={async form => {
+        const scopes = form.getAll('scopes');
+        if (!scopes.length) throw new Error('Choose at least one permission.');
+        const issued = await api<IssuedKey>('/developers','POST',{
+          name:field(form,'name').trim(), scopes, expiresInDays:Number(field(form,'expires'))
+        });
+        setSection('API keys');
+        setDialog({kind:'issued',token:issued.token});
+        refresh();
+      }}>
+        <div className="two-fields">
+          <label>Key name<Input name="name" maxLength={64} required placeholder="Coding assistant"/></label>
+          <label>Expires in days<Input name="expires" type="number" min={1} max={365} defaultValue={30} required/></label>
+        </div>
+        <Permissions/>
+        <p className="hint">Every key can read the workspace identity. Grant only the access this tool needs.</p>
+      </ActionForm>
+    </Modal>}
+    {dialog?.kind==='issued' && <Modal close={close} title={demo ? 'Demo key' : 'Save your key now'}>
+      <p>{demo ? 'This example cannot access a real workspace.' : 'Shown once. Save it in your secret manager. Never paste it into chat.'}</p>
+      <CopyValue label="API key" value={dialog.token}/>
+      <div className="actions end"><button className="button primary" onClick={close}>Done</button></div>
+    </Modal>}
+    {dialog?.kind==='revoke' && <Modal close={close} title="Revoke API key?">
+      <ActionForm close={close} label="Revoke key" submit={async () => {
+        await api('/developers/'+encodeURIComponent(dialog.key.id),'DELETE');
+        close(); refresh();
+      }}><p>Anything using <strong>{dialog.key.name} (#{dialog.key.id.slice(0,8)})</strong> will lose access immediately.</p></ActionForm>
+    </Modal>}
+    {dialog?.kind==='deployment' && <Modal close={close} title="Record deployment">
+      <ActionForm close={close} label="Record deployment" submit={async form => {
+        await api('/deployments','POST',{environment:field(form,'environment'),commit:field(form,'commit')});
+        close(); refresh();
+      }}>
+        <label>Environment<Input name="environment" defaultValue="production" required maxLength={64}/></label>
+        <label>Commit hash<Input name="commit" required pattern="[0-9a-fA-F]{6,64}" placeholder="e.g. 8fe9061"/></label>
+        <p className="hint">This adds a timestamp to workspace graphs. It won’t deploy any code.</p>
+      </ActionForm>
+    </Modal>}
+  </>;
+}

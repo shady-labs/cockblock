@@ -1,0 +1,48 @@
+.dev-tabs { display:flex; flex-wrap:wrap; gap:.3rem; margin-block:1rem; }
+.dev-tabs button { background:var(--panel); border-color:var(--line); color:var(--muted); }
+.dev-tabs button:hover { color:var(--text); border-color:var(--line-strong); }
+.dev-tabs button[aria-pressed="true"] {
+  color:var(--text); border-color:var(--console-purple);
+  box-shadow:inset 0 -2px var(--action-fill);
+  background:color-mix(in srgb,var(--console-purple) 12%,var(--panel));
+}
+.dev-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr)); gap:1rem; }
+.dev-summary,.dev-tools { font-size:.875rem; overflow-wrap:anywhere; }
+.dev-summary {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));
+  align-items:center; gap:1rem; padding:1rem; border:1px solid var(--line); background:var(--panel);
+}
+.dev-summary small { display:block; margin-bottom:.45rem; color:var(--muted); }
+.dev-summary strong { font-size:1rem; font-variant-numeric:tabular-nums; }
+.dev-tools { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; align-content:start; }
+.dev-tools p { color:var(--muted); }
+.dev-tools a { color:var(--text); text-decoration:underline; text-underline-offset:.2rem; }
+.dev-tools h2 { font-size:1.2rem; }
+.dev-scopes { display:flex; flex-wrap:wrap; gap:.25rem; max-width:20rem; }
+.dev-scopes code { font:500 .75rem var(--mono); background:var(--surface); border:1px solid var(--line); padding:.15rem .35rem; }
+.dev-code,.dev-response {
+  padding:.8rem; margin:0; background:var(--background); border:1px solid var(--line);
+  overflow-wrap:anywhere; font:500 .8rem/1.6 var(--mono);
+}
+.dev-code pre { white-space:pre-wrap; margin:0 0 .7rem; }
+.dev-code code { font:inherit; }
+.dev-code small { margin-left:.5rem; }
+.dev-response { white-space:pre-wrap; max-height:24rem; overflow:auto; }
+.dev-permissions {
+  border:1px solid var(--line); display:grid; gap:.8rem; min-width:0;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr)); padding:.8rem; margin:0;
+}
+.dev-permissions legend { font-weight:700; font-size:.85rem; }
+.dev-permissions label,.dev-check { display:flex; align-items:center; }
+.deployment-marker {
+  position:absolute; top:0; bottom:0; border-inline-start:1px dashed var(--text);
+  pointer-events:none;
+}
+.deployment-marker::before {
+  content:''; display:block; width:6px; height:6px; background:var(--text);
+  transform:translate(-57%,0) rotate(45deg); outline:1px solid var(--panel);
+}
+@media(max-width:34rem) {
+  .dev-tabs .button { font-size:.75rem; padding:.35rem; }
+  .dev-grid { gap:0; }
+}

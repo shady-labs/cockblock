@@ -1,3 +1,5 @@
+import {DiagnosticCopy} from './DiagnosticCopy';
+import {incidentReport} from './diagnostics';
 import { Dropdown, Option, Input, Textarea } from '../shared/controls';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, Heading, Loading, Modal, Pill, Table, field, stateNames, time } from '../shared/components';
@@ -90,6 +92,7 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
       </ActionForm>
     </Modal>}
     {mode?.kind === 'incident' && <Modal title={mode.item?.title ?? 'Post incident'} close={close}>
+      {mode.item && <div className="actions"><DiagnosticCopy report={incidentReport(mode.item)}/></div>}
       {mode.item && <ol className="incident-timeline">{mode.item.updates.map((update, index) =>
         <li key={update.time + ':' + index}><strong>{stateNames[update.state] ?? update.state}</strong> <small>{time(update.time)}</small><p>{update.message}</p></li>)}</ol>}
       {mode.item?.automatic ? <p className="hint">Monitoring updates this incident automatically.</p> :

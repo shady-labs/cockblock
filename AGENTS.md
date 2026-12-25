@@ -4,6 +4,9 @@ Read [SKILLS.md](SKILLS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [HANDOFF.md](HA
 
 ## Frontend boundaries
 
+- Keep Developers under `src/ui/workspace`. The demo must use synthetic data only. Never persist keys in preferences, URLs or logs. Keep bearer tests in shared HTTP helpers with credentials omitted, fixed endpoints and redirects rejected. Keep diagnostics on an explicit field allowlist.
+- Keep Markdown in sync with React guides through `src/lib/guides.mjs`. Preserve stable section IDs, test /llms.txt links and use current CLI, OpenAPI and [skill](https://github.com/shady-labs/downbad-skills) contracts. Never suggest putting credentials in chats. Label simulated onboarding clearly. Test scope denial and revocation against isolated data.
+
 - Use Node 24, Express 5, React 19, TypeScript and esbuild. Keep Express routes in `src/site.mjs`, server rendering in `src/ui/render.tsx` and browser entry and hydration in `src/ui/main.tsx`. Edit source files. Leave generated `dist/` and `public/assets/` out of Git.
 - Put route components in `src/ui/pages`, workspace features in `src/ui/workspace`, admin tools in `src/ui/admin` and reusable UI in `src/ui/shared`. Use React hooks for local state, URL hashes for dashboard sections and Zustand for shared preferences. Never persist secrets in browser state.
 - Keep all UI code including the demo in strict TypeScript. Shared modules must stay independent of workspace, admin and page imports. Use `shared/useResource.ts` for cancellable reads and polling with stable loaders, `shared/theme.ts` for saved themes and `styles/app.css` for ordered imports. Check `tests/architecture.test.mjs` when adding entry points.

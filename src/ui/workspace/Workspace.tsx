@@ -14,6 +14,7 @@ const sections = {
   infrastructure: { label: 'Infrastructure', icon: 'M2 2h12v5H2zM2 9h12v5H2zM4 4.5h2M4 11.5h2', Page: lazy(() => import('./Infrastructure')) },
   alerts: { label: 'Alerts', icon: 'M8 1v2M5 3h6v2h1v5h2v2H2v-2h2V5h1zM7 14h2', Page: lazy(() => import('./Alerts')) },
   status: { label: 'Status Pages', icon: 'M2 2h12v12H2zM3 6h10M5 9h6M5 11h4', Page: lazy(() => import('./StatusPages')) },
+  developers: { label: 'Developers', icon: 'M5 4L1 8l4 4M11 4l4 4-4 4M10 1L6 15', Page: lazy(() => import('./Developers')) },
 };
 type Section = keyof typeof sections;
 const shortcuts: { section: Section; action: FeatureCommand; label: string }[] = [
@@ -46,6 +47,7 @@ function WorkspaceLayout({ account, request, demo, visit, reload }: {
   const compact = usePreferences(state => state.compact);
   const toggleCompact = usePreferences(state => state.toggleCompact);
   const { Page } = sections[section];
+  const available = (Object.keys(sections) as Section[]).filter(key => !visit || key !== 'developers');
   const main = useRef<HTMLElement>(null);
   const api: Request = useMemo(() => async (path, method, payload, signal) => {
     try {
@@ -105,7 +107,7 @@ function WorkspaceLayout({ account, request, demo, visit, reload }: {
           </Dropdown></label>
       </div>
       <nav className="react-nav" aria-label="Workspace">
-        {(Object.keys(sections) as Section[]).map(key => <a key={key} href={'#' + key}
+        {available.map(key => <a key={key} href={'#' + key}
           aria-current={section === key ? 'page' : undefined}>
           <svg aria-hidden="true" viewBox="0 0 16 16" className="console-icon"><path d={sections[key].icon} /></svg>
           <span>{sections[key].label}</span>
@@ -137,9 +139,10 @@ function WorkspaceLayout({ account, request, demo, visit, reload }: {
       </section>}
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
+      {!available.includes(section) ? <p role="alert">Developer access requires a direct workspace session.</p> :
       <Suspense fallback={<Loading inline />}><Page key={account.workspace.slug + ':' + section}
         command={command?.section === section ? command.action : undefined} consumeCommand={consumeCommand}
-        api={api} demo={Boolean(demo)} pilot={Boolean(account.workspace.pilot)} revision={revision} /></Suspense>
+        api={api} demo={Boolean(demo)} pilot={Boolean(account.workspace.pilot)} revision={revision} /></Suspense>}
     </main>
     {dialog === 'link' && <Modal title="Link an existing workspace" close={() => setDialog(undefined)}>
       <ActionForm label="Link workspace" close={() => setDialog(undefined)} submit={async data => {
@@ -151,7 +154,7 @@ function WorkspaceLayout({ account, request, demo, visit, reload }: {
     </Modal>}
     {dialog === 'quick' && <Modal title="Quick actions" close={() => setDialog(undefined)}>
       <label>Find a section<Input type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
-      <div className="actions">{(Object.keys(sections) as Section[])
+      <div className="actions">{available
         .filter(key => sections[key].label.toLowerCase().includes(search.trim().toLowerCase()))
         .map(key => <a className="button secondary compact" key={key} href={'#' + key} onClick={() => setDialog(undefined)}>{sections[key].label}</a>)}
         {shortcuts.filter(item => item.label.toLowerCase().includes(search.trim().toLowerCase())).map(item =>

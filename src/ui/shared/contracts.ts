@@ -185,3 +185,20 @@ export interface MetricHistory {
   until:number; width:number; slots:number;
   items:{time:number;count:number;sums:number[];peaks:number[]}[];
 }
+
+export interface DeveloperKey {
+  id: string;
+  name: string;
+  scopes: string[];
+  created: number;
+  expires: number;
+  lastUsed: number | null;
+  revoked: number | null;
+}
+export interface IssuedKey { key: DeveloperKey; token: string }
+export interface Deployment { id: string; environment: string; commit: string; created: number }
+export interface DeveloperOverview {
+  keys: DeveloperKey[];
+  audit: { keyId: string; name: string; action: string; created: number }[];
+  deployments: Deployment[];
+}

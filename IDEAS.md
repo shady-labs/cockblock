@@ -21,9 +21,11 @@ Start with the problem a visitor or operator has. This is a working list, not a 
 - **Network capacity.** Allow a per-interface speed limit so operators can distinguish high traffic from saturation. Keep unknown capacity neutral.
 - **Windows service validation.** Verify reporting across sign-out and reboot on a disposable Windows host.
 - **Agent diagnostics.** Show the last successful report, installed version and actionable steps for missing Docker access or delayed private checks.
-- **API and MCP access.** Start with workspace-scoped, revocable read access for listing monitors and incidents. Require explicit permissions and audit entries before adding writes.
+- **Developer follow-ups.** Browser device authorization without manual key entry, per-tool audit outcomes, explicit confirmation for scoped MCP writes, deployment webhooks, signed CLI binaries and private-check configuration through the agent.
 
 ## Shipped
+
+- Sprint 4 · [Developer console and AI onboarding](https://github.com/shady-labs/cockblock/pulls?q=head%3Afeat%2Fai-developers), [scoped REST, read-only MCP, CLI and deployment events](https://github.com/shady-labs/cockblock-api/pulls?q=head%3Afeat%2Fai-developers), diagnostic exports, monitoring as code and [seven agent skills](https://github.com/shady-labs/downbad-skills).
 
 - [Pixel bot loader](https://github.com/shady-labs/cockblock/pulls?q=is%3Apr+head%3Afeat%2Fpixel-loader) for slow requests in both themes with a still pose for reduced motion.
 

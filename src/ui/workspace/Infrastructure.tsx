@@ -1,3 +1,5 @@
+import {DiagnosticCopy} from './DiagnosticCopy';
+import {serverReport} from './diagnostics';
 import { Input, Textarea } from '../shared/controls';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, field, time } from '../shared/components';
@@ -53,7 +55,8 @@ export default function Infrastructure({ api, demo, revision, command, consumeCo
       <div id="server-telemetry" role="tabpanel" aria-labelledby={'server-tab-' + selected.id}>
         <header className="server-heading">
           <div><h2>{selected.name}</h2>{sample && <p className="hint">Last agent report {time(sample.time)}</p>}</div>
-          <div className="actions"><button className="button secondary compact" onClick={() => setDialog('alert')}>Set up alerts</button>
+          <div className="actions"><DiagnosticCopy report={serverReport(selected)}/>
+            <button className="button secondary compact" onClick={() => setDialog('alert')}>Set up alerts</button>
             <button className="button quiet compact" onClick={() => setDialog('remove')}>Remove server</button></div>
         </header>
         {sample ? <ServerMetrics api={demo?undefined:api} server={selected.id} sample={sample} history={selected.history}

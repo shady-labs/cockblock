@@ -250,3 +250,11 @@ footer .brand {margin-right:auto}
   .time-picker button,.stage .time-picker button {padding:.54rem .48rem;font-size:.74rem}
   .scale {font-size:.65rem}
 }
+
+.intro small a {color:var(--text);font-weight:700;text-decoration:underline;text-underline-offset:.24em}
+.agent-tasks {display:flex;flex-wrap:wrap;gap:.45rem;justify-content:flex-start;padding:0;border:none;margin:0}
+.ai-setup .agent-tasks button {min-height:2.45rem;font-size:.8rem;padding:.54rem .75rem}
+.ai-setup ol {list-style:decimal-leading-zero;padding-left:2rem;line-height:1.6;color:#ccdbca}
+.ai-setup li {margin-bottom:.8rem}
+.ai-setup li::marker {color:#ffda24}
+.ai-setup small {display:block;margin-top:.5rem}

@@ -1,5 +1,15 @@
 # down bad web
 
+## Sprint 4 · Developers
+
+[Try the interactive example](https://cockblock.vercel.app/#ai) · [Open Developers in the demo](https://cockblock.vercel.app/demo#developers) · [Setup guide](https://cockblock.vercel.app/get-started.md)
+
+Create a named, expiring key in Developers. Start with just the read scope you need. Copy the client configuration for Codex, Claude Code or Cursor, supply `DOWNBAD_TOKEN` privately and test discovery. Review activity, revoke keys and explore REST reads in the same section. The demo uses simulated data and never contacts a workspace.
+
+- [Markdown docs](https://cockblock.vercel.app/docs.md), [index](https://cockblock.vercel.app/llms.txt), [full bundle](https://cockblock.vercel.app/llms-full.txt), [OpenAPI](https://cockblock.vercel.app/openapi.json), [CLI](https://github.com/shady-labs/cockblock-api/blob/master/docs/cli.md) and [agent skills](https://github.com/shady-labs/downbad-skills).
+- Copy for AI exports selected observations from monitors, incidents and servers. Review before sharing. Recorded deployment markers help compare latency around workspace releases. Missing data stays missing.
+- Preview [Light](docs/developers/light.png), [Graphite](docs/developers/graphite.png) and the [onboarding example](docs/developers/setup-graphite.png).
+
 ## Loading states
 
 Use `Loading` from [shared components](src/ui/shared/components.tsx) for page startup. For a section, use `<Loading inline label="Loading monitors…" />` while waiting for the first response. Keep existing data visible during background refreshes.
@@ -69,7 +79,8 @@ Expand **Docker** or **Private checks** to inspect the latest report. The demo s
 
 | Path | Responsibility |
 | --- | --- |
-| `src/ui/workspace` | Passkey entry, workspace layout, feature screens, and isolated strict TypeScript demo in `demo-model.ts` |
+| `src/lib/guides.mjs` | Markdown generated from the React documentation and agent onboarding |
+| `src/ui/workspace` | Developers, diagnostics, deployment markers, Passkey entry, workspace layout, feature screens, and isolated strict TypeScript demo in `demo-model.ts` |
 | `src/ui/admin` | Platform administration and audited workspace visits |
 | `src/ui/pages` | Homepage, radar, docs, changelog and public status React pages |
 | `src/ui/shared` | `contracts.ts`, `http.ts`, cancellable polling in `useResource.ts`, primitives, `theme.ts` and preferences |

@@ -4,6 +4,7 @@ import { BlockGraph, type GraphTone } from '../BlockGraph';
 
 export type Point = {
   key?: string | number;
+  marker?: boolean;
   level: number | null;
   tone: GraphTone;
   stamp: string;
@@ -77,6 +78,8 @@ export function Chart({points,label,className='',line=false,animate=false}: {
         <circle cx={x(i)} cy={y(i)} r={visible && index===i?2:1.15}/>
       </g>)}
     </svg> : <BlockGraph columns={points} animate={animate} active={visible ? index : undefined}/>}
+    {points.map((p,i)=>p.marker && <span key={i} aria-hidden="true" className="deployment-marker"
+      style={{left:(i+.375)*100/points.length+'%'}}/>)}
     {visible && root.current && createPortal(<div className="reading-tip" popover="manual" ref={tip} aria-hidden="true">
       {point.stamp && <strong>{point.stamp}</strong>}
       {point.rows.map(([name,value])=><div key={name}><span>{name}</span><b>{value}</b></div>)}

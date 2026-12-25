@@ -1,5 +1,13 @@
 # down bad web handoff
 
+## Sprint 4 · Developers
+
+Deploy after the companion API with migration 010. No router, passkey, worker or browser secret changes. The site proxies /mcp and /openapi.json. Test signed-out denial, docs, onboarding and the demo on both public domains. Restore the previous web deployment if necessary.
+
+Node 24 build, typecheck and 33 tests passed. Standalone Chrome checked keyboard and copy actions, both themes, 320px to desktop, simulated key lifecycle, scoped requests against an isolated API, markers, diagnostic reports and demo isolation. No customer keys were used. Release verification pending at PR creation.
+
+Keep MCP read-only. Browser-assisted CLI login needs local key entry. Recording deployments is manual or via a CI command. The setup demo is scripted. Skills live in [downbad-skills](https://github.com/shady-labs/downbad-skills). See [ideas](IDEAS.md) for follow-ups.
+
 ## Pixel bot loader
 
 Page startup, workspace sections, admin, radar and history panels share `Loading`. The homepage shows one bot for the shared radar request. Keep server-rendered content and background refreshes visible. The build fingerprints the two-row sprite in `src/ui/assets/pixel-bot.png`. Each theme has ten 130 × 44 frames.
