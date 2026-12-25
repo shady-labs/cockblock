@@ -6,7 +6,7 @@ Requires [API #95](https://github.com/shady-labs/downbad-infra/pull/95) and migr
 
 One five-minute browser decision authorizes a single install. Check that the local service runs and the API reports a sample for that server. Never retry enrollment blindly after a timeout. Keep manual onboarding available. Roll back the interface before the API. No new agent release.
 
-Node 24 build and 44 tests passed. Virtual passkey tests used a disposable API and database for all three platforms, including first report verification without developer grants. Shell tests simulate local installers. Windows CI exercises denial, checksum rejection and a simulated service reporting in Windows PowerShell. The fixture shares state across script scopes and bounds its polling loop. Real customer installs remain separate, including the Windows retest for interface #63.
+Keep the server-rendered setup buttons disabled until React attaches the event handlers. Check Copy prompt on a cold load. Node 24 build and 45 tests passed. Virtual passkey tests used a disposable API and database for all three platforms, including first report verification without developer grants. Shell tests simulate local installers. Windows CI exercises denial, checksum rejection and a simulated service reporting in Windows PowerShell. The fixture shares state across script scopes and bounds its polling loop. Real customer installs remain separate, including the Windows retest for interface #63.
 
 ## Collapsed sidebar
 

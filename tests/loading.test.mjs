@@ -21,3 +21,11 @@ test('both themes ship all ten frames and reduced motion has a static pose',()=>
   assert.equal(png.readUInt32BE(20),88);
   assert.match(css,/prefers-reduced-motion:\s*no-preference\)\s*\{\.pixel-bot/);
 });
+
+test('AI setup prompt is readable before the controls become interactive',()=>{
+  const section=homeHtml().split('id="ai"')[1].split('</section>')[0];
+  assert.ok(section.includes('Monitor this machine using'));
+  const controls=section.match(/<button[^>]*>/g);
+  assert.equal(controls.length,6);
+  assert.ok(controls.every(button=>button.includes('disabled')));
+});
