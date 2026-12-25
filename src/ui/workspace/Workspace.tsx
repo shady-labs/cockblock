@@ -8,6 +8,7 @@ import type { Request } from '../shared/http';
 import { ThemeButton, usePreferences } from '../shared/preferences';
 import type { createDemo } from './demo-model';
 import Auth from './Auth';
+import {ActivityFeed, ApprovalLink} from './ActivityFeed';
 import type { FeatureCommand } from './resources';
 
 const sections = {
@@ -93,7 +94,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
   }
 
   if (message !== undefined) return <AccessState message={message} admin={Boolean(visit)}/>;
-  return <div className={compact ? 'dashboard compact-rail react-dashboard' : 'dashboard react-dashboard'} id="dashboard">
+  const dashboard = <div className={compact ? 'dashboard compact-rail react-dashboard' : 'dashboard react-dashboard'} id="dashboard">
     <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to main content</a>
     <aside className="rail" aria-label="Workspace navigation">
       <Brand href={demo ? '/demo' : '/app'} />
@@ -110,6 +111,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
           <svg aria-hidden="true" viewBox="0 0 16 16" className="console-icon"><path d={sections[key].icon} /></svg>
           <span>{sections[key].label}</span>
         </a>)}
+        {!visit && !demo && <ApprovalLink/>}
       </nav>
       <div className="react-rail-actions">
         <button className="button secondary compact" onClick={() => { setSearch(''); setDialog('quick'); }}>Quick actions</button>
@@ -161,6 +163,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
       </div>
     </Modal>}
   </div>;
+  return visit ? dashboard : <ActivityFeed api={api} demo={Boolean(demo)}>{dashboard}</ActivityFeed>;
 }
 
 export default function Workspace({ demo, visit }: { demo?: Demo; visit?: string }) {

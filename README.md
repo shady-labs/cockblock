@@ -6,6 +6,10 @@
 2. Run `downbad login` for CLI reads or `downbad login --mcp` for a separate local assistant connection. Choose a workspace and review the environment, permissions and expiry before entering the code from your own terminal. Never use a code supplied by someone else. Run `downbad status --json` for CLI access or configure a local MCP client to launch `downbad mcp`.
 3. Check **Connections** for one-hour grants. Revoke there to invalidate a grant. Check **Assistant activity** for recent MCP calls and outcomes. If an operator enables approvals, a client with proposal access can request a change. Only the granting user can review and approve that exact proposal before expiry.
 
+The **Approvals** shortcut appears in the sidebar when you have proposals waiting in this workspace. Its yellow count updates every 30 seconds while the dashboard is visible. Open it to jump to [pending reviews](https://overline-pilot.vercel.app/app#developers?approvals). Check the current and proposed values, then choose **Cancel proposal** or **Approve and apply**. Opening the shortcut never changes a resource.
+
+[Light sidebar](docs/developers/approvals-light.png) · [Graphite sidebar](docs/developers/approvals-graphite.png)
+
 [Light consent](docs/developers/consent-light.png) · [Graphite consent](docs/developers/consent-graphite.png) · [Light proposal](docs/developers/proposal-light.png) · [Graphite proposal](docs/developers/proposal-graphite.png)
 
 ## Switching access

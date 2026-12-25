@@ -10,6 +10,7 @@ import type {FeatureProps} from './resources';
 import {AssistantActivity} from './AssistantActivity';
 import {Connections, Consent} from './Connections';
 import {requestID} from './connection';
+import {approvalsHash, useActivity} from './ActivityFeed';
 import {CLI} from './CLI';
 
 const sections = ['API keys', 'Connections', 'Assistant activity', 'MCP', 'CLI', 'Skills', 'Monitoring as code', 'API explorer', 'Deployments', 'Audit log'] as const;
@@ -57,8 +58,9 @@ function Keys({data, revoke, connect}: {data: DeveloperOverview; revoke(key:Deve
 }
 
 export default function Developers({api,demo,revision,workspace}:FeatureProps) {
+  const activity = useActivity();
   const [request,setRequest] = useState(()=>demo?'':requestID(location.hash));
-  const [section,setSection] = useState<Section>(request?'Connections':'API keys');
+  const [section,setSection] = useState<Section>(request?'Connections':location.hash===approvalsHash?'Assistant activity':'API keys');
   const [notice,setNotice] = useState('');
   const [dialog,setDialog] = useState<Dialog>();
   useEffect(()=>{
@@ -69,10 +71,15 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
       setRequest(next);
       setDialog(undefined);
       if (next) setSection('Connections');
+      else if (location.hash===approvalsHash) setSection('Assistant activity');
     }
     window.addEventListener('hashchange',onHash);
     return ()=>window.removeEventListener('hashchange',onHash);
   },[demo]);
+  function chooseSection(next:Section) {
+    if (location.hash===approvalsHash && next!=='Assistant activity') history.replaceState(null,'','#developers');
+    setSection(next);
+  }
   const close = () => setDialog(undefined);
   const load = useCallback((signal:AbortSignal) => api<DeveloperOverview>('/developers','GET',undefined,signal),[api]);
   const {data,error,refresh} = useResource(load,revision,30000,true);
@@ -102,7 +109,7 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
     </Heading>
     <div className="dev-tabs" role="group" aria-label="Developer tools">
       {sections.map(item => <button className="button compact" key={item} aria-pressed={section===item}
-        onClick={() => setSection(item)}>{item}</button>)}
+        onClick={() => chooseSection(item)}>{item}</button>)}
       <a className="button compact quiet" href="#alerts">Webhooks ↗</a>
     </div>
     {keyRevision > 0 && <p role="status">Developer access changed. Check active keys before retrying.</p>}
@@ -140,7 +147,7 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
         const issued = await api<IssuedKey>('/developers','POST',{
           name:field(form,'name').trim(), scopes, expiresInDays:Number(field(form,'expires'))
         });
-        setSection('API keys');
+        chooseSection('API keys');
         setDialog({kind:'issued',token:issued.token});
         refresh();
       }}>
@@ -160,6 +167,7 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
     {dialog?.kind==='revoke' && <Modal close={close} title="Revoke API key?">
       <ActionForm close={close} label="Revoke key" submit={async () => {
         await api('/developers/'+encodeURIComponent(dialog.key.id),'DELETE');
+        activity.refresh();
         if (!demo) announceChange('keys');
         resetKeys();
       }}><p>Anything using <strong>{dialog.key.name} (#{dialog.key.id.slice(0,8)})</strong> will lose access immediately.</p></ActionForm>

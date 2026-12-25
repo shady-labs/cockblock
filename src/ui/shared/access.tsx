@@ -4,7 +4,7 @@ import {guardRequest, makeRequest} from './http';
 import type {DemoSource} from './contracts';
 
 const channelName = 'downbad-access';
-type Change = 'session' | 'keys';
+type Change = 'session' | 'keys' | 'proposals';
 
 // No identifiers, cookies or tokens leave this tab. The receiving tab must
 // re-check its own authority rather than trusting data from another window.

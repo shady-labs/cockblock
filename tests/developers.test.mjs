@@ -142,3 +142,12 @@ test('assistant activity in the demo stays synthetic and non-writable',()=>{
   assert.equal(request(path).events[0].outcome,'success');
   assert.throws(()=>request('/app/api/developers/plans/fake','POST',{}));
 });
+
+test('only active pending proposals count, including at the expiry boundary', async () => {
+  const {pendingPlans} = await import('../src/ui/workspace/connection.ts');
+  const plans=['pending','expired','revoked','cancelled','applied','stale'].map(state=>({state,expires:20}));
+  plans.push({state:'pending',expires:10});
+  assert.equal(pendingPlans(plans,9).length,2);
+  assert.deepEqual(pendingPlans(plans,10),[plans[0]]);
+  assert.deepEqual(pendingPlans(plans,20),[]);
+});
