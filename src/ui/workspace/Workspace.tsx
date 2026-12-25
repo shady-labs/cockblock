@@ -39,7 +39,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
 }) {
   const [section, setSection] = useState(currentSection);
   const [revision, setRevision] = useState(0);
-  const [dialog, setDialog] = useState<'link' | 'quick'>();
+  const [dialog, setDialog] = useState<'link' | 'quick' | 'tools' | 'switch'>();
   const [search, setSearch] = useState('');
   const [command, setCommand] = useState<{ section: Section; action: FeatureCommand }>();
   const consumeCommand = useCallback(() => setCommand(undefined), []);
@@ -94,10 +94,30 @@ function WorkspaceLayout({ account, request, demo, visit }: {
   }
 
   if (message !== undefined) return <AccessState message={message} admin={Boolean(visit)}/>;
+  const tools = <>
+        {account.admin && !visit && <a className="button quiet compact" href="/admin">God Mode</a>}
+        {!demo && !visit && <button className="button quiet compact" onClick={() => setDialog('link')}>Link workspace</button>}
+        <ThemeButton />
+        {demo ? <a className="button quiet compact" href="/">Exit demo</a> : <button className="button quiet compact" onClick={() => void accountAction('/sign-out')}>Sign out</button>}
+        <a href="/docs">Documentation</a>
+  </>;
+  const toggleLabel = compact ? 'Expand sidebar' : 'Collapse sidebar';
   const dashboard = <div className={compact ? 'dashboard compact-rail react-dashboard' : 'dashboard react-dashboard'} id="dashboard">
     <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to main content</a>
     <aside className="rail" aria-label="Workspace navigation">
-      <Brand href={demo ? '/demo' : '/app'} />
+      <div className="rail-header">
+        <Brand href={demo ? '/demo' : '/app'} />
+        <button className="rail-toggle" type="button" aria-label={toggleLabel} title={toggleLabel}
+          aria-expanded={!compact} onClick={toggleCompact}>
+          <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M1 2h14v12H1zM6 2v12"/><path d={compact ? 'm9 5 3 3-3 3' : 'm12 5-3 3 3 3'}/>
+          </svg>
+        </button>
+      </div>
+      <button className="rail-shortcut" type="button" aria-label={'Workspace: '+account.workspace.name}
+        title={account.workspace.name} onClick={()=>setDialog('switch')} aria-haspopup="dialog">
+        {Array.from(account.workspace.name.trim())[0]?.toUpperCase()}
+      </button>
       <div className="workspace-control">
         <label><span className="visually-hidden">Workspace</span>
           <Dropdown aria-label="Workspace" value={account.workspace.slug} disabled={Boolean(demo || visit)}
@@ -106,7 +126,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
           </Dropdown></label>
       </div>
       <nav className="react-nav" aria-label="Workspace">
-        {available.map(key => <a key={key} href={'#' + key}
+        {available.map(key => <a key={key} href={'#' + key} title={sections[key].label} aria-label={sections[key].label}
           aria-current={section === key ? 'page' : undefined}>
           <svg aria-hidden="true" viewBox="0 0 16 16" className="console-icon"><path d={sections[key].icon} /></svg>
           <span>{sections[key].label}</span>
@@ -114,14 +134,18 @@ function WorkspaceLayout({ account, request, demo, visit }: {
         {!visit && !demo && <ApprovalLink/>}
       </nav>
       <div className="react-rail-actions">
-        <button className="button secondary compact" onClick={() => { setSearch(''); setDialog('quick'); }}>Quick actions</button>
+        <button className="button secondary compact" onClick={() => { setSearch(''); setDialog('quick'); }} title="Quick actions" aria-label="Quick actions">
+          <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1 3 9h4l-1 6 7-9H9z"/></svg>
+          <span>Quick actions</span>
+        </button>
+        <button className="rail-shortcut" type="button" title="Workspace tools" aria-label="Workspace tools"
+          aria-haspopup="dialog" onClick={()=>setDialog('tools')}>
+          <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M1 4h3m3 0h8M1 12h8m3 0h3"/><circle cx="5.5" cy="4" r="1.8"/><circle cx="10.5" cy="12" r="1.8"/>
+          </svg>
+        </button>
         <details className="rail-menu"><summary>Workspace tools</summary><div className="rail-menu-body">
-        {account.admin && !visit && <a className="button quiet compact" href="/admin">God Mode</a>}
-        {!demo && !visit && <button className="button quiet compact" onClick={() => setDialog('link')}>Link workspace</button>}
-        <ThemeButton />
-        <button className="button quiet compact" onClick={toggleCompact}>{compact ? 'Expand sidebar' : 'Collapse sidebar'}</button>
-        {demo ? <a className="button quiet compact" href="/">Exit demo</a> : <button className="button quiet compact" onClick={() => void accountAction('/sign-out')}>Sign out</button>}
-        <a href="/docs">Documentation</a>
+          {tools}
         </div></details>
       </div>
     </aside>
@@ -143,6 +167,19 @@ function WorkspaceLayout({ account, request, demo, visit }: {
         command={command?.section === section ? command.action : undefined} consumeCommand={consumeCommand}
         workspace={account.workspace.slug} api={api} demo={Boolean(demo)} pilot={Boolean(account.workspace.pilot)} revision={revision} /></Suspense>}
     </main>
+    {dialog === 'tools' && <Modal title="Workspace tools" close={()=>setDialog(undefined)}>
+      <div className="rail-menu-body">{tools}</div>
+    </Modal>}
+    {dialog === 'switch' && <Modal title="Workspace" close={()=>setDialog(undefined)}>
+      <div className="rail-menu-body">
+        {account.workspaces.map(item=><button key={item.slug} className="button secondary"
+          aria-current={item.slug===account.workspace.slug ? 'true' : undefined}
+          disabled={Boolean(demo || visit || item.slug===account.workspace.slug)}
+          onClick={()=>void accountAction('/workspace/select',{slug:item.slug})}>
+          {item.name}{item.slug===account.workspace.slug && ' · Current'}
+        </button>)}
+      </div>
+    </Modal>}
     {dialog === 'link' && <Modal title="Link an existing workspace" close={() => setDialog(undefined)}>
       <ActionForm label="Link workspace" close={() => setDialog(undefined)} submit={async data => {
         await accountAction('/workspace/link', { key: field(data, 'key').trim() });

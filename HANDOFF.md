@@ -1,5 +1,15 @@
 # down bad web handoff
 
+## Collapsed sidebar
+
+The desktop toggle now lives in the header of the workspace sidebar. Above 760px, the saved compact setting renders a 4.5rem icon rail. Narrow layouts keep labels and hide the toggle without changing the saved preference. Workspace switching and tools open in dialogs in compact mode. Keep demo and admin visit restrictions intact.
+
+The layout and controls live in `src/ui/workspace/Workspace.tsx` and `src/ui/styles/workspace.css`. `ActivityFeed.tsx` shows only the number in compact mode, caps the visual count at 99+ and keeps the exact count in its accessible label.
+
+Node 24 typecheck, production build and all 41 tests passed. Run `node scripts/check-assistants.mjs` with Playwright and external Chrome to check both themes, keyboard controls, pending approvals, horizontal overflow and resizing from 1280px to 320px and back. The screenshots use synthetic workspace data.
+
+This is a web-only rollout. Verify the merged commit on Vercel and test collapse, reload and expand on both demo hosts. Restore the previous web deployment if needed. No API, migration or agent change is required.
+
 ## Sidebar approvals
 
 The Approvals shortcut uses `#developers?approvals`. It focuses Pending proposals in Assistant activity. The workspace and newest activity page share one cancellable 30-second poll of the existing issuer-scoped activity endpoint. The API already returns all pending plans alongside the newest 25 events. Older pages retain their own cursors. The link hides on read failure, expiry and an empty queue. Decisions and key changes trigger a refresh. Cross-tab messages carry only the event type. Admin visits bypass this feed and the demo stays local.
