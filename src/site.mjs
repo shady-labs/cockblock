@@ -1,13 +1,20 @@
 import { guides } from './lib/guides.mjs';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import express from 'express';
 import { fileURLToPath } from 'node:url';
 import { appHtml, helpHtml, homeHtml, statusHtml } from '../dist/render.mjs';
 import { apiOrigin, gateway } from './lib/gateway.mjs';
 
 const assets = fileURLToPath(new URL('../public/assets/', import.meta.url));
+const machineInstallers = [
+  ['/enroll.sh',readFileSync(new URL('./enroll/machine.sh', import.meta.url),'utf8')],
+  ['/enroll.ps1',readFileSync(new URL('./enroll/machine.ps1', import.meta.url),'utf8')],
+];
 const home = homeHtml();
 const docs = helpHtml('docs');
-const machineGuides = guides(docs);
+const machineGuides = guides(docs, Object.fromEntries(machineInstallers.map(([path, content]) =>
+  [path,createHash('sha256').update(content).digest('hex')])));
 const changelog = helpHtml('changelog');
 const demo = appHtml('demo');
 const admin = appHtml('admin');
@@ -39,6 +46,9 @@ export function createSite(api = process.env.OVERLINE_API_ORIGIN, app = express(
     res.set('Content-Security-Policy', policy + "; connect-src 'none'");
     res.send(demo);
   });
+  for (const [path, content] of machineInstallers) {
+    app.get(path, (_,res) => res.type('text/plain').send(content));
+  }
   for (const [path, content] of machineGuides) {
     app.get(path, (_, res) => res.type(path.endsWith('.md') ? 'text/markdown' : 'text/plain').send(content));
   }

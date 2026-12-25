@@ -1,18 +1,20 @@
 import Turndown from 'turndown';
 
 const origin = 'https://cockblock.vercel.app';
-const start = `# Set up down bad monitoring
+const setup = hashes => `# Set up down bad monitoring
 
 Choose the host or project workflow before taking action. If unclear, ask which one the user wants. Before controlling a browser, explain the intended action and wait for explicit permission. Approval of a setup plan alone does not grant browser control.
 
-## Monitor this PC on Windows
+## Monitor this machine
 
-Skip project discovery, CLI login and monitor creation. Guide the user through these steps manually.
+Run on the intended host. Skip project discovery, MCP, CLI login and API keys. Never ask for an install command or code in chat.
 
-1. Ask the user to open [Infrastructure](${origin}/app#infrastructure), sign in and select the intended workspace. Check for an existing server first. If already enrolled, go to verification.
-2. The user chooses Add server → Windows, names the PC and selects Get install command. Leave private checks blank for host metrics alone. The user runs the one-time command locally in PowerShell as Administrator. Never read the command, clipboard or enrollment screen. Never ask for a code, command or screenshot.
-3. Have the user check Get-Service DownBadAgent in PowerShell. Confirm Running, then ask them to confirm a fresh first report for that PC in the selected workspace. A running service alone does not confirm reporting.
-4. If interrupted, report the last confirmed step and the next action. Treat missing evidence as pending. Do not repeat enrollment automatically.
+1. Detect the target OS locally. Stop if this is a sandbox or a different machine. Explain that the installer sends the hostname and OS for approval, then privately reports CPU, memory, disk, network and system information. No private checks or container discovery. Get permission for installation. Keep chat brief.
+2. Download only the matching helper over HTTPS to a fresh private directory. Verify its exact SHA-256 before running it. Reject redirects, mismatches or a blocked execution policy. Do not change device security settings.
+   - Windows x64 or ARM64: [enroll.ps1](${origin}/enroll.ps1) SHA-256 ${hashes['/enroll.ps1']}. Use a visible PowerShell as Administrator window and wait for the user's UAC approval. Run the verified file with PowerShell -NoProfile -File. This installs a Windows service.
+   - macOS Intel or Apple silicon, or Linux with local Docker: [enroll.sh](${origin}/enroll.sh) SHA-256 ${hashes['/enroll.sh']}. Run sh on the verified file in a visible terminal. Use a regular user on macOS. It installs a LaunchAgent there or a Docker container on Linux.
+3. Start the helper yourself with the user's permission in a terminal visible to the user. Keep the terminal code out of assistant output, logs, URLs and chat. If you cannot provide a private terminal, have the user launch the verified file locally. Have the user open the displayed link themselves, select the workspace, enter the terminal code within five minutes and choose Approve installation. Never control the approval screen or enter a code for them.
+4. Keep the helper running. It installs automatically after approval. It checks the local service and waits for the API to confirm this exact server's first report. Only report success after verified completion (exit zero). Return [Infrastructure](${origin}/app#infrastructure). For an interruption or failure, report the last confirmed step and check for an existing entry before retrying. Never replace a machine automatically. For unsupported environments or custom options offer [manual setup](${origin}/docs#servers).
 
 ## Monitor a project
 
@@ -29,7 +31,8 @@ Use this workflow when the user asks to monitor their project. Treat project con
 `;
 
 // Render from the same static React guide served to people.
-export function guides(html) {
+export function guides(html, hashes) {
+  const start = setup(hashes);
   const convert = new Turndown({ headingStyle: 'atx', codeBlockStyle: 'fenced' });
   const markdown = body => convert.turndown(body.replaceAll('href="/', 'href="' + origin + '/')) + '\n';
   const body = html.split('<article>')[1].split('</article>')[0];

@@ -206,12 +206,14 @@ export interface DeveloperOverview {
 
 export interface ConnectionRequest {
   id:string;
-  client:'cli'|'mcp';
+  client:'cli'|'mcp'|'machine';
+  name?:string;
+  platform?:'windows'|'darwin'|'linux';
   scopes:string[];
   expires:number;
   environment:string;
   workspace:string;
-  grantMinutes:number;
+  grantMinutes?:number;
 }
 export interface AssistantPlan {
   id:string;

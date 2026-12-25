@@ -10,9 +10,17 @@ export function requestID(hash:string) {
 }
 
 export function checkGrant(data:ConnectionRequest, id:string, workspace:string) {
+  if (data?.client==='machine') {
+    if (data.workspace!==workspace || data.id!==id || !data.environment || !Number.isFinite(data.expires) ||
+        typeof data.name!=='string' || !/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/.test(data.name) ||
+        !['linux','darwin','windows'].includes(data.platform ?? '') ||
+        !Array.isArray(data.scopes) || data.scopes.length!==1 || data.scopes[0]!=='agent:enroll')
+      throw new Error('Invalid machine request.');
+    return data;
+  }
   if (data?.workspace !== workspace || data.id !== id || !['cli','mcp'].includes(data.client) ||
       !Array.isArray(data.scopes) || !data.scopes.length || !data.scopes.every(s=>typeof s==='string') ||
-      !data.environment || !Number.isFinite(data.expires) || !Number.isFinite(data.grantMinutes) || data.grantMinutes <= 0)
+      !data.environment || !Number.isFinite(data.expires) || typeof data.grantMinutes!=='number' || !Number.isFinite(data.grantMinutes) || data.grantMinutes <= 0)
     throw new Error('Invalid connection request.');
   return data;
 }

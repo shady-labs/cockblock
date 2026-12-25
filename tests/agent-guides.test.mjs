@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto';
+import {machinePrompt} from '../src/ui/shared/machine.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
@@ -22,15 +24,20 @@ test('agent index points to live guides derived from documentation', async t => 
   const full = await get('/llms-full.txt');
   const start = await get('/get-started.md');
   assert.ok(full.includes(start));
-  const windows = start.split('## Monitor this PC on Windows')[1].split('## Monitor a project')[0];
-  assert.match(start, /wait for explicit permission/);
-  assert.match(windows, /app#infrastructure/);
-  assert.match(windows, /PowerShell as Administrator/);
-  assert.match(windows, /Never read the command/);
-  assert.match(windows, /Get-Service DownBadAgent.*first report/);
-  assert.match(windows, /last confirmed step/);
-  assert.doesNotMatch(windows, /downbad (login|apply)/);
-  assert.match(await (await fetch(base+'/', {headers:{accept:'text/html'}})).text(), /Monitor this PC/);
+  const machine = start.split('## Monitor this machine')[1].split('## Monitor a project')[0];
+  for (const path of ['/enroll.sh','/enroll.ps1']) {
+    const script = await get(path);
+    assert.ok(machine.includes(createHash('sha256').update(script).digest('hex')));
+    assert.match(script,/agent-v1/);
+    assert.match(script,/reported/);
+  }
+  assert.match(machine,/Windows/);
+  assert.match(machine,/macOS/);
+  assert.match(machine,/Linux with local Docker/);
+  assert.match(machine,/first report/);
+  assert.doesNotMatch(machine,/downbad (login|apply)/);
+  assert.ok(machinePrompt.length < 85);
+  assert.ok((await (await fetch(base+'/', {headers:{accept:'text/html'}})).text()).includes(machinePrompt));
   for (const id of ['account','monitors','servers','private','alerts','status','mcp','cli','config','skills','deployments','api']) {
     const path = '/docs/'+id+'.md';
     assert.ok(index.includes(path));

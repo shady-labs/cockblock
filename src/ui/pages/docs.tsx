@@ -1,3 +1,4 @@
+import {machinePrompt} from '../shared/machine';
 import {cliCommands} from '../shared/cli';
 
 export function Documentation() {
@@ -37,6 +38,12 @@ export function Documentation() {
 <section><h2>Who can see a monitor?</h2><p>Check the label under the monitor name. Private checks stay in your workspace. Public checks can appear on your status page, on radar or on both. Only selected pilot checks qualify for radar. Removing one from the status page can leave it on radar. Pause it to remove it from radar after the feed refreshes.</p></section>
 <section id={"servers"}>
 <h2>Connect a machine</h2>
+<h3>Set up with AI</h3>
+<p>Give an assistant running on the target machine this prompt.</p>
+<pre><code>{machinePrompt}</code></pre>
+<p>Setup detects Windows, macOS or Linux with Docker. Use a visible local terminal. Windows requires Administrator approval. Open the link shown there, select your workspace and enter the eight-character terminal code within five minutes. Never send the code in chat. Only approve a machine you recognize.</p>
+<p>The installer connects one machine, starts the agent and verifies its first report. No MCP, CLI login or developer key is required. If confirmation is pending, check Infrastructure before retrying. Remove the server there to revoke reporting access. For custom private checks or Docker discovery use manual setup.</p>
+<h3>Manual setup</h3>
 <p>In <a href="/app#infrastructure">Infrastructure → Add server</a>, choose the operating system of the machine you want to monitor and give it a name. You can add <a href="#private">private checks</a> on any platform and enable Docker discovery on Linux or macOS. Choose <strong>Get install command</strong> to continue.</p>
 <p>Copy the entire command into the matching terminal on that machine. Treat the command as a password. It works once for 15 minutes. If it expires, remove the waiting entry and add it again. All agents use outbound HTTPS.</p>
 <h3>Windows · PowerShell</h3>
