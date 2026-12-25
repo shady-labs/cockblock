@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Summarize sprint progress by epic and expand individual tasks on request or when they need attention.
+
 - Document [sprint delivery](AGENTS.md#sprint-delivery) with cross-repository epics, dependencies and verification before closing issues.
 
 - Document the [naming overlap and product differences](IDEAS.md#product-name-and-differentiation) for launch planning.
