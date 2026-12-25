@@ -13,22 +13,44 @@ export async function readGuide() {
 
 export type Request = <T = void>(path: string, method?: Method, payload?: object, signal?: AbortSignal) => Promise<T>;
 
-export function makeRequest(demo?: DemoSource, visit?: string): Request {
+export function makeRequest(demo?: DemoSource, workspace?: string): Request {
   return async function request<T>(path: string, method: Method = 'GET', payload?: object, signal?: AbortSignal): Promise<T> {
     if (demo) return structuredClone(demo.request(path, method, payload)) as T;
     const response = await fetch(path, {
       method, credentials: 'same-origin', cache: 'no-store', signal,
-      headers: payload === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers: {
+        ...(payload === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(workspace && path.startsWith('/app/api/') ? { 'X-Downbad-Workspace': workspace } : {}),
+      },
       body: payload === undefined ? undefined : JSON.stringify(payload),
     });
-    if (visit && [401, 403].includes(response.status) && response.headers.get('x-visit-ended')) {
-      location.replace('/admin');
-      throw new HttpError(response.status, 'Admin visit ended.');
+    // Even an empty or malformed denial must retire the old dashboard.
+    if ((response.status === 401 || response.status === 403) &&
+        (path.startsWith('/app/api/') || path.startsWith('/admin/'))) {
+      throw new HttpError(response.status, 'Check your current access.');
     }
     const data = response.status !== 204 && response.headers.get('content-type')?.includes('json')
       ? await response.json() : null;
     if (!response.ok) throw new HttpError(response.status, data?.error || 'The request could not be completed.');
     return data as T;
+  };
+}
+
+// A retired view can neither send another mutation nor consume a late
+// response, including a body decoded after the original fetch resolved.
+export function guardRequest(request: Request, lifetime: AbortSignal, deny: () => void): Request {
+  return async <T>(path: string, method?: Method, payload?: object, signal?: AbortSignal) => {
+    const active = signal ? AbortSignal.any([lifetime, signal]) : lifetime;
+    active.throwIfAborted();
+    try {
+      const value = await request<T>(path, method, payload, active);
+      active.throwIfAborted();
+      return value;
+    } catch (error) {
+      active.throwIfAborted();
+      if (error instanceof HttpError && [401, 403].includes(error.status)) deny();
+      throw error;
+    }
   };
 }
 
@@ -40,7 +62,7 @@ export function errorMessage(error: unknown) {
 // Reject redirects and omit cookies, including any active administrator session.
 export const explorerPaths = ['/v1/monitors', '/v1/servers', '/v1/incidents', '/v1/status-page',
   '/v1/status-page/components', '/v1/webhooks', '/v1/deliveries', '/v1/deployments', '/v1/workspace'] as const;
-export async function inspectDeveloperApi(path: string, token: string, signal: AbortSignal): Promise<unknown> {
+export async function inspectDeveloperApi(path: string, token: string, signal?: AbortSignal): Promise<unknown> {
   const mcp = path === '/mcp';
   if (!mcp && !explorerPaths.some(endpoint => endpoint === path)) throw new Error('Unknown read endpoint.');
   if (!/^dbk_[A-Za-z0-9_-]{43}$/.test(token)) throw new Error('Use a scoped developer key.');
@@ -52,8 +74,12 @@ export async function inspectDeveloperApi(path: string, token: string, signal: A
     } : {}) },
     body: mcp ? JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list',params:{}}) : undefined,
   });
+  signal?.throwIfAborted();
+  if (response.status === 401) throw new Error('This key is expired, invalid or revoked. Use a new developer key.');
+  if (response.status === 403) throw new Error('This key lacks permission. Choose a key with the required read scope.');
   if (!response.ok) throw new Error('HTTP '+response.status+'. Check your key, permissions and request limit.');
   const data = await response.json();
+  signal?.throwIfAborted();
   if (!mcp) return data;
   if (data?.error || !Array.isArray(data?.result?.tools))
     throw new Error('The MCP server could not list tools.');

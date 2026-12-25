@@ -1,5 +1,13 @@
 # down bad web handoff
 
+## Sprint 4.4 · Dashboard access transitions
+
+The browser retires the current view before workspace selection, sign-out or admin exit completes. Developer Explorer and MCP tests discard results on observed key changes. Request cancellation cannot undo a write the server has already accepted.
+
+- Deploy the companion [API scope guard](https://github.com/shady-labs/downbad-infra/issues/22) before the dashboard. Verify a signed-out session and the pilot health endpoint after rollout. If needed, revert the frontend PR through a new branch. The API tolerates older clients that omit the header.
+- Local checks used Node 24, all 35 tests and the production build. The optional browser rehearsal uses synthetic accounts, delayed responses, a revoked developer key and a disposable loopback receiver. Light and Graphite use widths of 390 and 1280 pixels. It checks keyboard actions, URL and browser storage hygiene and stale result suppression. Real passkeys and hosted authenticated accounts were outside this test.
+- To reproduce in a disposable checkout with Chrome, run `npm ci --ignore-scripts`, `npm run build`, `npm install --no-save --package-lock=false --ignore-scripts playwright@1.61.1` and `node scripts/check-access.mjs`. Set `SCREEN_DIR` to an existing temporary directory for screenshots. Check current PR and production runs for rollout status.
+
 ## Sprint handoff
 
 Follow [team updates](AGENTS.md#team-updates). Lead with the goal and one line per epic across repos. Flag decisions and blockers up front. Keep detailed verification and rollout evidence below the summary or in linked PRs.

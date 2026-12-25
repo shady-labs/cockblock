@@ -26,6 +26,9 @@ export function gateway(origin, appOrigin) {
     for (const key of ['accept', 'origin', 'content-type', 'authorization','mcp-protocol-version']) {
       if (req.headers[key]) headers.set(key, req.headers[key]);
     }
+    if (target.pathname.startsWith('/app/api/') && req.headers['x-downbad-workspace']) {
+      headers.set('x-downbad-workspace', req.headers['x-downbad-workspace']);
+    }
     const cookies = (req.headers.cookie || '').split(/;\s*/).filter(pair =>
       /^(?:__Host-)?overline-(session|challenge)=/.test(pair));
     if (cookies.length && target.pathname !== '/mcp') headers.set('cookie', cookies.join('; '));

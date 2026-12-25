@@ -1,5 +1,11 @@
 # down bad web
 
+## Switching access
+
+Changing workspace, signing out or exiting an admin visit retires the old dashboard and cancels its requests. A denied session clears the view. Select **Reopen dashboard** to check access again. If a developer key is denied, check its scope and expiry in Developers before retrying. Replacing a key requires updating the tool that uses it.
+
+Dashboard calls under `/app/api/` send the expected workspace slug in `X-Downbad-Workspace`. The API checks it against the signed-in session. That header cannot authorize access. Browsers that support BroadcastChannel also notify same-origin tabs of session or key changes without sending credentials. Changes on another device are detected on the next applicable request or developer overview refresh.
+
 ## Working on a sprint
 
 Ask your agent for the sprint goal and epic summaries. Ask for a breakdown of any epic when you need its tasks. See [team updates](AGENTS.md#team-updates).

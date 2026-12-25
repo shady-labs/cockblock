@@ -1,3 +1,4 @@
+import {AccessState, announceChange, useAccess, useAccessChanges} from '../shared/access';
 import { Dropdown, Option, Input } from '../shared/controls';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActionForm, Brand, Loading, Modal, field } from '../shared/components';
@@ -32,8 +33,8 @@ function currentSection(): Section {
   return Object.hasOwn(sections, hash) ? hash as Section : 'monitors';
 }
 
-function WorkspaceLayout({ account, request, demo, visit, reload }: {
-  account: Account; request: Request; demo?: Demo; visit?: string; reload(): void;
+function WorkspaceLayout({ account, request, demo, visit }: {
+  account: Account; request: Request; demo?: Demo; visit?: string;
 }) {
   const [section, setSection] = useState(currentSection);
   const [revision, setRevision] = useState(0);
@@ -41,27 +42,25 @@ function WorkspaceLayout({ account, request, demo, visit, reload }: {
   const [search, setSearch] = useState('');
   const [command, setCommand] = useState<{ section: Section; action: FeatureCommand }>();
   const consumeCommand = useCallback(() => setCommand(undefined), []);
-  const [busy, setBusy] = useState(false);
+  const {request: guarded, retire, deny, message} = useAccess(demo, visit ? undefined : account.workspace.slug);
   const [notice, setNotice] = useState('');
-  const [error, setError] = useState('');
+
   const compact = usePreferences(state => state.compact);
   const toggleCompact = usePreferences(state => state.toggleCompact);
   const { Page } = sections[section];
   const available = (Object.keys(sections) as Section[]).filter(key => !visit || key !== 'developers');
   const main = useRef<HTMLElement>(null);
-  const api: Request = useMemo(() => async (path, method, payload, signal) => {
-    try {
-      return await request((visit ? visit + '/api' : '/app/api') + path, method, payload, signal);
-    } catch (error) {
-      if (!visit && error instanceof HttpError && error.status === 401) reload();
-      throw error;
-    }
-  }, [request, visit, reload]);
+  const api: Request = useMemo(() => (path, method, payload, signal) =>
+    guarded((visit ? visit + '/api' : '/app/api') + path, method, payload, signal), [guarded, visit]);
   const refresh = () => setRevision(value => value + 1);
   const exitVisit = useCallback(async () => {
-    try { await request('/admin/manage', 'POST', { action: 'exit', target: visit?.split('/').at(-1) }); }
-    finally { location.replace('/admin'); }
-  }, [request, visit]);
+    if (!retire()) return;
+    try {
+      await request('/admin/manage', 'POST', { action: 'exit', target: visit?.split('/').at(-1) });
+      announceChange('session');
+      location.replace('/admin');
+    } catch { deny(); }
+  }, [request, visit, retire, deny]);
   useEffect(() => {
     function handleHash() { setSection(currentSection()); window.scrollTo(0, 0); }
     function handleKey(event: KeyboardEvent) {
@@ -80,28 +79,27 @@ function WorkspaceLayout({ account, request, demo, visit, reload }: {
   useEffect(() => {
     if (!visit || !account.expires) return;
     const timer = setTimeout(() => void exitVisit(), Math.max(0, account.expires - Date.now()));
-    const restore = (event: PageTransitionEvent) => { if (event.persisted) location.reload(); };
-    window.addEventListener('pageshow', restore);
-    return () => { clearTimeout(timer); window.removeEventListener('pageshow', restore); };
+    return () => clearTimeout(timer);
   }, [account.expires, exitVisit, visit]);
 
   async function accountAction(path: string, body?: object) {
-    setBusy(true); setError('');
+    if (!retire()) return;
     try {
       await request('/app/auth' + path, 'POST', body);
-      if (visit && path === '/sign-out') location.replace('/app?login');
-      else reload();
-    } catch (failure) { setError(errorMessage(failure)); }
-    finally { setBusy(false); }
+      announceChange('session');
+      if (path === '/sign-out') location.replace('/app?login');
+      else location.reload();
+    } catch { deny(); }
   }
 
+  if (message !== undefined) return <AccessState message={message} admin={Boolean(visit)}/>;
   return <div className={compact ? 'dashboard compact-rail react-dashboard' : 'dashboard react-dashboard'} id="dashboard">
     <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to main content</a>
     <aside className="rail" aria-label="Workspace navigation">
       <Brand href={demo ? '/demo' : '/app'} />
       <div className="workspace-control">
         <label><span className="visually-hidden">Workspace</span>
-          <Dropdown aria-label="Workspace" value={account.workspace.slug} disabled={Boolean(demo || visit || busy)}
+          <Dropdown aria-label="Workspace" value={account.workspace.slug} disabled={Boolean(demo || visit)}
             onValueChange={slug => void accountAction('/workspace/select', { slug })}>
             {account.workspaces.map(item => <Option key={item.slug} value={item.slug}>{item.name}</Option>)}
           </Dropdown></label>
@@ -120,7 +118,7 @@ function WorkspaceLayout({ account, request, demo, visit, reload }: {
         {!demo && !visit && <button className="button quiet compact" onClick={() => setDialog('link')}>Link workspace</button>}
         <ThemeButton />
         <button className="button quiet compact" onClick={toggleCompact}>{compact ? 'Expand sidebar' : 'Collapse sidebar'}</button>
-        {demo ? <a className="button quiet compact" href="/">Exit demo</a> : <button className="button quiet compact" disabled={busy} onClick={() => void accountAction('/sign-out')}>Sign out</button>}
+        {demo ? <a className="button quiet compact" href="/">Exit demo</a> : <button className="button quiet compact" onClick={() => void accountAction('/sign-out')}>Sign out</button>}
         <a href="/docs">Documentation</a>
         </div></details>
       </div>
@@ -138,7 +136,6 @@ function WorkspaceLayout({ account, request, demo, visit, reload }: {
         <a className="button quiet compact" href="/demo">Reset</a><a className="button primary compact" href="/app">Get started</a>
       </section>}
       {notice && <p role="status">{notice}</p>}
-      {error && <p role="alert">{error}</p>}
       {!available.includes(section) ? <p role="alert">Developer access requires a direct workspace session.</p> :
       <Suspense fallback={<Loading inline />}><Page key={account.workspace.slug + ':' + section}
         command={command?.section === section ? command.action : undefined} consumeCommand={consumeCommand}
@@ -146,8 +143,7 @@ function WorkspaceLayout({ account, request, demo, visit, reload }: {
     </main>
     {dialog === 'link' && <Modal title="Link an existing workspace" close={() => setDialog(undefined)}>
       <ActionForm label="Link workspace" close={() => setDialog(undefined)} submit={async data => {
-        await request('/app/auth/workspace/link', 'POST', { key: field(data, 'key').trim() });
-        reload();
+        await accountAction('/workspace/link', { key: field(data, 'key').trim() });
       }}>
         <label>Workspace API key<Input name="key" type="password" autoComplete="off" maxLength={47} required /></label>
       </ActionForm>
@@ -170,10 +166,11 @@ function WorkspaceLayout({ account, request, demo, visit, reload }: {
 export default function Workspace({ demo, visit }: { demo?: Demo; visit?: string }) {
   const query = new URLSearchParams(location.search);
   const admin = query.has('admin-login');
-  const request = useMemo(() => makeRequest(demo, visit), [demo, visit]);
+  const request = useMemo(() => makeRequest(demo), [demo]);
   const [version, setVersion] = useState(0);
   const [state, setState] = useState<{ session?: Session; error?: string; login?: boolean }>({});
   const reload = useCallback(() => { setState({}); setVersion(value => value + 1); }, []);
+  useAccessChanges('session', !demo && !admin && !state.session?.user, reload);
   useEffect(() => {
     if (admin) return;
     const controller = new AbortController();
@@ -181,7 +178,7 @@ export default function Workspace({ demo, visit }: { demo?: Demo; visit?: string
       session => { if (!controller.signal.aborted) setState({ session, login: version > 0 }); },
       error => {
         if (controller.signal.aborted) return;
-        if (visit && error instanceof HttpError && [401, 403].includes(error.status)) location.replace('/admin');
+        if (visit && error instanceof HttpError && [401, 403].includes(error.status)) { location.replace('/admin'); return; }
         setState({ session: { user: null }, error: errorMessage(error) });
       },
     );
@@ -189,6 +186,7 @@ export default function Workspace({ demo, visit }: { demo?: Demo; visit?: string
   }, [request, admin, visit, version]);
   if (admin) return <Auth request={request} complete={reload} initialLogin admin />;
   if (!state.session) return <Loading />;
+  if (!state.session.user && visit) return <AccessState message="This visit is no longer available. Check your administrator access." admin/>;
   if (!state.session.user) return <Auth request={request} complete={reload} initialLogin={query.has('login') || Boolean(state.login)} admin={false} error={state.error} />;
-  return <WorkspaceLayout key={state.session.workspace.slug} account={state.session} request={request} demo={demo} visit={visit} reload={reload} />;
+  return <WorkspaceLayout key={state.session.workspace.slug} account={state.session} request={request} demo={demo} visit={visit} />;
 }
