@@ -1,5 +1,11 @@
 # down bad web
 
+## Working on a sprint
+
+[Sprint epics](https://github.com/orgs/shady-labs/projects/1/views/1) · [All issues](https://github.com/orgs/shady-labs/projects/1/views/2)
+
+Choose an epic for a coordinated release or pick an unblocked child issue to contribute independently. Follow the [sprint delivery procedure](AGENTS.md#sprint-delivery) and link your PR to the relevant issues across repositories.
+
 See [our product comparison and naming discussion](IDEAS.md#product-name-and-differentiation) before proposing a domain or AI directory listing.
 
 ## Continuous integration

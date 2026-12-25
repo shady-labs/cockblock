@@ -1,5 +1,17 @@
 # down bad web handoff
 
+## Sprint handoff
+
+Node 24 clean install, typecheck, 33 tests and production build passed. No UI behavior changed. Check the current PR and master runs for final results.
+
+[Sprint epics](https://github.com/orgs/shady-labs/projects/1/views/1) · [All issues](https://github.com/orgs/shady-labs/projects/1/views/2) · [Delivery procedure](AGENTS.md#sprint-delivery)
+
+The roadmap groups existing issues under cross-repository epics. The two performance epics belong to Sprint 5.5. Start with [Sprint 4.4](https://github.com/orgs/shady-labs/projects/1/views/3) for hardening and [Sprint 4.5](https://github.com/orgs/shady-labs/projects/1/views/4) for onboarding. The independent release decision in shady-labs/downbad-infra#25 gates browser authorization. Check live blockers before starting.
+
+At each handoff record the sprint, epics, active PRs and owners, verified revisions, checks run or skipped, remaining dependencies and the next safe release step. This change only documents coordination. No sprint features or releases are included.
+
+Check both themes, keyboard and phone layouts for changed screens. Verify scoped reads after workspace changes and use synthetic demo data. Confirm the preview SHA before merging and smoke-test the affected routes after an authorized deployment.
+
 ## Open naming decision
 
 Review [the product comparison and launch questions](IDEAS.md#product-name-and-differentiation) before choosing a domain or publishing directory listings. DownBad at downbad.app is a separate monitoring product. Its MCP entry belongs to downbadapp. Use shady-labs links in our setup guides. No rename or migration has been approved.
