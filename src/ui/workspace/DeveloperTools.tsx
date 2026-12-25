@@ -65,6 +65,7 @@ export function MCP({api, demo}: {api: Request; demo: boolean}) {
         headers:{Authorization:'Bearer '+(client === 'Claude Code' ? '${DOWNBAD_TOKEN}' : '${env:DOWNBAD_TOKEN}')}}}},null,2);
   return <div className="dev-grid">
     <section className="card card-body dev-tools"><h2>Connect an assistant</h2>
+      <p>MCP lets an assistant read the workspace data you allow. Installing the monitoring agent never gives an assistant access.</p>
       <p>For a local stdio client, run this command yourself. In your client, set the executable to <code>downbad</code> and pass <code>mcp</code> as its only argument.</p>
       <Snippet code="downbad login --mcp"/>
       <h3>Hosted HTTP alternative</h3>

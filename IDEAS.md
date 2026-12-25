@@ -131,6 +131,12 @@ A developer should be able to ask an assistant to set up monitoring for a reposi
 
 **End-to-end check.** On a fresh project, authorize a workspace, discover services, approve the plan and verify the first readings. Run setup again and confirm it proposes no duplicate resources. Revoke access and confirm the assistant can no longer read or change the workspace.
 
+## Sprint 4.6 · Browser-first machine setup
+
+- Monitor a machine without granting AI access. Identify the host and workspace before user approval. Show success only after a real first report.
+- Support local browser verification, private-code fallback for SSH and restricted browsers, and existing Docker and manual installs.
+- Offer optional MCP after success with a separate connection. Test denial, retry and desktop service startup on each OS.
+
 ## Sprint 5 · Security overview, asset inventory and findings
 
 ### Security Pulse · Dashboard and findings engine

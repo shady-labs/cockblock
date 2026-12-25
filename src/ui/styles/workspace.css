@@ -254,3 +254,19 @@
   }
   .compact-rail .rail .console-icon { width: 1.25rem; height: 1.25rem; }
 }
+
+.machine-connect { width: min(100% - 2rem, 40rem); margin: clamp(1rem, 8vh, 6rem) auto; overflow-wrap: anywhere; }
+.machine-connect .card { display: grid; gap: 1rem; padding: clamp(1rem, 4vw, 2rem); margin-block: 1rem; }
+.machine-connect .card > *, .machine-connect form > *, .machine-connect aside > * { min-width: 0; margin: 0; }
+.machine-connect h1 { font-size: clamp(1.65rem, 5vw, 2.4rem); letter-spacing: -.065em; line-height: 1.12; }
+.machine-connect small { color: var(--console-purple); font-weight: 650; }
+.machine-connect aside, .machine-connect form { display: grid; gap: .85rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.machine-connect p { line-height: 1.55; font-size: .9rem; }
+.machine-connect .actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.machine-details { display: grid; gap: 1rem; padding: 1rem; background: var(--background); border: 1px solid var(--line); }
+.machine-details > div { display: grid; gap: .4rem; align-content: start; min-width: 0; font-size: .8rem; color: var(--muted); }
+.machine-details strong { font-size: 1.1rem; color: var(--text); }
+.machine-details .console-option { white-space: normal; overflow-wrap: anywhere; }
+@media (min-width: 38rem) {
+  .machine-details { grid-template-columns: 2fr 3fr; }
+}

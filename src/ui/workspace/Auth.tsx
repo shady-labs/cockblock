@@ -6,8 +6,8 @@ import { ActionForm, Brand } from '../shared/components';
 import { ThemeButton } from '../shared/preferences';
 import type { Request } from '../shared/http';
 
-export default function Auth({ request, complete, initialLogin, admin, error }: {
-  request: Request; complete(): void; initialLogin: boolean; admin: boolean; error?: string;
+export default function Auth({ request, complete, initialLogin, admin, connect, error }: {
+  request: Request; complete(): void; initialLogin: boolean; admin: boolean; connect?: boolean; error?: string;
 }) {
   const [login, setLogin] = useState(initialLogin || admin);
   const title = admin ? 'Confirm admin access' : login ? 'Sign in to down bad' : 'Create your workspace';
@@ -48,7 +48,7 @@ export default function Auth({ request, complete, initialLogin, admin, error }: 
         <button type="button" className={login ? 'active' : ''} aria-pressed={login} onClick={() => setLogin(true)}>Sign in</button>
       </div>}
       <h2>{title}</h2>
-      <p>Use a passkey from your device or password manager.</p>
+      <p>{connect ? 'Use a passkey to choose where to monitor your machine. You’ll review the installation before connecting.' : 'Use a passkey from your device or password manager.'}</p>
       {error && <p className="error-message" role="alert">{error}</p>}
       <ActionForm key={String(login)} label={login ? 'Sign in with a passkey' : 'Create account with a passkey'} submit={authenticate}>
         {!login && <>

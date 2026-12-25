@@ -18,7 +18,7 @@ Choose the host or project workflow before taking action. If unclear, ask which 
 
 ## Monitor this machine
 
-Run on the intended host. Skip project discovery, MCP, CLI login and API keys. Never ask for an install command or code in chat.
+Monitoring runs in the background and grants no assistant access. Run on the intended host. Skip project discovery, MCP, CLI login and API keys. Never ask for an install command or code in chat.
 
 1. Detect the target OS locally. Stop if this is a sandbox or a different machine. Explain that the installer sends the hostname and OS for approval, then privately reports CPU, memory, disk, network and system information. No private checks or container discovery. Before downloading, ask once to download, verify and launch the agent on this computer. Explain that the agent will request the default browser for approval. This grants no browser control to the assistant. Use Approve installation and Decline in the native question tool, or the chat fallback above. Keep chat brief.
 2. Match the native OS and CPU to one executable below. Windows x64 and Intel Macs use amd64. Windows ARM64 and Apple silicon use arm64. Use darwin for macOS. Linux needs local Docker and curl. Do not enroll a WSL instance for a Windows host.

@@ -40,6 +40,7 @@ test('agent index points to live guides derived from documentation', async t => 
     assert.ok(machine.includes(release.base+'/'+name+') SHA-256 '+release.hashes[os][arch]));
   }
   assert.match(machine,/Before downloading.*Approve installation and Decline/);
+  assert.match(machine,/grants no assistant access/);
   assert.match(machine,/Never read the code into chat/);
   for(const text of ['default browser once','headless host','Never redirect input or output','before pressing Enter','visible new console','Only the user selects']) assert.ok(machine.includes(text),text);
   assert.match(machine,/Windows/);

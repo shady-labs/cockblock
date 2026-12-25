@@ -11,12 +11,14 @@ import Auth from './Auth';
 import {ActivityFeed, ApprovalLink} from './ActivityFeed';
 import type { FeatureCommand } from './resources';
 
+const Connect = lazy(() => import('./Connect'));
+
 const sections = {
   monitors: { label: 'Monitors', icon: 'M1 8h3V5h3V2h2v9h3V7h3', Page: lazy(() => import('./Monitors')) },
   infrastructure: { label: 'Infrastructure', icon: 'M2 2h12v5H2zM2 9h12v5H2zM4 4.5h2M4 11.5h2', Page: lazy(() => import('./Infrastructure')) },
   alerts: { label: 'Alerts', icon: 'M8 1v2M5 3h6v2h1v5h2v2H2v-2h2V5h1zM7 14h2', Page: lazy(() => import('./Alerts')) },
   status: { label: 'Status Pages', icon: 'M2 2h12v12H2zM3 6h10M5 9h6M5 11h4', Page: lazy(() => import('./StatusPages')) },
-  developers: { label: 'Developers', icon: 'M5 4L1 8l4 4M11 4l4 4-4 4M10 1L6 15', Page: lazy(() => import('./Developers')) },
+  developers: { label: 'AI & Integrations', icon: 'M5 4L1 8l4 4M11 4l4 4-4 4M10 1L6 15', Page: lazy(() => import('./Developers')) },
 };
 type Section = keyof typeof sections;
 const shortcuts: { section: Section; action: FeatureCommand; label: string }[] = [
@@ -203,9 +205,9 @@ function WorkspaceLayout({ account, request, demo, visit }: {
   return visit ? dashboard : <ActivityFeed api={api} demo={Boolean(demo)}>{dashboard}</ActivityFeed>;
 }
 
-export default function Workspace({ demo, visit }: { demo?: Demo; visit?: string }) {
+export default function Workspace({ demo, visit, connect }: { demo?: Demo; visit?: string; connect?: boolean }) {
   const query = new URLSearchParams(location.search);
-  const admin = query.has('admin-login');
+  const admin = !connect && query.has('admin-login');
   const request = useMemo(() => makeRequest(demo), [demo]);
   const [version, setVersion] = useState(0);
   const [state, setState] = useState<{ session?: Session; error?: string; login?: boolean }>({});
@@ -227,6 +229,7 @@ export default function Workspace({ demo, visit }: { demo?: Demo; visit?: string
   if (admin) return <Auth request={request} complete={reload} initialLogin admin />;
   if (!state.session) return <Loading />;
   if (!state.session.user && visit) return <AccessState message="This visit is no longer available. Check your administrator access." admin/>;
-  if (!state.session.user) return <Auth request={request} complete={reload} initialLogin={query.has('login') || location.hash.startsWith('#developers?request=') || Boolean(state.login)} admin={false} error={state.error} />;
+  if (!state.session.user) return <Auth request={request} complete={reload} connect={connect} initialLogin={connect || query.has('login') || location.hash.startsWith('#developers?request=') || Boolean(state.login)} admin={false} error={state.error} />;
+  if (connect) return <Connect account={state.session} request={request} />;
   return <WorkspaceLayout key={state.session.workspace.slug} account={state.session} request={request} demo={demo} visit={visit} />;
 }

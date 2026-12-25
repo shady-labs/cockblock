@@ -28,3 +28,18 @@ export function checkGrant(data:ConnectionRequest, id:string, workspace:string) 
 export function pendingPlans(plans: AssistantPlan[], now: number) {
   return plans.filter(plan => plan.state === 'pending' && plan.expires > now);
 }
+
+export function enrollmentID(hash:string) {
+  const id = hash.slice('#request='.length);
+  return hash.startsWith('#request=') && validID(id) && id===id.toLowerCase() ? id : '';
+}
+
+export function checkEnrollment(data:ConnectionRequest, id:string, workspace:string) {
+  checkGrant(data,id,workspace);
+  if (data.client!=='machine' ||
+      (data.port!==undefined && (!Number.isInteger(data.port) || data.port<1024 || data.port>65535)) ||
+      (data.stage!==undefined && !['approved','installing','claimed','running','reported','failed'].includes(data.stage)) ||
+      (data.stage==='reported' && (typeof data.serverId!=='string' || !validID(data.serverId))))
+    throw new Error('Invalid enrollment.');
+  return data;
+}

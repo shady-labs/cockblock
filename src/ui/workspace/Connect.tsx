@@ -1,0 +1,168 @@
+import {useCallback, useEffect, useRef, useState} from 'react';
+import {AccessState, announceChange, useAccess} from '../shared/access';
+import {Brand, Loading, time} from '../shared/components';
+import type {Account, ConnectionRequest} from '../shared/contracts';
+import {Dropdown, Input, Option} from '../shared/controls';
+import {HttpError, machineProof, type Request} from '../shared/http';
+import {ThemeButton} from '../shared/preferences';
+import {useResource} from '../shared/useResource';
+import {checkEnrollment, enrollmentID} from './connection';
+
+const progress = {
+  approved:'Approved. Waiting for your installer…',
+  installing:'Registering your machine…',
+  claimed:'Starting the monitoring service…',
+  running:'Service running. Waiting for the first report…',
+};
+
+export default function Connect({account, request}:{account:Account; request:Request}) {
+  const [id,setID] = useState(()=>enrollmentID(location.hash));
+  useEffect(()=>{
+    function follow() { setID(enrollmentID(location.hash)); }
+    window.addEventListener('hashchange',follow);
+    return ()=>window.removeEventListener('hashchange',follow);
+  },[]);
+  return <main className="machine-connect">
+    <div className="auth-heading"><Brand/><ThemeButton/></div>
+    <section className="card card-body">
+      {id ? <Review key={id} id={id} account={account} request={request}/> :
+        <p role="alert">Invalid setup link. Open the complete link from your own installer.</p>}
+    </section>
+  </main>;
+}
+
+function Review({id,account,request}:{id:string;account:Account;request:Request}) {
+  const workspace=account.workspace.slug;
+  const {request:api,retire,message}=useAccess(undefined,workspace);
+  const path='/app/api/developers/requests/'+id;
+  const load=useCallback(async(signal:AbortSignal)=>{
+    const data=await api<ConnectionRequest>(path,'GET',undefined,signal);
+    return checkEnrollment(data,id,workspace);
+  },[api,id,path,workspace]);
+  const {data,error,refresh,updatedAt}=useResource(load,0);
+  const [decision,setDecision]=useState<'approve'|'deny'>();
+  const [manual,setManual]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [failure,setFailure]=useState('');
+  const [expired,setExpired]=useState(false);
+  const code=useRef<HTMLInputElement>(null);
+  const pending=useRef<AbortController|null>(null);
+  const stage=data?.stage ?? (decision==='approve'?'approved':undefined);
+  const automatic=data?.port!==undefined && !manual;
+  useEffect(()=>()=>pending.current?.abort(),[]);
+  useEffect(()=>{
+    if (!data || stage==='reported' || stage==='failed' || decision==='deny') return;
+    const timer=setTimeout(()=>setExpired(true),Math.max(0,data.expires-Date.now()));
+    return ()=>clearTimeout(timer);
+  },[data,stage,decision]);
+  useEffect(()=>{
+    if (!stage || stage==='reported' || stage==='failed' || expired || error || message!==undefined) return;
+    const timer=setTimeout(refresh,2000);
+    return ()=>clearTimeout(timer);
+  },[stage,expired,error,message,refresh,updatedAt]);
+
+  async function select(slug:string) {
+    if (slug===workspace || pending.current || !retire()) return;
+    try {
+      await request('/app/auth/workspace/select','POST',{slug});
+      announceChange('session');
+    } catch { location.replace('/app?login'); return; }
+    location.reload();
+  }
+  async function decide(choice:'approve'|'deny') {
+    if (!data || pending.current || stage || enrollmentID(location.hash)!==id) return;
+    if (data.expires<=Date.now()) { setExpired(true); return; }
+    const {signal}=pending.current=new AbortController();
+    const value=code.current?.value.toUpperCase();
+    if (code.current) code.current.value='';
+    setBusy(true);
+    setFailure('');
+    try {
+      let verification:{code?:string;proof?:string}={};
+      if (choice==='approve') {
+        if (automatic) {
+          try { verification={proof:await machineProof(id,data.port!,signal)}; }
+          catch {
+            setManual(true);
+            setFailure('Couldn’t reach the local installer. Use your private code below or retry local access.');
+            return;
+          }
+        } else verification={code:value};
+      }
+      if (enrollmentID(location.hash)!==id) return;
+      await api(path,'POST',{decision:choice,workspace,...verification},signal);
+      setDecision(choice);
+    } catch (err) {
+      if (err instanceof HttpError && err.status===410) setExpired(true);
+      else if (err instanceof HttpError && err.status===400) {
+        setManual(true);
+        setFailure('Verification failed. Check your private code. Five incorrect attempts deny the request.');
+      } else {
+        setFailure('Couldn’t confirm your decision. Checking the request again.');
+        refresh();
+      }
+    } finally {
+      pending.current=null;
+      setBusy(false);
+    }
+  }
+
+  if (message!==undefined) return <AccessState message={message}/>;
+  if (decision==='deny') return <><h1>Installation denied.</h1><a href="/app">Return to dashboard</a></>;
+  if (expired || error) return <>
+    <h1>Setup unavailable.</h1>
+    <p role="alert">{stage ? 'Check Infrastructure for a recent report before trying again.' :
+      'The link may have expired or already been used. Start a new request from your machine if needed.'}</p>
+    <div className="actions"><a className="button secondary" href="/app#infrastructure">View infrastructure</a>
+      {!expired && <button className="button quiet" onClick={refresh}>Retry</button>}</div>
+  </>;
+  if (!data) return <Loading inline label="Checking machine request…"/>;
+  if (stage==='failed') return <>
+    <h1>Setup failed.</h1>
+    <p role="alert">Review the installer message and check for an existing server before retrying.</p>
+    <a className="button secondary" href="/app#infrastructure">View infrastructure</a>
+  </>;
+  if (stage==='reported') return <>
+    <small>FIRST REPORT RECEIVED</small>
+    <h1>Your machine is monitored.</h1>
+    <p role="status"><strong>{data.name}</strong> sent its first report to {account.workspace.name}. The agent runs in the background. You can close this tab.</p>
+    <a className="button primary" href={'/app#infrastructure?server='+data.serverId}>View infrastructure</a>
+    <aside><h2>Ask AI about your servers?</h2>
+      <p>Optional · Connect an assistant through MCP to read selected workspace data. Monitoring works without it.</p>
+      <div className="actions"><a className="button secondary" href="/app#developers?mcp">Connect AI assistant</a>
+        <a className="button quiet" href={'/app#infrastructure?server='+data.serverId}>Skip</a></div>
+    </aside>
+  </>;
+  if (stage) return <>
+    <small>{account.workspace.name} / {data.name}</small>
+    <h1>Connecting your machine…</h1>
+    <Loading inline label={progress[stage]}/>
+    <p>Keep the installer open until the first report arrives.</p>
+  </>;
+  return <>
+    <small>MACHINE SETUP · Expires {time(data.expires)}</small>
+    <h1>Connect this machine?</h1>
+    <div className="machine-details">
+      <div>Machine<strong>{data.name}</strong>{data.platform==='darwin'?'macOS':data.platform==='windows'?'Windows':'Linux'}</div>
+      <div>Workspace<Dropdown aria-label="Workspace" value={workspace} disabled={busy} onValueChange={select}>
+        {account.workspaces.map(item=><Option key={item.slug} value={item.slug}>{item.name} · {item.slug}</Option>)}
+      </Dropdown></div>
+    </div>
+    <p>The agent runs in the background and sends CPU, memory, disk, network and system details to this private workspace. Remove it in Infrastructure to stop reports.</p>
+    <p>Only approve a setup you started. This grants no AI assistant or MCP access.</p>
+    <form onSubmit={event=>{event.preventDefault(); void decide('approve');}}>
+      {failure && <p role="alert">{failure}</p>}
+      {automatic ? <p className="hint">Your browser may request local network access to verify this machine. You can use a code instead.</p> : <>
+        <label>8-character code<Input ref={code} type="password" pattern="[A-Fa-f0-9]{8}" maxLength={8}
+          required autoComplete="off" spellCheck={false} disabled={busy}/></label>
+        <p className="hint">Enter only the private code shown by your installer. Never use a code someone sent you.</p>
+      </>}
+      <div className="actions">
+        <button className="button primary" disabled={busy}>{busy?'Please wait…':'Connect machine'}</button>
+        <button type="button" className="button secondary" disabled={busy} onClick={()=>void decide('deny')}>Deny</button>
+        {data.port!==undefined && <button type="button" className="button quiet compact" disabled={busy}
+          onClick={()=>{setManual(!manual);setFailure('');}}>{automatic?'Use a code':'Use local access'}</button>}
+      </div>
+    </form>
+  </>;
+}

@@ -43,7 +43,11 @@ export function Documentation() {
 <p>Give an assistant running on the target machine this prompt.</p>
 <pre><code>{machinePrompt}</code></pre>
 <p>Your assistant selects the <a href="https://github.com/shady-labs/downbad-agent/releases/tag/v1.2.1">native agent</a> for Windows, macOS or Linux with local Docker and verifies its checksum. Use a private visible terminal. The executable runs with the <code>enroll</code> argument. Windows uses an Administrator command prompt and requires no PowerShell script. On macOS use your signed-in desktop account. Follow your device policy for executables without Microsoft or Apple signatures.</p>
-<p>The agent requests your default browser. If no tab opens or the host has no desktop, open the link shown in the terminal on a trusted device. Keep the terminal open. Select your workspace and enter the eight-character terminal code within five minutes. Never send the code in chat. Only approve a machine you recognize. If setup stops, read the message before pressing Enter. Check Infrastructure before retrying with a new code.</p>
+<p>The agent opens your browser. Sign in and check the machine and workspace within five minutes. With a compatible desktop installer, choose <strong>Connect machine</strong>. The browser may ask for local network access to verify the installer. Deny unexpected requests.</p>
+<p>On SSH or a headless host, open the private installer link on a trusted device. If local access is blocked, choose <strong>Use a code</strong>. Enter the eight-character code from your own terminal. Older installers including v1.2.1 always require a code. Never share it in chat. If there is no code, cancel and retry in a private interactive terminal after checking Infrastructure.</p>
+<p>Wait for the first report. The agent keeps running when you close the browser or assistant. Machine setup grants no assistant access. Choose Skip or separately authorize a tool under <a href="/app#developers?mcp">AI &amp; Integrations → MCP</a>.
+
+</p>
 <p>The installer connects one machine, starts the agent and verifies its first report. No MCP, CLI login or developer key is required. If confirmation is pending, check Infrastructure before retrying. Remove the server there to revoke reporting access. For custom private checks or Docker discovery use manual setup.</p>
 <h3>Manual setup</h3>
 <p>In <a href="/app#infrastructure">Infrastructure → Add server</a>, choose the operating system of the machine you want to monitor and give it a name. You can add <a href="#private">private checks</a> on any platform and enable Docker discovery on Linux or macOS. Choose <strong>Get install command</strong> to continue.</p>
@@ -107,9 +111,9 @@ export function Documentation() {
 <section id="mcp">
 <h2>Model Context Protocol (MCP)</h2>
 <p>For local stdio, install the <a href="#cli">CLI</a> and run <code>downbad login --mcp</code> yourself. Review the request in your browser. Configure your assistant to run <code>downbad</code> with the single argument <code>mcp</code>. It uses a separate local credential.</p>
-<p>When you have pending proposals, select <a href="/app#developers?approvals">Approvals</a> in the workspace sidebar to review them. The count refreshes every 30 seconds while the dashboard is visible. Opening the list never applies a change. In Developers → Assistant activity, review tool decisions and outcomes from the last 30 days. Expand an event ID to see its full correlation ID. On installations with proposals enabled, <code>downbad login --mcp --propose</code> can request proposal access. Proposals cover a monitor’s slow threshold, an existing webhook’s enabled state or the status page theme. Only the granting user can review a plan. Check the resource, current and proposed values and visibility before approving. Cancel unexpected changes. Ask for a new plan if the target changes or the plan expires.</p>
-<p>Connect an assistant to <code>https://cockblock.vercel.app/mcp</code> over Streamable HTTP. The server supports read-only tools. Create a short-lived developer key in <a href="/app#developers">Developers</a>. Start with <code>monitors:read</code>. For incident or server investigations add <code>incidents:read</code> or <code>servers:read</code> as needed.</p>
-<p>Set <code>DOWNBAD_TOKEN</code> in the client environment using your secret manager. In Developers → MCP, select Codex, Cursor or Claude Code. Copy the configuration into the indicated file and restart the client. For Codex, add this to <code>~/.codex/config.toml</code>.</p>
+<p>When you have pending proposals, select <a href="/app#developers?approvals">Approvals</a> in the workspace sidebar to review them. The count refreshes every 30 seconds while the dashboard is visible. Opening the list never applies a change. In AI &amp; Integrations → Assistant activity, review tool decisions and outcomes from the last 30 days. Expand an event ID to see its full correlation ID. On installations with proposals enabled, <code>downbad login --mcp --propose</code> can request proposal access. Proposals cover a monitor’s slow threshold, an existing webhook’s enabled state or the status page theme. Only the granting user can review a plan. Check the resource, current and proposed values and visibility before approving. Cancel unexpected changes. Ask for a new plan if the target changes or the plan expires.</p>
+<p>Connect an assistant to <code>https://cockblock.vercel.app/mcp</code> over Streamable HTTP. The server supports read-only tools. Create a short-lived developer key in <a href="/app#developers">AI &amp; Integrations</a>. Start with <code>monitors:read</code>. For incident or server investigations add <code>incidents:read</code> or <code>servers:read</code> as needed.</p>
+<p>Set <code>DOWNBAD_TOKEN</code> in the client environment using your secret manager. In AI &amp; Integrations → MCP, select Codex, Cursor or Claude Code. Copy the configuration into the indicated file and restart the client. For Codex, add this to <code>~/.codex/config.toml</code>.</p>
 <pre><code>{`[mcp_servers.downbad]
 url = "https://cockblock.vercel.app/mcp"
 bearer_token_env_var = "DOWNBAD_TOKEN"`}</code></pre>
@@ -117,7 +121,7 @@ bearer_token_env_var = "DOWNBAD_TOKEN"`}</code></pre>
 </section>
 <section id="cli">
 <h2>Install the down bad CLI</h2>
-<p>Open <a href="/app#developers">Developers</a> → CLI to check whether a signed installer is available. Use an authenticated GitHub CLI with <code>gh attestation verify</code> supporting <code>--source-ref</code>, <code>--deny-self-hosted-runners</code> and <code>--signer-workflow</code>. The installer selects amd64 (x64) or arm64. Review the script before running it. When no verified release is available, build from source.</p>
+<p>Open <a href="/app#developers">AI &amp; Integrations</a> → CLI to check whether a signed installer is available. Use an authenticated GitHub CLI with <code>gh attestation verify</code> supporting <code>--source-ref</code>, <code>--deny-self-hosted-runners</code> and <code>--signer-workflow</code>. The installer selects amd64 (x64) or arm64. Review the script before running it. When no verified release is available, build from source.</p>
 <p>macOS or Linux with curl and sha256sum or shasum</p>
 <pre><code>{cliCommands.shell}</code></pre>
 <p>Windows with PowerShell 7.4 or newer</p>
@@ -127,7 +131,7 @@ bearer_token_env_var = "DOWNBAD_TOKEN"`}</code></pre>
 <p>Add <code>$HOME/.local/bin</code> or your Go bin directory to PATH. Expect v1.1.0 for the signed installer or dev for manual builds. Check the <a href="https://github.com/shady-labs/downbad-infra/releases">release</a>. Run the following commands one at a time.</p>
 <pre><code>{cliCommands.verify}</code></pre>
 <p>Only approve a request you started. Open your terminal link, sign in, select a workspace, review permissions and enter the code from that terminal. The link expires after five minutes. Run login again for a fresh request. Grants last one hour. Login defaults to read access. Use <code>downbad login --write</code> only for direct monitor changes.</p>
-<p>Revoke access in Developers → Connections. The CLI stores plaintext credentials in your private user configuration directory. Keep it protected. Use <code>downbad logout</code> to remove local CLI access or <code>downbad logout --mcp</code> for the assistant. For scoped keys use <code>downbad login --key</code> or supply <code>DOWNBAD_TOKEN</code> through a secret manager for automation. Never paste keys or codes into chat.</p>
+<p>Revoke access in AI &amp; Integrations → Connections. The CLI stores plaintext credentials in your private user configuration directory. Keep it protected. Use <code>downbad logout</code> to remove local CLI access or <code>downbad logout --mcp</code> for the assistant. For scoped keys use <code>downbad login --key</code> or supply <code>DOWNBAD_TOKEN</code> through a secret manager for automation. Never paste keys or codes into chat.</p>
 </section>
 <section id="config">
 <h2>Monitoring as code</h2>
@@ -158,7 +162,7 @@ monitors:
 <p>{"Check the hosted pilot without a key. This reports whether down bad’s API and worker are online."}</p>
 <pre><code>{"curl -fsS https://overline-pilot.vercel.app/health"}</code></pre>
 <h3>{"Read your workspace"}</h3>
-<p>Generate a developer key in <a href="/app#developers">Developers</a> and grant only required scopes. The <a href="/openapi.json">OpenAPI specification</a> lists the scoped REST operations. Supply <code>DOWNBAD_TOKEN</code> through your secret manager.</p>
+<p>Generate a developer key in <a href="/app#developers">AI &amp; Integrations</a> and grant only required scopes. The <a href="/openapi.json">OpenAPI specification</a> lists the scoped REST operations. Supply <code>DOWNBAD_TOKEN</code> through your secret manager.</p>
 <pre><code>{`printf 'Authorization: Bearer %s\\n' "$DOWNBAD_TOKEN" | curl -fsS -H @- https://cockblock.vercel.app/v1/workspace`}</code></pre>
 <p>{"Check that the returned workspace name and slug match yours. To inspect other data, replace "}<code>{"/v1/workspace"}</code>{" with one of these paths."}</p>
 <ul>
