@@ -20,7 +20,17 @@ test('agent index points to live guides derived from documentation', async t => 
   };
   const index = await get('/llms.txt');
   const full = await get('/llms-full.txt');
-  assert.ok(full.includes(await get('/get-started.md')));
+  const start = await get('/get-started.md');
+  assert.ok(full.includes(start));
+  const windows = start.split('## Monitor this PC on Windows')[1].split('## Monitor a project')[0];
+  assert.match(start, /wait for explicit permission/);
+  assert.match(windows, /app#infrastructure/);
+  assert.match(windows, /PowerShell as Administrator/);
+  assert.match(windows, /Never read the command/);
+  assert.match(windows, /Get-Service DownBadAgent.*first report/);
+  assert.match(windows, /last confirmed step/);
+  assert.doesNotMatch(windows, /downbad (login|apply)/);
+  assert.match(await (await fetch(base+'/', {headers:{accept:'text/html'}})).text(), /Monitor this PC/);
   for (const id of ['account','monitors','servers','private','alerts','status','mcp','cli','config','skills','deployments','api']) {
     const path = '/docs/'+id+'.md';
     assert.ok(index.includes(path));

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add **Monitor this PC** to Set up with AI. The Windows guide explains browser permission, private PowerShell enrollment and how to verify the first report.
+
 - Fix clipped navigation labels and wrapped menus in the collapsed desktop sidebar. Use the new toggle by the logo to switch between icons and full labels.
 
 - Show a yellow count for pending assistant proposals in the workspace sidebar. Choose Approvals to review them directly.

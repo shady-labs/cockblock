@@ -1,5 +1,11 @@
 # down bad web handoff
 
+## Windows onboarding with AI
+
+[Interface #63](https://github.com/shady-labs/downbad-interface/issues/63) separates **Monitor this PC** from project setup in `src/ui/pages/AgentSetup.tsx`. Keep the copied prompt and `src/lib/guides.mjs` in sync. The guide routes host requests before CLI setup. Browser consent is an instruction to the assistant. The site cannot enforce another application's behavior. Enrollment stays with the user, including workspace selection and the private PowerShell command.
+
+Local Node 24 build and 41 tests passed. Chrome checks covered keyboard selection, copied prompt, Infrastructure link, switching back to project setup and layout at 320px and 1280px in both themes. After deployment, verify the live prompt and guide. Native Windows enrollment remains unverified until the test PC shows both a running DownBadAgent service and a fresh dashboard report. Record the last confirmed step if interrupted. No agent, API or database changes are needed.
+
 ## Collapsed sidebar
 
 The desktop toggle now lives in the header of the workspace sidebar. Above 760px, the saved compact setting renders a 4.5rem icon rail. Narrow layouts keep labels and hide the toggle without changing the saved preference. Workspace switching and tools open in dialogs in compact mode. Keep demo and admin visit restrictions intact.
