@@ -1,5 +1,5 @@
 import {machinePrompt} from '../shared/machine';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const flows = [
   {
@@ -18,6 +18,8 @@ const flows = [
 ];
 
 export function AgentSetup() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [index, select] = useState(0);
   const [step, advance] = useState(0);
   const [notice, announce] = useState('');
@@ -26,7 +28,7 @@ export function AgentSetup() {
     <div><span className="kicker">Set up with AI</span>
       <h2>Give your agent<br />the next check<span>.</span></h2>
       <p>Pick a task. Copy the prompt into your coding assistant or step through an example here. Investigations and reports need a connected workspace.</p>
-      <div className="agent-tasks">{flows.map((item, i) => <button key={item.label} className={'button '+(i === index ? 'primary' : 'secondary')}
+      <div className="agent-tasks">{flows.map((item, i) => <button disabled={!ready} key={item.label} className={'button '+(i === index ? 'primary' : 'secondary')}
         aria-pressed={i === index} onClick={() => {select(i); advance(0); announce('');}}>{item.label}</button>)}</div>
       {flow.prompt === machinePrompt ?
         <p>Windows, macOS or Linux with Docker. Approve in your browser and the installer checks the first report. No MCP needed. <a href="/docs#servers">How it works ↗</a></p> :
@@ -37,11 +39,11 @@ export function AgentSetup() {
       <pre><code>{flow.prompt}</code></pre>
       <ol aria-live="polite">{flow.steps.slice(0,step).map(line => <li key={line}>{line}</li>)}</ol>
       <footer className="agent-tasks">
-        <button className="button primary" onClick={async () => {
+        <button disabled={!ready} className="button primary" onClick={async () => {
           try { await navigator.clipboard.writeText(flow.prompt); announce('Copied'); }
           catch { announce('Select prompt to copy'); }
         }}>Copy prompt</button>
-        <button className="button secondary" onClick={() => advance((step+1) % (flow.steps.length+1))}>
+        <button disabled={!ready} className="button secondary" onClick={() => advance((step+1) % (flow.steps.length+1))}>
           {step === 0 ? 'Run example ▷' : step === flow.steps.length ? 'Reset' : 'Next step →'}
         </button>
       </footer><small role="status">{notice}</small>
