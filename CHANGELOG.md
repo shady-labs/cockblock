@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The native agent requests the default browser during enrollment. Keep the private terminal open for the code, progress and retry guidance.
+
 - Assistants should offer native Approve and Decline choices when supported and ask in chat otherwise. Users still handle OS and browser approvals.
 
 - Use agent v1.2.0 for native browser enrollment on Windows, macOS and Linux. Windows no longer needs a downloaded PowerShell script. Linux retains Docker.
