@@ -46,6 +46,19 @@ Browse the [proposed roadmap](IDEAS.md#proposed-roadmap) and [questions for the 
 
 [Try the interactive example](https://cockblock.vercel.app/#ai) · [Open Developers in the demo](https://cockblock.vercel.app/demo#developers) · [Setup guide](https://cockblock.vercel.app/get-started.md)
 
+### Monitor a Windows PC
+
+In [Set up with AI](https://cockblock.vercel.app/#ai), choose **Monitor this PC** and copy the prompt. The assistant should ask before controlling your browser. You can complete enrollment yourself without CLI login or an API key.
+
+1. Open [Infrastructure](https://cockblock.vercel.app/app#infrastructure) and select your workspace. If this PC is already enrolled, skip to verification.
+2. Choose **Add server → Windows**, name the PC and select **Get install command**. Leave private checks blank for host metrics alone.
+3. Run the one-time command on that PC in **PowerShell as Administrator**. Keep it out of chat and screenshots.
+4. Check that `Get-Service DownBadAgent` shows `Running` and that Infrastructure shows a new report for this PC. If the report is missing, tell the assistant where you stopped before attempting enrollment again.
+
+[Light preview](docs/developers/windows-light.png) · [Graphite preview](docs/developers/windows-graphite.png)
+
+### Connect developer tools
+
 Create a named, expiring key in Developers. Start with just the read scope you need. Copy the client configuration for Codex, Claude Code or Cursor, supply `DOWNBAD_TOKEN` privately and test discovery. Review activity, revoke keys and explore REST reads in the same section. The demo uses simulated data and never contacts a workspace.
 
 - [Markdown docs](https://cockblock.vercel.app/docs.md), [index](https://cockblock.vercel.app/llms.txt), [full bundle](https://cockblock.vercel.app/llms-full.txt), [OpenAPI](https://cockblock.vercel.app/openapi.json), [CLI](https://github.com/shady-labs/cockblock-api/blob/master/docs/cli.md) and [agent skills](https://github.com/shady-labs/downbad-skills).
