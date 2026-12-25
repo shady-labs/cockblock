@@ -1,5 +1,9 @@
 # down bad web handoff
 
+## Agent v1.3.0 rollout
+
+API #97 and web #70 precede agent #25 and the canonical origin fix #26. The deployed /connect page passed a Chrome rehearsal with a synthetic passkey session and the isolated Go API. Open overline-pilot.vercel.app directly for passkey and browser verification. The guide, compatibility scripts and dashboard downloads now use the signed manifest for all six targets. Preserve v1.2.1 code entry on old links. The API’s embedded Linux manual installer remains independently pinned. To revert the download change, restore the prior web pins and guide together. Keep /connect and migration 014 for existing downloads.
+
 Rehearsed a passkey session with disposable TLS PostgreSQL, the Go API and a Go enrollment fixture in Chrome. Local browser verification and private code fallback each produced a sample. Denial added no server. All left developer keys empty. The fixture substitutes service startup. Native installation belongs to the agent matrix. Roll back download pins first and keep /connect available to released clients.
 
 ## Sprint 4.6 · Connect a machine
@@ -8,7 +12,7 @@ The installer opens `/connect#request=…`. Check the hostname and workspace bef
 
 Wait for the first report in Infrastructure. Closing your browser or coding assistant leaves monitoring running. **Skip** takes you to the server list. **Connect AI assistant** opens AI & Integrations → MCP for a separate authorization. A skill supplies instructions only.
 
-The initial web rollout retains the v1.2.1 code flow. Switch the guide and downloads together only after verifying the signed v1.3.0 manifest and all six assets. Existing installs keep reporting.
+Verified the v1.3.0 release at 143cfb7, all nine files, signed checksums and a clean Go module download. Hosted Windows, Intel macOS and Linux each verified the browser exchange without manual fallback, installed the reporter, sent a sample, rejected duplicate setup and cleaned up. Physical UAC and Windows C-to-copy still need human confirmation.
 
 ## Browser enrollment · v1.2.1
 

@@ -25,7 +25,7 @@ exit 0
 
 function Get-FileHash {
     if ($mode -eq 'mismatch') { return @{Hash='wrong'} }
-    return @{Hash='576c51cb0fba597ca4169d2d033ed8b2d877a6afd4e80a62772194d4c2cf60dd'}
+    return @{Hash='ef1284610c269333255fe06d3ef188486f86868382a89dcc435aa291b4a67f7f'}
 }
 function Invoke-RestMethod {
     param([switch]$UseBasicParsing,$Method,$ContentType,$TimeoutSec,$MaximumRedirection,$Uri,$Body)

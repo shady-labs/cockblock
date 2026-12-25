@@ -42,7 +42,7 @@ test('agent index points to live guides derived from documentation', async t => 
   assert.match(machine,/Before downloading.*Approve installation and Decline/);
   assert.match(machine,/grants no assistant access/);
   assert.match(machine,/Never read the code into chat/);
-  for(const text of ['default browser once','headless host','Never redirect input or output','before pressing Enter','visible new console','Only the user selects']) assert.ok(machine.includes(text),text);
+  for(const text of ['default browser once','headless host','Connect machine on https://overline-pilot.vercel.app/connect','Use a code','C to copy','Never control the approval page','Skip optional MCP','Only the user selects']) assert.ok(machine.includes(text),text);
   assert.match(machine,/Windows/);
   assert.match(machine,/macOS/);
   assert.match(machine,/Linux needs local Docker/);
