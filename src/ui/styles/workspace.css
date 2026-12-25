@@ -3,7 +3,7 @@
   grid-template-columns: 14rem minmax(0, 1fr);
   min-height: 100vh;
 }
-.react-dashboard.compact-rail { grid-template-columns: 10rem minmax(0, 1fr); }
+
 .react-dashboard > .rail {
   position: sticky;
   top: 0;
@@ -204,4 +204,53 @@
   text-align: center;
   font-variant-numeric: tabular-nums;
   border-radius: var(--radius-control);
+}
+
+.rail-header { display: flex; align-items: center; justify-content: space-between; }
+.rail-toggle, .rail-shortcut {
+  display: none;
+  place-items: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+}
+.rail-toggle:hover, .rail-shortcut:hover { background: var(--surface); color: var(--text); }
+.rail-toggle:focus-visible, .rail-shortcut:focus-visible { outline: 2px solid var(--focus); }
+.workspace-control .console-select > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workspace-control .console-option, .rail-menu-body .button { overflow-wrap: anywhere; white-space: normal; }
+.rail-menu-body .button:disabled { cursor: default; }
+.react-rail-actions > .button .console-icon { display: none; }
+
+@media (min-width: 761px) {
+  .rail-toggle { display: grid; }
+  .react-dashboard.compact-rail { grid-template-columns: 4.5rem minmax(0, 1fr); }
+  .compact-rail > .rail { padding: 1rem .5rem; gap: 1rem; align-items: center; }
+  .compact-rail .rail-header { flex-direction: column; gap: .75rem; }
+  .compact-rail .rail .brand { font-size: 0; gap: 0; }
+  .compact-rail .workspace-control, .compact-rail .rail-menu,
+  .compact-rail .react-nav a span, .compact-rail .react-rail-actions > .button span { display: none; }
+  .compact-rail .rail-shortcut, .compact-rail .react-rail-actions > .button .console-icon { display: grid; }
+  .compact-rail .react-nav a, .compact-rail .react-rail-actions > .button,
+  .compact-rail .rail-shortcut, .compact-rail .rail-toggle {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    justify-content: center;
+    flex: none;
+  }
+  .compact-rail .rail > .rail-shortcut {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    color: var(--text);
+    font-weight: 700;
+  }
+  .compact-rail .rail .console-icon { width: 1.25rem; height: 1.25rem; }
 }

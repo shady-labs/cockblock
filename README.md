@@ -1,5 +1,13 @@
 # down bad web
 
+## Workspace sidebar
+
+On desktop, use the button next to the down bad logo to collapse the sidebar. Hover over an icon for its label. Select the workspace initial to switch workspaces, the lightning bolt for quick actions or the sliders for workspace tools. The yellow number opens pending approvals. Use the button below the logo to expand the sidebar again.
+
+The dashboard remembers your preference in this browser. At 760 pixels wide or less, navigation labels stay visible.
+
+[Light preview](docs/developers/sidebar-light.png) · [Graphite preview](docs/developers/sidebar-graphite.png)
+
 ## Connect the CLI or an assistant
 
 1. Open [Developers](https://cockblock.vercel.app/app#developers) → CLI. Select macOS / Linux or Windows. The dashboard checks for the signed release and offers a manual Go build if unavailable. Verify with `downbad version`. See the [installation guide](https://cockblock.vercel.app/docs#cli).

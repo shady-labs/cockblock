@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix clipped navigation labels and wrapped menus in the collapsed desktop sidebar. Use the new toggle by the logo to switch between icons and full labels.
+
 - Show a yellow count for pending assistant proposals in the workspace sidebar. Choose Approvals to review them directly.
 
 - Add workspace consent, connected clients and revocation for separate CLI and MCP sessions. Review assistant activity and individual proposals in Developers.

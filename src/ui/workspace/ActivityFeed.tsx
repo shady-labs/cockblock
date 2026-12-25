@@ -47,7 +47,7 @@ export function ApprovalLink() {
   const label = count ? count + ' pending approval' + (count === 1 ? '' : 's') : '';
   return <>
     <span className="visually-hidden" role="status">{label}</span>
-    {count > 0 && <a className="approval-link" href={approvalsHash} aria-label={label}
+    {count > 0 && <a className="approval-link" href={approvalsHash} aria-label={label} title={label}
       onClick={event => {
         const list = document.getElementById('pending-approvals');
         if (list && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
@@ -57,7 +57,7 @@ export function ApprovalLink() {
           feed.refresh();
         }
       }}>
-      Approvals <strong>{count}</strong>
+      <span>Approvals</span> <strong>{count > 99 ? '99+' : count}</strong>
     </a>}
   </>;
 }
