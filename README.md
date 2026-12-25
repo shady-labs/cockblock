@@ -1,5 +1,7 @@
 # down bad web
 
+See [our product comparison and naming discussion](IDEAS.md#product-name-and-differentiation) before proposing a domain or AI directory listing.
+
 ## Continuous integration
 
 [GitHub Actions](.github/workflows/ci.yml) runs on pull requests to master, pushes to master and manual runs. Node 24 installs the lockfile with lifecycle scripts disabled, typechecks the UI, runs the Node tests and builds the production assets. Vercel handles previews and production independently.

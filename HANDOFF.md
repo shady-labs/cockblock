@@ -1,5 +1,9 @@
 # down bad web handoff
 
+## Open naming decision
+
+Review [the product comparison and launch questions](IDEAS.md#product-name-and-differentiation) before choosing a domain or publishing directory listings. DownBad at downbad.app is a separate monitoring product. Its MCP entry belongs to downbadapp. Use shady-labs links in our setup guides. No rename or migration has been approved.
+
 ## GitHub Actions
 
 [GitHub Actions](.github/workflows/ci.yml) runs on pull requests to master, pushes to master and manual runs. The clean local Node 24 install, typecheck, 33 tests and production build passed. Verify the Vercel preview and production SHA. No UI, gateway or deployment changes. Check the current PR and master runs on GitHub. Branch protection remains unchanged.

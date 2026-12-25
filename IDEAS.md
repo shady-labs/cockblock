@@ -12,6 +12,36 @@ Give Security its own workspace area. Teams can start with an authorized integra
 
 Describe what each shipped check observes, its limits and when it last ran. Never promise that a clean dashboard proves a system is secure.
 
+## Product name and differentiation
+
+**Open question for launch.** [DownBad](https://downbad.app/) already offers monitoring under a name that sounds identical to ours. Both products offer uptime checks, heartbeats, alerts, incident updates, status pages and AI integrations. Someone searching for “down bad monitoring” or asking an assistant to install “downbad” could easily pick the other service.
+
+### Which integration belongs to which product?
+
+| | Our down bad | DownBad at downbad.app |
+| --- | --- | --- |
+| Publisher | [shady-labs](https://github.com/shady-labs) | [downbadapp](https://github.com/downbadapp) |
+| AI integration | [Seven skills](https://github.com/shady-labs/downbad-skills) and [read-only MCP tools](https://cockblock.vercel.app/docs#mcp) | [Plugin with four skills](https://github.com/downbadapp/downbad-plugin) and [MCP tools](https://downbad.app/docs/how-to/mcp-server/) that include writes |
+| Starting point | Enroll a host, add a monitor or publish a standalone status page | Enter a domain to discover website, certificate, DNS and registration checks |
+
+The [MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers?search=app.downbad) named `app.downbad/mcp` points to the other publisher. Use our own docs for connection details. Check the publisher and endpoint before providing a workspace credential.
+
+### Where we differ
+
+Our [native agent](https://github.com/shady-labs/downbad-agent) lets an operator investigate what is happening inside a server. For example, when a website slows down, they can compare the public check with CPU, memory, disk and network history, Docker state and a private service check. That is a useful demo we can show today. The broader security and infrastructure management ideas below remain proposals.
+
+Their [product page](https://downbad.app/) and [changelog](https://downbad.app/changelog) highlight multi-region confirmation, browser checks and maintenance windows. Their plugin describes a workflow for diagnosing an incident and rechecking after a fix. We could test whether showing the original failure alongside a fresh recovery check helps operators decide when to resolve an incident.
+
+This comparison uses public documentation. We did not test their paid dashboard or find public documentation for a comparable host agent. The overlap alone says nothing about copying.
+
+### Questions before choosing a domain
+
+- Can a developer find the right project, plugin and MCP endpoint from the spoken name alone? Ask a few people to try without giving them a link or using credentials.
+- Should we keep the name or shortlist distinct alternatives? Check search results, domains, GitHub, skills.sh and the MCP Registry for each candidate.
+- Which first demo best explains our value to a small team managing its own servers?
+
+Record the decision here before changing names. Any rename needs a compatibility plan for existing URLs, passkey origins, installers, agent identities, CLI commands and integrations.
+
 ## down bad Security
 
 Build a lightweight security workspace for developers, startups and small infrastructure teams. Start with one host or authorized integration. Help the operator identify a meaningful change, review the evidence and verify a fix. Make monitoring useful without requiring an AI connection or permission to change infrastructure.
