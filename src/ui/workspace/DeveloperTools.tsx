@@ -64,6 +64,9 @@ export function MCP({api, demo}: {api: Request; demo: boolean}) {
         headers:{Authorization:'Bearer '+(client === 'Claude Code' ? '${DOWNBAD_TOKEN}' : '${env:DOWNBAD_TOKEN}')}}}},null,2);
   return <div className="dev-grid">
     <section className="card card-body dev-tools"><h2>Connect an assistant</h2>
+      <p>For a local stdio client, run this command yourself. In your client, set the executable to <code>downbad</code> and pass <code>mcp</code> as its only argument.</p>
+      <Snippet code="downbad login --mcp"/>
+      <h3>Hosted HTTP alternative</h3>
       <p>Give your client a read-only key through <code>DOWNBAD_TOKEN</code>. Keep the key out of chat and source control.</p>
       <label>Client<Dropdown value={client} onValueChange={setClient}>
         {['Codex', 'Claude Code', 'Cursor'].map(value => <Option key={value} value={value}>{value}</Option>)}
@@ -82,12 +85,6 @@ export function MCP({api, demo}: {api: Request; demo: boolean}) {
 }
 
 const guides = (origin: string) => ({
-  CLI: [
-    ['Install the Go CLI', 'Use Go 1.25 or newer. Open the dashboard from your terminal and paste a scoped key into the hidden prompt.',
-      'go install github.com/shady-labs/cockblock-api/cmd/downbad@latest\ndownbad login\ndownbad status --json', 'cli'],
-    ['Review a project', 'Start in your project directory. Inspect the plan before applying changes.',
-      'downbad init\ndownbad validate\ndownbad plan\ndownbad apply --dry-run', 'config'],
-  ],
   Skills: [
     ['Agent skills', 'Review the instructions and choose the skills to install for your coding assistant.',
       'npx skills add shady-labs/downbad-skills', 'skills'],

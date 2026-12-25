@@ -1,5 +1,14 @@
 # down bad web handoff
 
+## Sprint 4.5 · Browser connections and CLI setup
+
+- Deploy the compatible API with migration 012 before this UI. Web routes preserve the request UUID in the hash through sign-in and workspace changes. Only the initiating terminal receives the access credential. Codes never enter URLs, preferences or diagnostics. Browser grants are separate from long-lived developer keys. The gateway forwards optional workspace assertions on dashboard, REST and MCP requests, drops bearer-route session cookies and returns API correlation IDs.
+- Developers now includes Connections and Assistant activity. Approvals are server-controlled and off by default. The API must authorize the granting user and verify the exact digest. Check changed, expired, cancelled and revoked plans with synthetic data before enabling anything. Keep the public directory launch deferred until naming is settled.
+- The CLI tab checks the API's two fixed installer paths via anonymous HEAD. It offers a Go checkout fallback. Check that v1.1.0 matches the pinned installer during release. Update the setup examples in `src/ui/shared/cli.ts` and both version references when the pin changes. No frontend secrets or environment changes.
+- Node 24 local verification covered the clean lockfile install, typecheck, 40 tests and build. Run the optional Chrome setup below, then `node scripts/check-assistants.mjs` for both themes, 320 and 1280 px, keyboard use, copy, denied consent, workspace switching, expiry, simulated proposal retries and cancellation. Use `SCREEN_DIR` with a temporary output directory. Samples never contact production.
+- The separate integrated rehearsal used a disposable TLS PostgreSQL instance, the Go service, Express, the Go CLI and external Chrome with a virtual passkey. It verified CLI denial and approval, status, separate MCP authorization, proposal review, single application on replay, stale and expired rejection, cancellation and MCP revocation without losing CLI access. Proposal execution was enabled only on that isolated test instance.
+- Check PR and master runs for current release state. Verify the deployed Vercel commit, signed-out boundaries, installer availability and /docs/cli.md on the web and pilot hosts. Roll back by restoring the previous frontend and disabling approvals in the API. Keep migrations in place.
+
 ## Sprint 4.4 · Dashboard access transitions
 
 The browser retires the current view before workspace selection, sign-out or admin exit completes. Developer Explorer and MCP tests discard results on observed key changes. Request cancellation cannot undo a write the server has already accepted.

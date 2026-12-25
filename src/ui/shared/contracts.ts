@@ -187,6 +187,7 @@ export interface MetricHistory {
 }
 
 export interface DeveloperKey {
+  client?: 'key'|'cli'|'mcp';
   id: string;
   name: string;
   scopes: string[];
@@ -201,4 +202,32 @@ export interface DeveloperOverview {
   keys: DeveloperKey[];
   audit: { keyId: string; name: string; action: string; created: number }[];
   deployments: Deployment[];
+}
+
+export interface ConnectionRequest {
+  id:string;
+  client:'cli'|'mcp';
+  scopes:string[];
+  expires:number;
+  environment:string;
+  workspace:string;
+  grantMinutes:number;
+}
+export interface AssistantPlan {
+  id:string;
+  action:string;
+  target:string;
+  before:string;
+  after:string;
+  visibility:string;
+  expires:number;
+  digest:string;
+  state:'pending'|'applied'|'cancelled'|'expired'|'stale'|'revoked';
+}
+export interface AssistantActivity {
+  events:{id:string; tool:string; client:string; actor:string; created:number;
+    decision:string; outcome:string; planId:string|null}[];
+  nextCursor:string;
+  plans:AssistantPlan[];
+  writesEnabled:boolean;
 }

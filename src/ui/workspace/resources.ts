@@ -4,6 +4,7 @@ export type FeatureCommand = 'new-monitor' | 'add-server' | 'new-alert' | 'new-c
 
 export interface FeatureProps {
   api: Request;
+  workspace: string;
   demo: boolean;
   pilot: boolean;
   revision: number;

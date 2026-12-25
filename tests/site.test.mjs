@@ -189,18 +189,57 @@ test('public status keeps the 90-day default, supports shorter ranges and escape
   assert.match(html,/type="module" src="\/assets\/status-history.js"/);
 });
 
-test('workspace scope reaches dashboard API only and legacy requests omit the hint', async t => {
+test('dashboard, REST and MCP preserve optional workspace scope and legacy requests omit the hint', async t => {
   const upstream = await listen(t, (req,res) => {
     res.setHeader('Content-Type','application/json');
     res.end(JSON.stringify({slug:req.headers['x-downbad-workspace'] || null}));
   });
   const base = await listen(t, createSite(upstream));
   const headers = {'X-Downbad-Workspace':'alpha'};
-  for (const path of ['/app/api/monitors', '/app/api/developers']) {
+  for (const path of ['/app/api/monitors','/app/api/developers','/v1/monitors','/mcp']) {
     assert.deepEqual(await (await fetch(base+path,{headers,method:'POST'})).json(),{slug:'alpha'});
     assert.deepEqual(await (await fetch(base+path)).json(),{slug:null});
   }
-  for (const path of ['/v1/monitors','/mcp','/app/auth/session']) {
+  for (const path of ['/app/auth/session','/health']) {
     assert.deepEqual(await (await fetch(base+path,{headers})).json(),{slug:null});
+  }
+});
+
+test('installer availability is HEAD-only, anonymous and restricted to two fixed paths',async t=>{
+  const seen=[];
+  const upstream=await listen(t,(req,res)=>{
+    seen.push([req.method,req.url,req.headers.authorization,req.headers.cookie]);
+    res.writeHead(req.url.endsWith('sh')?200:503,{'Set-Cookie':'bad=1'}).end();
+  });
+  const base=await listen(t,createSite(upstream));
+  for(const [path,status] of [['install.sh',200],['install.ps1',503],['install.sh?x',404],['other',404]]){
+    const response=await fetch(base+'/cli/'+path,{method:'HEAD',headers:{cookie:'overline-session=private',authorization:'Bearer secret'}});
+    assert.equal(response.status,status);
+    assert.equal(response.headers.get('set-cookie'),null);
+  }
+  assert.equal((await fetch(base+'/cli/install.sh')).status,404);
+  assert.deepEqual(seen,['/cli/install.sh','/cli/install.ps1'].map(url=>['HEAD',url,undefined,undefined]));
+});
+
+test('the CLI guide and Markdown use the dashboard installation and verification examples',async t=>{
+  const {cliCommands}=await import('../src/ui/shared/cli.ts');
+  const base=await listen(t,createSite('http://localhost:1'));
+  for(const path of ['/docs/cli.md','/docs.md','/llms-full.txt']){
+    const doc=await (await fetch(base+path)).text();
+    for(const command of Object.values(cliCommands)) assert.ok(doc.includes(command),path+' lacks '+command);
+    assert.ok(doc.includes('downbad login --write'));
+  }
+});
+
+test('bearer routes drop ambient cookies and preserve the API correlation ID', async t => {
+  const upstream=await listen(t,(req,res)=>{
+    assert.equal(req.headers.cookie,undefined);
+    assert.equal(req.headers.authorization,'Bearer test');
+    res.writeHead(200,{'X-Downbad-Correlation':'sample-id'}).end();
+  });
+  const base=await listen(t,createSite(upstream));
+  for(const path of ['/mcp','/v1/monitors']){
+    const response=await fetch(base+path,{headers:{cookie:'overline-session=private',authorization:'Bearer test'}});
+    assert.equal(response.headers.get('x-downbad-correlation'),'sample-id');
   }
 });

@@ -46,3 +46,6 @@
   .dev-tabs .button { font-size:.75rem; padding:.35rem; }
   .dev-grid { gap:0; }
 }
+
+.dev-grant { display:grid; justify-items:start; gap:.5rem; }
+.dev-grant .dev-scopes { max-width:none; }

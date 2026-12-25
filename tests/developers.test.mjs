@@ -122,3 +122,23 @@ test('a retired dashboard drops late reads, rejects stale writes and isolates th
       status===401 ? /expired, invalid or revoked/ : /required read scope/);
   }
 });
+
+test('browser consent accepts only the expected client, request and selected workspace', async()=>{
+  const {requestID,checkGrant}=await import('../src/ui/workspace/connection.ts');
+  const id='00000000-0000-4000-8000-000000000001';
+  const grant={id,client:'cli',scopes:['monitors:read'],workspace:'alpha',environment:'test',expires:Date.now()+5000,grantMinutes:60};
+  assert.equal(requestID('#developers?request='+id),id);
+  for (const value of ['../api','',id+'&code=xxx',id+'?extra','%2f']) assert.equal(requestID('#developers?request='+value),'invalid');
+  assert.equal(requestID('#monitors?request='+id),'');
+  assert.equal(checkGrant(grant,id,'alpha'),grant);
+  for(const bad of [{workspace:'beta'},{client:'unknown'},{id:'other'},{scopes:[]},{expires:null}])
+    assert.throws(()=>checkGrant({...grant,...bad},id,'alpha'));
+});
+
+test('assistant activity in the demo stays synthetic and non-writable',()=>{
+  const {request}=createDemo();
+  const path='/app/api/developers/activity';
+  assert.equal(request(path).writesEnabled,false);
+  assert.equal(request(path).events[0].outcome,'success');
+  assert.throws(()=>request('/app/api/developers/plans/fake','POST',{}));
+});

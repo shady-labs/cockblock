@@ -1,5 +1,5 @@
 import {announceChange,useAccessChanges} from '../shared/access';
-import {useCallback, useState} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 import {ActionForm, CopyValue, Heading, Loading, Modal, Pill, Table, field, time} from '../shared/components';
 import type {DeveloperKey, DeveloperOverview, IssuedKey} from '../shared/contracts';
 import {Input} from '../shared/controls';
@@ -7,7 +7,12 @@ import {useResource} from '../shared/useResource';
 import {Explorer, Guide, MCP, Snippet} from './DeveloperTools';
 import type {FeatureProps} from './resources';
 
-const sections = ['API keys', 'MCP', 'CLI', 'Skills', 'Monitoring as code', 'API explorer', 'Deployments', 'Audit log'] as const;
+import {AssistantActivity} from './AssistantActivity';
+import {Connections, Consent} from './Connections';
+import {requestID} from './connection';
+import {CLI} from './CLI';
+
+const sections = ['API keys', 'Connections', 'Assistant activity', 'MCP', 'CLI', 'Skills', 'Monitoring as code', 'API explorer', 'Deployments', 'Audit log'] as const;
 type Section = typeof sections[number];
 type Dialog = {kind:'issue'} | {kind:'issued'; token:string} | {kind:'revoke'; key:DeveloperKey} | {kind:'deployment'};
 const resources = ['monitors','incidents','servers','alerts','status','deployments'];
@@ -51,9 +56,23 @@ function Keys({data, revoke, connect}: {data: DeveloperOverview; revoke(key:Deve
   </>;
 }
 
-export default function Developers({api,demo,revision}:FeatureProps) {
-  const [section,setSection] = useState<Section>('API keys');
+export default function Developers({api,demo,revision,workspace}:FeatureProps) {
+  const [request,setRequest] = useState(()=>demo?'':requestID(location.hash));
+  const [section,setSection] = useState<Section>(request?'Connections':'API keys');
+  const [notice,setNotice] = useState('');
   const [dialog,setDialog] = useState<Dialog>();
+  useEffect(()=>{
+    if (demo) return;
+    function onHash(){
+      const next=requestID(location.hash);
+      setNotice('');
+      setRequest(next);
+      setDialog(undefined);
+      if (next) setSection('Connections');
+    }
+    window.addEventListener('hashchange',onHash);
+    return ()=>window.removeEventListener('hashchange',onHash);
+  },[demo]);
   const close = () => setDialog(undefined);
   const load = useCallback((signal:AbortSignal) => api<DeveloperOverview>('/developers','GET',undefined,signal),[api]);
   const {data,error,refresh} = useResource(load,revision,30000,true);
@@ -66,6 +85,17 @@ export default function Developers({api,demo,revision}:FeatureProps) {
   useAccessChanges('keys', !demo, resetKeys);
   // Invalidate the explorer when polling picks up a revocation from another device.
   const access = keyRevision + ':' + (data?.keys.filter(k => !k.revoked && k.expires > Date.now()).map(k => k.id).sort().join(',') ?? '');
+  if (request) return <>
+    <Heading title="Review access" description="Only connect tools you started."/>
+      <Consent key={request} api={api} workspace={workspace} id={request} complete={message=>{
+        if (requestID(location.hash)!==request) return;
+        history.replaceState(null,'','#developers');
+        setRequest('');
+        setNotice(message);
+        refresh();
+      }}/>
+    <a href="#developers">Leave without approving</a>
+  </>;
   return <>
     <Heading title="Developers" description="Connect your tools and control workspace access.">
       <button className="button primary" onClick={() => setDialog({kind:'issue'})}>Create API key</button>
@@ -77,7 +107,13 @@ export default function Developers({api,demo,revision}:FeatureProps) {
     </div>
     {keyRevision > 0 && <p role="status">Developer access changed. Check active keys before retrying.</p>}
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
-    {!data && !error && ['API keys','Deployments','Audit log'].includes(section) && <Loading inline label="Loading developer tools…"/>}
+    {!data && !error && ['API keys','Connections','Deployments','Audit log'].includes(section) && <Loading inline label="Loading developer tools…"/>}
+    {section==='Connections' && <>
+      {notice && <p role="status">{notice}</p>}
+      <button className="button compact secondary" onClick={refresh}>Refresh clients</button>
+      {data && <Connections keys={data.keys} revoke={key=>setDialog({kind:'revoke',key})}/>}
+    </>}
+    {section==='Assistant activity' && <AssistantActivity api={api} workspace={workspace} revision={revision}/>}
     {data && section==='API keys' && <Keys data={data} revoke={key => setDialog({kind:'revoke',key})} connect={() => setSection('MCP')}/>}
     {data && section==='Audit log' && <>
       <div className="actions"><span className="hint">Most recent 100 events</span>
@@ -95,7 +131,8 @@ export default function Developers({api,demo,revision}:FeatureProps) {
     </>}
     {section==='MCP' && <MCP key={access} api={api} demo={demo}/>}
     {section==='API explorer' && <Explorer key={access} api={api} demo={demo}/>}
-    {(section==='CLI' || section==='Skills' || section==='Monitoring as code') && <Guide section={section}/>}
+    {section==='CLI' && <CLI demo={demo}/>}
+    {(section==='Skills' || section==='Monitoring as code') && <Guide section={section}/>}
     {dialog?.kind==='issue' && <Modal close={close} title="Create API key">
       <ActionForm close={close} label="Create key" submit={async form => {
         const scopes = form.getAll('scopes');

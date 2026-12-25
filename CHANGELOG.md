@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add workspace consent, connected clients and revocation for separate CLI and MCP sessions. Review assistant activity and individual proposals in Developers.
+- Check signed CLI availability, provide OS-specific commands and keep the HTML and Markdown setup guides aligned. Forward workspace assertions and correlation IDs for bearer clients without session cookies.
+
 - Clear dashboard access and pending controls on workspace changes, revoked sessions and admin exit. Refresh developer tests when keys change across tabs.
 
 - Summarize sprint progress by epic and expand individual tasks on request or when they need attention.
