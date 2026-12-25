@@ -1,4 +1,4 @@
-import {createHash} from 'node:crypto';
+import release from '../src/ui/shared/agent-release.json' with {type:'json'};
 import {machinePrompt} from '../src/ui/shared/machine.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,15 +25,16 @@ test('agent index points to live guides derived from documentation', async t => 
   const start = await get('/get-started.md');
   assert.ok(full.includes(start));
   const machine = start.split('## Monitor this machine')[1].split('## Monitor a project')[0];
-  for (const path of ['/enroll.sh','/enroll.ps1']) {
-    const script = await get(path);
-    assert.ok(machine.includes(createHash('sha256').update(script).digest('hex')));
-    assert.match(script,/agent-v1/);
-    assert.match(script,/reported/);
+  assert.doesNotMatch(machine,/enroll[.](ps1|sh)|-ExecutionPolicy/i);
+  assert.match(machine,/EXE directly as Administrator/);
+  assert.match(machine,/single argument enroll/);
+  for(const os of ['windows','linux','darwin']) for(const arch of ['amd64','arm64']){
+    const name='downbad-agent-'+os+'-'+arch+(os==='windows'?'.exe':'');
+    assert.ok(machine.includes(release.base+'/'+name+') SHA-256 '+release.hashes[os][arch]));
   }
   assert.match(machine,/Windows/);
   assert.match(machine,/macOS/);
-  assert.match(machine,/Linux with local Docker/);
+  assert.match(machine,/Linux needs local Docker/);
   assert.match(machine,/first report/);
   assert.doesNotMatch(machine,/downbad (login|apply)/);
   assert.ok(machinePrompt.length < 85);

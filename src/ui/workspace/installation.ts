@@ -1,3 +1,5 @@
+import releaseInfo from '../shared/agent-release.json' with {type:'json'};
+
 export function installOptions(data: FormData) {
   const lines = String(data.get('checks') ?? '').trim().split(/\n/).map(l => l.trim()).filter(Boolean);
   if (lines.length > 8) throw new Error('Use up to eight checks.');
@@ -21,8 +23,8 @@ export function installOptions(data: FormData) {
 
 export const systems = {
   linux: { label: 'Linux', shell: 'Linux shell', hint: 'Requires curl and Docker. Container monitoring also needs cron.' },
-  windows: { label: 'Windows', shell: 'PowerShell as Administrator', hint: 'Use PowerShell 5.1 or later on Windows x64 or ARM64. down bad Agent starts at boot and keeps reporting after sign-out. The download is checksum-verified and unsigned.' },
-  darwin: { label: 'macOS', shell: 'Terminal', hint: 'Use Terminal as your regular user on Apple silicon or Intel. The agent starts at sign-in. The download is checksum-verified and unsigned.' },
+  windows: { label: 'Windows', shell: 'PowerShell as Administrator', hint: 'Use PowerShell 5.1 or later on Windows x64 or ARM64. down bad Agent starts at boot and keeps reporting after sign-out. The checksum is verified. The EXE has no Microsoft Authenticode signature.' },
+  darwin: { label: 'macOS', shell: 'Terminal', hint: 'Use Terminal as your regular user on Apple silicon or Intel. The agent starts at sign-in. The checksum is verified. The binary is not notarized by Apple.' },
 };
 export type System = keyof typeof systems;
 
@@ -31,13 +33,6 @@ export function suggestedSystem(platform: string): System {
 }
 
 // Pin the SHA-256 digest separately from the GitHub release download.
-const releases = 'https://github.com/shady-labs/cockblock-api/releases/download/';
-const versions = { windows: 'agent-v1.1.0', darwin: 'agent-v1.0.0' };
-const hashes = {
-  windows: { amd64: 'dc24bce992c90e6c6a0e72b61ec369448d1ebc0694ae99baf1c73f5aef766470', arm64: 'b4378c68e4e549d28b1b0c276fb43dc977f425218844d93eabacae251cb89ce3' },
-  darwin: { amd64: '3dd96f02dff81d382f30ad92fea1b79bd299b219fd7a71ee243c1c86b78aea31', arm64: '8f65a9392b745fc5043f834564e74146730245e979e8bab298df0338cf5e0e67' },
-};
-
 export function installCommand(system: System, origin: string, code: string | undefined, options: ReturnType<typeof installOptions>) {
   if (!code || !/^ovi_[\w-]{43}$/.test(code)) throw new Error('Missing install code. Request a fresh command.');
   const url = new URL(origin);
@@ -51,8 +46,8 @@ export function installCommand(system: System, origin: string, code: string | un
     return `curl -qfsS '${origin}/install.sh' | OVERLINE_URL='${origin}' OVERLINE_CODE='${code}'${docker}${checks} sh`;
   }
   const input = btoa(JSON.stringify({ origin, code, ...options, docker: system !== 'windows' && options.docker }));
-  const release = `${releases}${versions[system]}/downbad-agent-`;
-  const sha = hashes[system];
+  const release = `${releaseInfo.base}/downbad-agent-`;
+  const sha = releaseInfo.hashes[system];
   if (system === 'windows') {
     return [
       "& { $ErrorActionPreference='Stop';",

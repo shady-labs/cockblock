@@ -1,5 +1,4 @@
 import { guides } from './lib/guides.mjs';
-import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import express from 'express';
 import { fileURLToPath } from 'node:url';
@@ -13,8 +12,7 @@ const machineInstallers = [
 ];
 const home = homeHtml();
 const docs = helpHtml('docs');
-const machineGuides = guides(docs, Object.fromEntries(machineInstallers.map(([path, content]) =>
-  [path,createHash('sha256').update(content).digest('hex')])));
+const machineGuides = guides(docs);
 const changelog = helpHtml('changelog');
 const demo = appHtml('demo');
 const admin = appHtml('admin');

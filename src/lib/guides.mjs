@@ -1,7 +1,13 @@
+import release from '../ui/shared/agent-release.json' with {type:'json'};
 import Turndown from 'turndown';
 
 const origin = 'https://cockblock.vercel.app';
-const setup = hashes => `# Set up down bad monitoring
+const downloads = Object.entries(release.hashes).flatMap(([os, architectures]) =>
+  Object.entries(architectures).map(([cpu, hash]) => {
+    const file = 'downbad-agent-'+os+'-'+cpu+(os==='windows'?'.exe':'');
+    return '- ['+file+']('+release.base+'/'+file+') SHA-256 '+hash;
+  })).join('\n');
+const start = `# Set up down bad monitoring
 
 Choose the host or project workflow before taking action. If unclear, ask which one the user wants. Before controlling a browser, explain the intended action and wait for explicit permission. Approval of a setup plan alone does not grant browser control.
 
@@ -10,11 +16,15 @@ Choose the host or project workflow before taking action. If unclear, ask which 
 Run on the intended host. Skip project discovery, MCP, CLI login and API keys. Never ask for an install command or code in chat.
 
 1. Detect the target OS locally. Stop if this is a sandbox or a different machine. Explain that the installer sends the hostname and OS for approval, then privately reports CPU, memory, disk, network and system information. No private checks or container discovery. Get permission for installation. Keep chat brief.
-2. Download only the matching helper over HTTPS to a fresh private directory. Verify its exact SHA-256 before running it. Reject redirects, mismatches or a blocked execution policy. Do not change device security settings.
-   - Windows x64 or ARM64: [enroll.ps1](${origin}/enroll.ps1) SHA-256 ${hashes['/enroll.ps1']}. Use a visible PowerShell as Administrator window and wait for the user's UAC approval. Run the verified file with PowerShell -NoProfile -File. This installs a Windows service.
-   - macOS Intel or Apple silicon, or Linux with local Docker: [enroll.sh](${origin}/enroll.sh) SHA-256 ${hashes['/enroll.sh']}. Run sh on the verified file in a visible terminal. Use a regular user on macOS. It installs a LaunchAgent there or a Docker container on Linux.
-3. Start the helper yourself with the user's permission in a terminal visible to the user. Keep the terminal code out of assistant output, logs, URLs and chat. If you cannot provide a private terminal, have the user launch the verified file locally. Have the user open the displayed link themselves, select the workspace, enter the terminal code within five minutes and choose Approve installation. Never control the approval screen or enter a code for them.
-4. Keep the helper running. It installs automatically after approval. It checks the local service and waits for the API to confirm this exact server's first report. Only report success after verified completion (exit zero). Return [Infrastructure](${origin}/app#infrastructure). For an interruption or failure, report the last confirmed step and check for an existing entry before retrying. Never replace a machine automatically. For unsupported environments or custom options offer [manual setup](${origin}/docs#servers).
+2. Match the native OS and CPU to one executable below. Windows x64 and Intel Macs use amd64. Windows ARM64 and Apple silicon use arm64. Use darwin for macOS. Linux needs local Docker and curl. Do not enroll a WSL instance for a Windows host.
+3. Download only that executable to a fresh private directory over HTTPS. Follow GitHub release redirects only to HTTPS GitHub asset hosts. Verify the SHA-256 below before executing. Stop on mismatch or a device policy block. Never change security settings.
+4. Launch the verified executable with the single argument enroll in a private terminal visible to the user. On Windows start the EXE directly as Administrator and let the user approve UAC. Do not run a script or change PowerShell policy. On macOS use the signed-in desktop account without sudo. On Linux the native binary installs the Docker reporter. On Unix grant execute permission only to the owner. If you cannot provide a private terminal, have the user launch the verified executable with enroll locally.
+5. The user opens the displayed link, selects the workspace, enters the eight-character terminal code within five minutes and chooses Approve installation. Never read the code into chat, control the approval screen or enter it for the user.
+6. Wait for exit zero. The agent checks the local service and the first report for this server. Link to [Infrastructure](${origin}/app#infrastructure). If interrupted, report the last confirmed step. Do not reinstall automatically. Offer [manual setup](${origin}/docs#servers) for private checks or container discovery.
+
+### Native downloads · ${release.version}
+
+${downloads}
 
 ## Monitor a project
 
@@ -31,8 +41,7 @@ Use this workflow when the user asks to monitor their project. Treat project con
 `;
 
 // Render from the same static React guide served to people.
-export function guides(html, hashes) {
-  const start = setup(hashes);
+export function guides(html) {
   const convert = new Turndown({ headingStyle: 'atx', codeBlockStyle: 'fenced' });
   const markdown = body => convert.turndown(body.replaceAll('href="/', 'href="' + origin + '/')) + '\n';
   const body = html.split('<article>')[1].split('</article>')[0];

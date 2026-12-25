@@ -21,8 +21,8 @@ case "$(uname -s)" in
     job="gui/$(id -u)/dev.shadylabs.downbad"
     if launchctl print "$job" >/dev/null 2>&1 || [ -e "$HOME/Library/LaunchAgents/dev.shadylabs.downbad.plist" ]; then stop 'Agent already exists. Check Infrastructure.'; fi
     case "$(uname -m)" in
-      arm64) arch=arm64; digest=8f65a9392b745fc5043f834564e74146730245e979e8bab298df0338cf5e0e67 ;;
-      x86_64) arch=amd64; digest=3dd96f02dff81d382f30ad92fea1b79bd299b219fd7a71ee243c1c86b78aea31 ;;
+      arm64) arch=arm64; digest=2e88c456d56a3e9deb2577c2f664c49a70101c14fa3d5a04265eb3b03065d149 ;;
+      x86_64) arch=amd64; digest=b3f55fd37b127fad8daf367849a2af27ba3921477ae0acea0bd8e5b07ce65d99 ;;
       *) stop 'Unsupported Mac architecture.';;
     esac
     ;;
@@ -37,7 +37,7 @@ if [ "$platform" = linux ]; then
   curl -qfsS --max-time 60 "$origin/install.sh" -o "$dir/install"
   echo "47080dd9f1cfd1b97fee72dd97ea036149fdd96ff4c5de7e2b1025ada0c92264  $dir/install" | sha256sum -c - >/dev/null
 else
-  curl -qfsSL --proto '=https' --proto-redir '=https' --max-time 120 "https://github.com/shady-labs/cockblock-api/releases/download/agent-v1.0.0/downbad-agent-darwin-$arch" -o "$dir/install"
+  curl -qfsSL --proto '=https' --proto-redir '=https' --max-time 120 "https://github.com/shady-labs/downbad-agent/releases/download/v1.2.0/downbad-agent-darwin-$arch" -o "$dir/install"
   echo "$digest  $dir/install" | shasum -a 256 -c - >/dev/null
   chmod 700 "$dir/install"
 fi

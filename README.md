@@ -52,9 +52,15 @@ Give your assistant on the target computer one prompt.
 
 > Monitor this machine using https://cockblock.vercel.app/get-started.md
 
-The prompt stays readable while the buttons load. Use a visible terminal. Windows needs Administrator PowerShell, macOS uses the signed-in user and Linux needs local Docker. The assistant should confirm the intended host and get permission before starting the verified helper. If it has no private terminal, launch the verified helper yourself.
+The prompt stays readable while the buttons load. Use a visible terminal. The assistant should confirm the intended host, match OS and CPU to one of the six [agent downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.2.0), check its SHA-256 against the published guide and get permission before running the executable with the single argument `enroll`. If the assistant has no private terminal, launch the verified executable yourself.
 
-Open the displayed link, sign in, select the correct workspace, check the machine name, enter the eight-character terminal code within five minutes and choose **Approve installation**. Keep the code out of chat. No MCP, developer key or CLI login is needed. The helper installs the existing agent and checks both its local status and the first report in [Infrastructure](https://cockblock.vercel.app/app#infrastructure). A pending result needs investigation before retrying. Use manual Add server for custom checks or container discovery.
+- Windows runs the EXE directly as Administrator. No PowerShell script or execution policy change is needed.
+- macOS runs the executable as the signed-in desktop user and registers a LaunchAgent.
+- Linux uses the native executable to enroll and the embedded installer to start the Docker reporter. Install curl and local Docker first.
+
+The project signs the checksum manifest. The executables do not carry Microsoft or Apple certificates. Respect local application policies.
+
+Open the displayed link, sign in, select the correct workspace, check the machine name, enter the eight-character terminal code within five minutes and choose **Approve installation**. Keep the code out of chat. No MCP, developer key or CLI login is needed. The native client installs the agent and checks both its local status and the first report in [Infrastructure](https://cockblock.vercel.app/app#infrastructure). A pending result needs investigation before retrying. Use manual Add server for custom checks or container discovery.
 
 [Light preview](docs/developers/machine-light.png) · [Graphite preview](docs/developers/machine-graphite.png)
 

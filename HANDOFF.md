@@ -1,12 +1,14 @@
 # down bad web handoff
 
-## Browser-approved machine enrollment
+## Native browser enrollment · agent v1.2.0
 
-Requires [API #95](https://github.com/shady-labs/downbad-infra/pull/95) and migration 013 before web promotion. The landing page and Developers share the short prompt in src/ui/shared/machine.ts. The guide in src/lib/guides.mjs points at fixed-origin helpers under src/enroll. Serve the exact bytes used for the helper digests. Keep the Linux installer digest and both native release pins aligned with the reviewed installers. Never send secrets to the assistant. Host selection happens on the target computer, independent of the browser OS.
+[Agent #23](https://github.com/shady-labs/downbad-agent/pull/23) uses the existing machine grant and migration 013. The shared prompt points to get-started.md. The guide and manual desktop installation commands use src/ui/shared/agent-release.json. Update only after verifying the release tag, signed SHA256SUMS and all assets. Verify the manifest against the separately distributed public key in tests/machine.test.mjs. Keep project setup separate. Only the user sees the terminal code and chooses the workspace.
 
-One five-minute browser decision authorizes a single install. Check that the local service runs and the API reports a sample for that server. Never retry enrollment blindly after a timeout. Keep manual onboarding available. Roll back the interface before the API. No new agent release.
+Preserve the old helper URLs for compatibility. New onboarding launches the executable directly with enroll. Never advise weakening execution policy. The Linux binary carries its Docker installer. The API still serves the compatible v1.1.1 manual Linux installer. Its Go 1.25 module cannot import the agent's Go 1.26 module without a separate toolchain upgrade. Leave existing hosts alone. Revert web pins and guide together if needed.
 
-Keep the server-rendered setup buttons disabled until React attaches the event handlers. Check Copy prompt on a cold load. Node 24 build and 45 tests passed. Virtual passkey tests used a disposable API and database for all three platforms, including first report verification without developer grants. Shell tests simulate local installers. Windows CI exercises denial, checksum rejection and a simulated service reporting in Windows PowerShell. The fixture shares state across script scopes and bounds its polling loop. Real customer installs remain separate, including the Windows retest for interface #63.
+Verified v1.2.0 at 7d2a740 against its tag, nine assets, Ed25519 signature, all digests and fresh Go module downloads. Windows under Restricted policy, macOS Intel and Linux passed hosted installation and reporting. The released Apple silicon binary reported to an isolated receiver. The web build, 46 tests and browser checks in both themes at 320 and 1280 px passed.
+
+Check both live origins, the six native links, CLI-free machine approval, duplicate rejection and first report. The disposable browser test used the native Go exchange with synthetic host metrics. Hosted runners exercise real installs with a local receiver. User-specific UAC, Gatekeeper and organization policies remain device-specific.
 
 ## Collapsed sidebar
 
