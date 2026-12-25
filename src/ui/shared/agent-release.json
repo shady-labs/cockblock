@@ -1,0 +1,18 @@
+{
+  "version": "v1.2.0",
+  "base": "https://github.com/shady-labs/downbad-agent/releases/download/v1.2.0",
+  "hashes": {
+    "windows": {
+      "amd64": "896e2bd85ccf640719ef280d0e2ce7e701e05706a48d0bb247d9183ba9259580",
+      "arm64": "76a3be319d3fc68a9b3223c64dd9018dfe3bd7a64cd617095f43d8cce33a7c25"
+    },
+    "linux": {
+      "amd64": "4e919ede8cd917f25bcdf335812d996006bf52abc74c3e93c591029cb424b116",
+      "arm64": "2347973ee249b6e0062e6abb3a3a7051b267502b84207c3a767d4ea1d686c5cd"
+    },
+    "darwin": {
+      "amd64": "b3f55fd37b127fad8daf367849a2af27ba3921477ae0acea0bd8e5b07ce65d99",
+      "arm64": "2e88c456d56a3e9deb2577c2f664c49a70101c14fa3d5a04265eb3b03065d149"
+    }
+  }
+}

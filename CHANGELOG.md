@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use agent v1.2.0 for native browser enrollment on Windows, macOS and Linux. Windows no longer needs a downloaded PowerShell script. Linux retains Docker.
+
 - Enable the setup buttons once they can respond to the first click.
 
 - Connect a Windows, macOS or Linux machine from a short prompt. Approve once in your browser and let the helper install and confirm the first report without MCP.

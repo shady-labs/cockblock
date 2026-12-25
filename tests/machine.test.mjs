@@ -19,7 +19,7 @@ test('automatic enrollment uses the same desktop pins as manual installation',()
   for(const os of ['windows','darwin']){
     const cmd=installCommand(os,'https://example.org','ovi_'+'a'.repeat(43),{checks:'',docker:false});
     const script=readFileSync('src/enroll/machine.'+(os==='windows'?'ps1':'sh'),'utf8');
-    for(const value of cmd.match(/agent-v[0-9.]+|[a-f0-9]{64}/g)) assert.ok(script.includes(value));
+    for(const value of cmd.match(/v[0-9]+[.][0-9]+[.][0-9]+|[a-f0-9]{64}/g)) assert.ok(script.includes(value));
   }
 });
 
@@ -50,5 +50,22 @@ test('shell installer checks approval, checksum, service and first report', {ski
     assert.equal(result.stdout.includes('First report confirmed'),MODE==='approve');
     assert.doesNotMatch(result.stdout+result.stderr,/ovi_|a{43}/);
     rmSync(join(dir,'installed'),{force:true});
+  }
+});
+
+import {createPublicKey,verify} from 'node:crypto';
+import release from '../src/ui/shared/agent-release.json' with {type:'json'};
+
+test('all native download pins match the independently trusted release signature',()=>{
+  const raw=Buffer.from('NGtk7y4nPrziWr48Qk5ur/PPiY+gLv2p1xixeSMsLLs=','base64');
+  const key=createPublicKey({format:'jwk',key:{kty:'OKP',crv:'Ed25519',x:raw.toString('base64url')}});
+  const sums=readFileSync('tests/releases/SHA256SUMS','utf8');
+  const signature=Buffer.from(readFileSync('tests/releases/SHA256SUMS.sig','utf8').trim(),'base64');
+  assert.ok(verify(null,Buffer.from('downbad-agent\n'+release.version+'\n'+sums),key,signature));
+  assert.equal(release.base,'https://github.com/shady-labs/downbad-agent/releases/download/'+release.version);
+  const pins=sums.trim().split('\n');
+  for(const platform of ['windows','darwin','linux']) for(const cpu of ['amd64','arm64']){
+    const name='downbad-agent-'+platform+'-'+cpu+(platform==='windows'?'.exe':'');
+    assert.ok(pins.includes(release.hashes[platform][cpu]+'  '+name));
   }
 });
