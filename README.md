@@ -1,5 +1,9 @@
 # down bad web
 
+## Continuous integration
+
+[GitHub Actions](.github/workflows/ci.yml) runs on pull requests to master, pushes to master and manual runs. Node 24 installs the lockfile with lifecycle scripts disabled, typechecks the UI, runs the Node tests and builds the production assets. Vercel handles previews and production independently.
+
 Browse the [proposed roadmap](IDEAS.md#proposed-roadmap) and [questions for the team](IDEAS.md#questions-for-the-team). To suggest a change, describe the customer problem, a trade-off and how we could test the idea.
 
 ## Sprint 4 · Developers

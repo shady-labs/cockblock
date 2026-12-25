@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore GitHub Actions checks on pull requests and master.
+
 - Publish the [proposed roadmap](IDEAS.md#proposed-roadmap) for Sprints 4.4–9.5 with release checks and [team discussion questions](IDEAS.md#questions-for-the-team).
 
 - Add Developers, CLI and MCP setup, Markdown guides, agent prompt examples, redacted diagnostics and deployment markers with before/after latency.
