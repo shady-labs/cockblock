@@ -23,6 +23,13 @@ test('agent index points to live guides derived from documentation', async t => 
   const index = await get('/llms.txt');
   const full = await get('/llms-full.txt');
   const start = await get('/get-started.md');
+  const checkConsent = text => {
+    for (const phrase of ['native question tool','Approve and Decline','Only if no interactive tool','ask in chat','decline, dismissal, timeout','Never retry','user-only browser approval','authorized reads','alert delivery','public status']) {
+      assert.ok(text.includes(phrase),phrase);
+    }
+  };
+  for (const text of [index,full,start,await get('/docs.md')]) checkConsent(text);
+  assert.equal(full.split('native question tool when available').length,2);
   assert.ok(full.includes(start));
   const machine = start.split('## Monitor this machine')[1].split('## Monitor a project')[0];
   assert.doesNotMatch(machine,/enroll[.](ps1|sh)|-ExecutionPolicy/i);
@@ -32,6 +39,8 @@ test('agent index points to live guides derived from documentation', async t => 
     const name='downbad-agent-'+os+'-'+arch+(os==='windows'?'.exe':'');
     assert.ok(machine.includes(release.base+'/'+name+') SHA-256 '+release.hashes[os][arch]));
   }
+  assert.match(machine,/Before downloading.*Approve installation and Decline/);
+  assert.match(machine,/Never read the code into chat/);
   assert.match(machine,/Windows/);
   assert.match(machine,/macOS/);
   assert.match(machine,/Linux needs local Docker/);
@@ -44,7 +53,10 @@ test('agent index points to live guides derived from documentation', async t => 
     assert.ok(index.includes(path));
     const guide = await get(path);
     assert.ok(guide.startsWith('## '));
-    assert.ok(full.includes(guide.trim()));
+    checkConsent(guide);
+    const [, heading, policy, body] = guide.match(/^(## [^\n]+)\n\n([\s\S]+?)\n\n(Apply this to [^\n]+)\n\n/) ?? [];
+    assert.ok(heading && policy && body);
+    assert.ok(full.includes(guide.replace(policy+'\n\n'+body+'\n\n','').trim()));
   }
   assert.match(full,/bearer_token_env_var/);
   assert.doesNotMatch(full,/MCP support is planned|no hosted MCP|dbk_[\w-]{43}/);
