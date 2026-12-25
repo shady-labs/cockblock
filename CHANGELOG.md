@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Plan Sprint 4.7 around customer data, monitoring accuracy, agent recovery and onboarding. Link the four delivery epics and their shared board.
+
 - Use signed v1.3.0 agent downloads for browser verification. Keep SSH and Windows fallback codes private.
 
 - Add /connect for machine approval and progress. AI & Integrations keeps optional MCP access separate.

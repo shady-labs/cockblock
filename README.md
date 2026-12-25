@@ -1,5 +1,7 @@
 # down bad web
 
+**Next sprint** · [Product quality and reliability](IDEAS.md#sprint-47--product-quality-and-reliability) · [Sprint 4.7 board](https://github.com/orgs/shady-labs/projects/1/views/9). Start with the four epics and expand their sub-issues for acceptance tests and dependencies.
+
 ## Sprint 4.6 · Connect a machine
 
 The installer opens `/connect#request=…`. Check the hostname and workspace before choosing **Connect machine**. Compatible desktops verify through a temporary loopback listener. Allow local network access only for setup you started. Use a private code on SSH, another device or when the browser blocks verification. Do not share the link, code or proof.

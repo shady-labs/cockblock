@@ -1,5 +1,13 @@
 # down bad web handoff
 
+## Sprint 4.7 · Planning
+
+Use the [sprint board](https://github.com/orgs/shady-labs/projects/1/views/9) and the four linked epics in IDEAS.md. This change schedules work only. Start with server removal and monitor history. Agree on observation and enrollment contracts before integrating dependent clients. Use synthetic identities, delayed samples, disposable receivers and clean hosts. Keep the previous agent release supported. No release was requested for this planning change.
+
+Agent #27 stays open at P3 under Next agent release. It also appears in Sprint 4.7 under agent reliability. The controlled Windows retry succeeded and the original cause remains unknown. Keep the broader agent diagnostics backlog separate.
+
+Sprint 4.8 remains conditional on measured bottlenecks. Keep Security Pulse in Sprint 5. No new due dates or individual assignments were set.
+
 ## Agent v1.3.0 rollout
 
 API #97 and web #70 precede agent #25 and the canonical origin fix #26. The deployed /connect page passed a Chrome rehearsal with a synthetic passkey session and the isolated Go API. Open overline-pilot.vercel.app directly for passkey and browser verification. The guide, compatibility scripts and dashboard downloads now use the signed manifest for all six targets. Preserve v1.2.1 code entry on old links. The API’s embedded Linux manual installer remains independently pinned. To revert the download change, restore the prior web pins and guide together. Keep /connect and migration 014 for existing downloads.
