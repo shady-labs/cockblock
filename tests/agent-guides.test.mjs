@@ -41,6 +41,7 @@ test('agent index points to live guides derived from documentation', async t => 
   }
   assert.match(machine,/Before downloading.*Approve installation and Decline/);
   assert.match(machine,/Never read the code into chat/);
+  for(const text of ['default browser once','headless host','Never redirect input or output','before pressing Enter','visible new console','Only the user selects']) assert.ok(machine.includes(text),text);
   assert.match(machine,/Windows/);
   assert.match(machine,/macOS/);
   assert.match(machine,/Linux needs local Docker/);

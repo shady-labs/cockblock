@@ -30,11 +30,11 @@ test('desktop commands pin both architectures and encode checks as data', () => 
     assert.deepEqual(JSON.parse(atob(data)), {origin,code,...options,docker: platform === 'darwin'});
     if (platform === 'windows') {
       assert.match(cmd,/WindowsBuiltInRole\]::Administrator/);
-      assert.match(cmd,/v1\.2\.0\/downbad-agent-windows-/);
+      assert.match(cmd,/v1\.2\.1\/downbad-agent-windows-/);
       assert.match(cmd,/Get-FileHash.*\| & \$f install/);
       assert.doesNotMatch(cmd,/OVERLINE_URL=|\bsh\b/);
     } else {
-      assert.match(cmd,/v1\.2\.0\/downbad-agent-darwin-/);
+      assert.match(cmd,/v1\.2\.1\/downbad-agent-darwin-/);
       assert.match(cmd,/shasum .*\.\/agent install/);
     }
   }

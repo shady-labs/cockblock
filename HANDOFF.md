@@ -1,5 +1,11 @@
 # down bad web handoff
 
+## Browser enrollment · v1.2.1
+
+[Agent #24](https://github.com/shady-labs/downbad-agent/pull/24) shipped at 8fd2cfa. PR and master each confirmed a default browser request and a real first report on clean Windows, Intel Mac and Linux runners using loopback approval. Verified all nine assets and clean module download. Web build, 46 tests and both themes at 320 and 1280 px passed. Physical UAC and customer device policy still depend on the host.
+
+Agent v1.2.1 replaces the v1.2.0 download pins after signature and artifact verification. Keep the terminal visible and the code out of logs. The assistant must never control the approval page. Use the fallback link on headless hosts. The older manual Linux Docker endpoint remains unchanged. Revert instructions, pins and manifest fixtures together for rollback.
+
 ## Assistant approvals
 
 Local typecheck, build, 46 tests and Chrome keyboard checks passed in both themes at 320 and 1280 px. Keep consent in src/lib/guides.mjs across the onboarding guide, index, full guide and standalone sections. Read-only diagnostics never authorize changes. Check the machine prompt before downloads and review visibility and notification changes separately. Roll back by reverting this guide change. No permissions changed. Verify native choices and chat fallback separately in the target client. Automated tests check the instructions, not the rendering in third-party clients.
