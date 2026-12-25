@@ -1,4 +1,6 @@
-import {useCallback, useRef, useState} from 'react';
+import {announceChange} from '../shared/access';
+import {approvalsHash, useActivity, usePending, type Feed} from './ActivityFeed';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {Loading, Modal, Pill, Table, time} from '../shared/components';
 import type {AssistantActivity as History, AssistantPlan} from '../shared/contracts';
 import {HttpError, type Request} from '../shared/http';
@@ -7,10 +9,32 @@ import {validID} from './connection';
 
 type Props={api:Request;workspace:string;revision:number};
 
-function ActivityPage({api,workspace,revision,cursor,move}:Props & {cursor:string;move(cursor:string):void}) {
-  const load = useCallback((signal:AbortSignal)=>api<History>('/developers/activity'+
-    (cursor?'?cursor='+encodeURIComponent(cursor):''),'GET',undefined,signal),[api,cursor]);
-  const {data,error,refresh,updatedAt}=useResource(load,revision,30000,true);
+type PageProps = Props & {cursor:string;move(cursor:string):void};
+
+function OlderPage(props:PageProps) {
+  const {api,cursor,revision}=props;
+  const load = useCallback((signal:AbortSignal)=>api<History>('/developers/activity?cursor='+
+    encodeURIComponent(cursor),'GET',undefined,signal),[api,cursor]);
+  const feed=useResource(load,revision,30000,true);
+  return <ActivityPage {...props} feed={feed}/>;
+}
+
+function ActivityPage({api,workspace,cursor,move,feed}:PageProps & {feed:Feed}) {
+  const latest=useActivity();
+  const {data,error,updatedAt}=feed;
+  const proposals=usePending(feed);
+  const list=useRef<HTMLDivElement>(null);
+  const focusReview=useRef(location.hash===approvalsHash && !cursor);
+  useEffect(() => {
+    if (!data || !focusReview.current) return;
+    focusReview.current=false;
+    list.current?.focus();
+    list.current?.scrollIntoView({block:'nearest'});
+  }, [data]);
+  function refresh() {
+    feed.refresh();
+    if (cursor) latest.refresh();
+  }
   const [plan,setPlan]=useState<AssistantPlan>();
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState('');
@@ -37,6 +61,7 @@ function ActivityPage({api,workspace,revision,cursor,move}:Props & {cursor:strin
         : 'Could not confirm the result. Check the activity log before retrying.');
     } finally {
       pending.current=false;
+      announceChange('proposals');
       setLocked(updatedAt);
       setBusy(false);
       setPlan(undefined);
@@ -55,8 +80,9 @@ function ActivityPage({api,workspace,revision,cursor,move}:Props & {cursor:strin
       <button className="button compact secondary" onClick={refresh}>Refresh</button>
     </div>
     {notice && <p role="status">{notice}</p>}
-    {plans.some(p=>p.state==='pending') && <Table title="Pending proposals" columns={['Action','Resource','Expires','Decision']}
-      rows={plans.filter(p=>p.state==='pending').map(p=>({id:p.id,cells:[p.action,p.target,time(p.expires),review(p)]}))}/>}
+    {proposals.length>0 && <div id="pending-approvals" ref={list} tabIndex={-1}>
+      <Table title="Pending proposals" columns={['Action','Resource','Expires','Decision']}
+      rows={proposals.map(p=>({id:p.id,cells:[p.action,p.target,time(p.expires),review(p)]}))}/></div>}
     <Table title="Assistant activity" columns={['Time','Client','Tool','Decision','Outcome','Change']}
       rows={(data.events??[]).map(item=>{
         const linked=plans.find(p=>p.id===item.planId);
@@ -89,5 +115,8 @@ function ActivityPage({api,workspace,revision,cursor,move}:Props & {cursor:strin
 
 export function AssistantActivity(props:Props) {
   const [cursor,move]=useState('');
-  return <ActivityPage key={cursor} {...props} cursor={cursor} move={move}/>;
+  const latest=useActivity();
+  useEffect(() => { latest.refresh(); }, [latest.refresh]);
+  return cursor ? <OlderPage key={cursor} {...props} cursor={cursor} move={move}/> :
+    <ActivityPage {...props} cursor="" move={move} feed={latest}/>;
 }

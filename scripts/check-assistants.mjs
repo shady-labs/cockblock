@@ -16,6 +16,7 @@ const code='1234ABCD';
 const plan={id,digest:'reviewed',state:'pending',action:'status.theme',target:'status-page',
   before:'light',after:'graphite',visibility:'Public page appearance only',expires:Date.now()+300000};
 const alpha={name:'Alpha',slug:'alpha'},beta={name:'Beta',slug:'beta'};
+let extra=[], unavailable=false;
 let workspace,expired,decision,revoked,state,posts,enabled,stale,available;
 const upstream=await listen(async(req,res)=>{
   const path=req.url.split('?')[0];
@@ -43,7 +44,8 @@ const upstream=await listen(async(req,res)=>{
     decision=body.decision;
     return json({state:decision});
   }
-  if(path==='/app/api/developers/activity') return json({writesEnabled:enabled,plans:[{...plan,state}],
+  if(path==='/app/api/developers/activity' && unavailable) return json({},503);
+  if(path==='/app/api/developers/activity') return json({writesEnabled:enabled,plans:workspace===alpha?[]:[{...plan,state},...extra],
     events:['success','denied','failed'].map((outcome,i)=>({id:String(i),tool:'propose_change',client:'mcp',actor:'Test',
       outcome,decision:i===1?'deny':'allow',created:Date.now(),planId:i===0?id:null,arguments:'private-test-marker'}))});
   if(path==='/app/api/developers/plans/'+id && req.method==='POST'){
@@ -78,10 +80,13 @@ try{
       if(process.env.SCREEN_DIR) await page.screenshot({path:process.env.SCREEN_DIR+'/'+label+'-'+theme+'-'+width+'.png',fullPage:label!=='proposal',animations:'disabled'});
     }
     await open();
+    const badge=page.locator('.approval-link');
     await see('Connect MCP to alpha?');
+    assert.equal(await badge.count(),0);
     const picker=page.getByRole('combobox',{name:'Workspace'});
     await picker.press('Enter');await picker.press('End');await picker.press('Enter');
     await see('Connect MCP to beta?');
+    await badge.waitFor();
     await see('changes:propose');
     await screen('consent');
     await button('Deny').press('Enter');
@@ -105,7 +110,10 @@ try{
     await button('Revoke key').press('Enter');
     await see('Revoked');
     assert.ok(revoked);
-    await button('Assistant activity').press('Enter');
+    await badge.press('Enter');
+    await see('Pending proposals');
+    assert.equal(await button('Assistant activity').getAttribute('aria-pressed'),'true');
+    assert.equal(posts,0);
     await see('denied');await see('failed');await see('success');
     const review=()=>button('Review plan').first().press('Enter');
     await review();
@@ -128,11 +136,31 @@ try{
         await approve.evaluate(e=>{e.click();e.click();});
         await see(stale?/proposal changed/:/Proposal applied/);
       }
+      await badge.waitFor({state:'detached'});
       await button('View plan').waitFor();
       await button('View plan').press('Enter');
       assert.equal(await approve.count(),0);
       await page.keyboard.press('Escape');
     }
+    assert.equal(posts,3);
+    state='pending';
+    extra=[{...plan,id:'00000000-0000-4000-8000-000000000002',expires:Date.now()+1300}];
+    await button('Refresh').click();
+    await page.getByRole('link',{name:'2 pending approvals'}).waitFor();
+    await page.getByRole('link',{name:'1 pending approval'}).waitFor();
+    extra=[];
+    await button('Connections').click();
+    await badge.press('Enter');
+    await see('Pending proposals');
+    await page.waitForFunction(()=>document.activeElement?.id==='pending-approvals');
+    await screen('badge');
+    unavailable=true;
+    await button('Refresh').click();
+    await see('Activity unavailable.');
+    await badge.waitFor({state:'detached'});
+    unavailable=false;
+    await button('Retry').click();
+    await badge.waitFor();
     assert.equal(posts,3);
     assert.ok(!(await page.locator('body').innerText()).includes('private-test-marker'));
     await button('CLI').press('Enter');

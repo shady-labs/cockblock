@@ -1,5 +1,13 @@
 # down bad web handoff
 
+## Sidebar approvals
+
+The Approvals shortcut uses `#developers?approvals`. It focuses Pending proposals in Assistant activity. The workspace and newest activity page share one cancellable 30-second poll of the existing issuer-scoped activity endpoint. The API already returns all pending plans alongside the newest 25 events. Older pages retain their own cursors. The link hides on read failure, expiry and an empty queue. Decisions and key changes trigger a refresh. Cross-tab messages carry only the event type. Admin visits bypass this feed and the demo stays local.
+
+The pilot now has reviewed approvals enabled. The server remains authoritative for scope, issuer, digest, expiry and the execution gate. This web change needs no new permission, migration, API or agent release. Restore the earlier web deployment to roll back the shortcut.
+
+Node 24 typecheck, all 41 tests, build and external Chrome checks in both themes at 320px and 1280px passed. Reproduce with `scripts/check-assistants.mjs`. The disposable integration passed using a real Go CLI and API with TLS PostgreSQL and a virtual passkey. Verify that a proposal arrives on Monitors, that keyboard activation opens review without applying it, and that the count clears on decision. Verify deployed guides and the signed-out workspace boundary on both hosts. Use the PR for deployment evidence.
+
 ## Sprint 4.5 · Browser connections and CLI setup
 
 - Deploy the compatible API with migration 012 before this UI. Web routes preserve the request UUID in the hash through sign-in and workspace changes. Only the initiating terminal receives the access credential. Codes never enter URLs, preferences or diagnostics. Browser grants are separate from long-lived developer keys. The gateway forwards optional workspace assertions on dashboard, REST and MCP requests, drops bearer-route session cookies and returns API correlation IDs.

@@ -188,3 +188,20 @@
 .metric-tile footer {flex-wrap:wrap;gap:.3rem}
 
 @media(max-width:32rem){.monitor-stats {grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.react-nav .approval-link {
+  justify-content: space-between;
+  gap: .35rem;
+  color: var(--text);
+  font-weight: 650;
+  border-color: var(--line);
+}
+.approval-link strong {
+  min-width: 1.45rem;
+  padding: .12rem .3rem;
+  background: var(--action-fill);
+  color: var(--action-ink);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--radius-control);
+}
