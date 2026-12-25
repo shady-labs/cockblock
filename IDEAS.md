@@ -82,6 +82,9 @@ The sprint numbers describe a proposed sequence. Only [Shipped](#shipped) record
 | --- | --- | --- |
 | 4.4 | Internal security hardening | Verify release safeguards, permissions and recovery before extending access |
 | 4.5 | Seamless AI onboarding | Authorize an assistant, review a plan and audit its actions |
+| 4.6 | Browser-first machine setup | Connect one machine and confirm its first report independently of assistant access |
+| 4.7 | Product quality and reliability | Make destructive actions explicit, flag incomplete evidence and recover interrupted setup |
+| 4.8 (conditional) | Performance and scalability | Use repeated measurements to choose the first bottleneck to address |
 | 5 | Security dashboard, asset inventory and findings | Connect one asset, understand coverage and verify a fix |
 | 5.5 | Host, Docker, runtime and change monitoring | Review changes on enrolled machines with explicit consent |
 | 6 | Incident response and communication | Coordinate responders and approve public updates |
@@ -136,6 +139,25 @@ A developer should be able to ask an assistant to set up monitoring for a reposi
 - Monitor a machine without granting AI access. Identify the host and workspace before user approval. Show success only after a real first report.
 - Support local browser verification, private-code fallback for SSH and restricted browsers, and existing Docker and manual installs.
 - Offer optional MCP after success with a separate connection. Test denial, retry and desktop service startup on each OS.
+
+## Sprint 4.7 · Product quality and reliability
+
+[Delivery board](https://github.com/orgs/shady-labs/projects/1/views/9) · [All epics](https://github.com/orgs/shady-labs/projects/1/views/1)
+
+The audit found two reproducible data integrity problems and stale public status. Fix those before adding product surface area. Use each epic’s native sub-issues for scope, acceptance tests and blockers.
+
+| Epic | Customer outcome | Evidence to close |
+| --- | --- | --- |
+| [Data integrity](https://github.com/shady-labs/downbad-infra/issues/98) | A refresh cannot redirect a removal. Editing a target cannot silently erase checks. | Race a server refresh and exercise target changes through the UI, CLI and API. |
+| [Monitoring reliability](https://github.com/shady-labs/downbad-infra/issues/99) | Customers can trust freshness, alert ordering and recovery announcements. | Pause and resume checks, delay a webhook and compare partial Docker evidence across the dashboard, status page and assistant where applicable. |
+| [Agent reliability](https://github.com/shady-labs/downbad-agent/issues/28) | Interrupted setup can resume safely without overwriting an existing server. | Lose a ticket response, expire a request and verify first reports on Windows, macOS and Linux. Keep [Windows #27](https://github.com/shady-labs/downbad-agent/issues/27) at P3 for the next agent release. |
+| [Customer experience](https://github.com/shady-labs/downbad-interface/issues/72) | New users can choose their first task, retain account access and get a useful result. | Rehearse an empty workspace, passkey continuity, a manual incident and optional assistant access using both themes and a keyboard. |
+
+Start independent tasks together. Ship compatible API changes before dependent clients. Review release evidence per epic and preserve historical data, existing reporter identities and compatibility with previous clients.
+
+## Sprint 4.8 · Conditional performance work
+
+Review the [frontend](https://github.com/shady-labs/downbad-interface/issues/45) and [backend](https://github.com/shady-labs/downbad-infra/issues/68) performance epics. Measure cold and warm loads, dense dashboards, polling and worker lag. Select work only if measurements show a customer impact. Keep the existing cards in their current sprints until that decision.
 
 ## Sprint 5 · Security overview, asset inventory and findings
 
