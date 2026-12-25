@@ -1,5 +1,13 @@
 # down bad web
 
+## Connect the CLI or an assistant
+
+1. Open [Developers](https://cockblock.vercel.app/app#developers) → CLI. Select macOS / Linux or Windows. The dashboard checks for the signed release and offers a manual Go build if unavailable. Verify with `downbad version`. See the [installation guide](https://cockblock.vercel.app/docs#cli).
+2. Run `downbad login` for CLI reads or `downbad login --mcp` for a separate local assistant connection. Choose a workspace and review the environment, permissions and expiry before entering the code from your own terminal. Never use a code supplied by someone else. Run `downbad status --json` for CLI access or configure a local MCP client to launch `downbad mcp`.
+3. Check **Connections** for one-hour grants. Revoke there to invalidate a grant. Check **Assistant activity** for recent MCP calls and outcomes. If an operator enables approvals, a client with proposal access can request a change. Only the granting user can review and approve that exact proposal before expiry.
+
+[Light consent](docs/developers/consent-light.png) · [Graphite consent](docs/developers/consent-graphite.png) · [Light proposal](docs/developers/proposal-light.png) · [Graphite proposal](docs/developers/proposal-graphite.png)
+
 ## Switching access
 
 Changing workspace, signing out or exiting an admin visit retires the old dashboard and cancels its requests. A denied session clears the view. Select **Reopen dashboard** to check access again. If a developer key is denied, check its scope and expiry in Developers before retrying. Replacing a key requires updating the tool that uses it.

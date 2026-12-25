@@ -29,7 +29,7 @@ const shortcuts: { section: Section; action: FeatureCommand; label: string }[] =
 type Demo = ReturnType<typeof createDemo>;
 
 function currentSection(): Section {
-  const hash = location.hash.slice(1);
+  const hash = location.hash.slice(1).split('?')[0];
   return Object.hasOwn(sections, hash) ? hash as Section : 'monitors';
 }
 
@@ -139,7 +139,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
       {!available.includes(section) ? <p role="alert">Developer access requires a direct workspace session.</p> :
       <Suspense fallback={<Loading inline />}><Page key={account.workspace.slug + ':' + section}
         command={command?.section === section ? command.action : undefined} consumeCommand={consumeCommand}
-        api={api} demo={Boolean(demo)} pilot={Boolean(account.workspace.pilot)} revision={revision} /></Suspense>}
+        workspace={account.workspace.slug} api={api} demo={Boolean(demo)} pilot={Boolean(account.workspace.pilot)} revision={revision} /></Suspense>}
     </main>
     {dialog === 'link' && <Modal title="Link an existing workspace" close={() => setDialog(undefined)}>
       <ActionForm label="Link workspace" close={() => setDialog(undefined)} submit={async data => {
@@ -187,6 +187,6 @@ export default function Workspace({ demo, visit }: { demo?: Demo; visit?: string
   if (admin) return <Auth request={request} complete={reload} initialLogin admin />;
   if (!state.session) return <Loading />;
   if (!state.session.user && visit) return <AccessState message="This visit is no longer available. Check your administrator access." admin/>;
-  if (!state.session.user) return <Auth request={request} complete={reload} initialLogin={query.has('login') || Boolean(state.login)} admin={false} error={state.error} />;
+  if (!state.session.user) return <Auth request={request} complete={reload} initialLogin={query.has('login') || location.hash.startsWith('#developers?request=') || Boolean(state.login)} admin={false} error={state.error} />;
   return <WorkspaceLayout key={state.session.workspace.slug} account={state.session} request={request} demo={demo} visit={visit} />;
 }

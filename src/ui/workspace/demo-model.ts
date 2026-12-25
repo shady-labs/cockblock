@@ -15,7 +15,7 @@ export function createDemo(initialOutage = false) {
   const id = () => 'demo-' + ++sequence;
   const start = Date.now();
   const developer: DeveloperOverview = {
-    keys:[{id:id(),name:'Local assistant',scopes:['monitors:read','incidents:read'],created:start-86400000,expires:start+604800000,lastUsed:start-30000,revoked:null}],
+    keys:[{id:id(),name:'Local assistant',client:'mcp',scopes:['monitors:read','incidents:read'],created:start-86400000,expires:start+604800000,lastUsed:start-30000,revoked:null}],
     audit:[],
     deployments:[{id:id(),environment:'production',commit:'4e82fa3',created:start-1620000}]
   };
@@ -129,6 +129,11 @@ export function createDemo(initialOutage = false) {
     const body: Record<string, unknown> = {...payload};
     const text = (key: string) => required(body[key]);
     if (route === 'workspace' && method === 'GET') return workspace;
+    if (route === 'developers/activity' && method==='GET') return {
+      events:[{id:'sample-1',client:'mcp',actor:'Local assistant',tool:'list_monitors',created:start-30000,
+        outcome:'success',decision:'allowed',planId:null}],
+      plans:[],nextCursor:'',writesEnabled:false
+    };
     if (route === 'developers' && method === 'GET') return developer;
     if (route === 'developers' && method === 'POST') {
       const created = Date.now();

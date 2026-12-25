@@ -85,3 +85,9 @@ export async function inspectDeveloperApi(path: string, token: string, signal?: 
     throw new Error('The MCP server could not list tools.');
   return {tools:data.result.tools.map((tool:{name:string})=>tool.name)};
 }
+
+export async function cliAvailable(windows:boolean,signal:AbortSignal) {
+  const response=await fetch(windows?'/cli/install.ps1':'/cli/install.sh',
+    {method:'HEAD',credentials:'omit',redirect:'error',cache:'no-store',signal});
+  return response.status===200;
+}

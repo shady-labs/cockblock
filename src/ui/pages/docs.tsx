@@ -1,3 +1,5 @@
+import {cliCommands} from '../shared/cli';
+
 export function Documentation() {
   return <>
 <p>{"Start with a website, a monitored machine, or a public status page. You can set up each one independently."}</p>
@@ -95,6 +97,8 @@ export function Documentation() {
 </section>
 <section id="mcp">
 <h2>Model Context Protocol (MCP)</h2>
+<p>For local stdio, install the <a href="#cli">CLI</a> and run <code>downbad login --mcp</code> yourself. Review the request in your browser. Configure your assistant to run <code>downbad</code> with the single argument <code>mcp</code>. It uses a separate local credential.</p>
+<p>In Developers → Assistant activity, review tool decisions and outcomes from the last 30 days. Expand an event ID to see its full correlation ID. On installations with proposals enabled, <code>downbad login --mcp --propose</code> can request proposal access. Proposals cover a monitor’s slow threshold, an existing webhook’s enabled state or the status page theme. Only the granting user can review a plan. Check the resource, current and proposed values and visibility before approving. Cancel unexpected changes. Ask for a new plan if the target changes or the plan expires.</p>
 <p>Connect an assistant to <code>https://cockblock.vercel.app/mcp</code> over Streamable HTTP. The server supports read-only tools. Create a short-lived developer key in <a href="/app#developers">Developers</a>. Start with <code>monitors:read</code>. For incident or server investigations add <code>incidents:read</code> or <code>servers:read</code> as needed.</p>
 <p>Set <code>DOWNBAD_TOKEN</code> in the client environment using your secret manager. In Developers → MCP, select Codex, Cursor or Claude Code. Copy the configuration into the indicated file and restart the client. For Codex, add this to <code>~/.codex/config.toml</code>.</p>
 <pre><code>{`[mcp_servers.downbad]
@@ -104,21 +108,28 @@ bearer_token_env_var = "DOWNBAD_TOKEN"`}</code></pre>
 </section>
 <section id="cli">
 <h2>Install the down bad CLI</h2>
-<p>Download the <a href="https://github.com/shady-labs/cockblock-api/releases/tag/cli-v1.0.0">release for your OS and CPU</a>, verify SHA256SUMS and put the executable on PATH as downbad (downbad.exe on Windows). Or build with Go 1.25 or newer.</p>
-<pre><code>{`go install github.com/shady-labs/cockblock-api/cmd/downbad@latest
-downbad login
-downbad status --json`}</code></pre>
-<p>Login opens Developers. Sign in and paste the scoped key only at the hidden terminal prompt. The CLI saves a plaintext credential in your private user configuration directory. Use <code>downbad logout</code> to forget it. For automation supply <code>DOWNBAD_TOKEN</code> directly through a secret manager. Run <code>downbad --help</code> for commands.</p>
+<p>Open <a href="/app#developers">Developers</a> → CLI to check whether a signed installer is available. Use an authenticated GitHub CLI with <code>gh attestation verify</code> supporting <code>--source-ref</code>, <code>--deny-self-hosted-runners</code> and <code>--signer-workflow</code>. The installer selects amd64 (x64) or arm64. Review the script before running it. When no verified release is available, build from source.</p>
+<p>macOS or Linux with curl and sha256sum or shasum</p>
+<pre><code>{cliCommands.shell}</code></pre>
+<p>Windows with PowerShell 7.4 or newer</p>
+<pre><code>{cliCommands.powershell}</code></pre>
+<p>Manual build with Git and Go 1.25 or newer. Review the checkout before installing.</p>
+<pre><code>{cliCommands.manual}</code></pre>
+<p>Add <code>$HOME/.local/bin</code> or your Go bin directory to PATH. Expect v1.1.0 for the signed installer or dev for manual builds. Check the <a href="https://github.com/shady-labs/downbad-infra/releases">release</a>. Run the following commands one at a time.</p>
+<pre><code>{cliCommands.verify}</code></pre>
+<p>Only approve a request you started. Open your terminal link, sign in, select a workspace, review permissions and enter the code from that terminal. The link expires after five minutes. Run login again for a fresh request. Grants last one hour. Login defaults to read access. Use <code>downbad login --write</code> only for direct monitor changes.</p>
+<p>Revoke access in Developers → Connections. The CLI stores plaintext credentials in your private user configuration directory. Keep it protected. Use <code>downbad logout</code> to remove local CLI access or <code>downbad logout --mcp</code> for the assistant. For scoped keys use <code>downbad login --key</code> or supply <code>DOWNBAD_TOKEN</code> through a secret manager for automation. Never paste keys or codes into chat.</p>
 </section>
 <section id="config">
 <h2>Monitoring as code</h2>
+<p>Use version 1 for public monitoring. For enrolled machines, version 2 supports server IDs, revisions, Docker monitoring and private check references. The CLI needs <code>servers:read</code> and an explicit workspace. It exports a local plan for the host operator to review and apply separately. Keep addresses, credentials and the mapping from references to targets on the host.</p>
 <p>Run <code>downbad init</code> in your project. Review the generated <code>downbad.yaml</code>. Replace the example with your public endpoint.</p>
 <pre><code>{`version: 1
 monitors:
   - name: Website
     url: https://example.com
     interval: 120s`}</code></pre>
-<p>Run <code>downbad validate</code>, then <code>downbad plan</code> and <code>downbad apply --dry-run</code>. Verify the workspace, changes and visibility. After approval run <code>downbad apply --yes</code> with the relevant read and write scopes. Rerun plan to check convergence. Updates require explicit IDs. Nothing is deleted. See the <a href="https://github.com/shady-labs/cockblock-api/blob/master/docs/cli.md">configuration reference</a> for TCP, publication and webhook settings.</p>
+<p>Run <code>downbad validate</code>, then <code>downbad plan</code> and <code>downbad apply --dry-run</code>. Verify the workspace, changes and visibility. After approval run <code>downbad apply --yes</code> with the relevant read and write scopes. Rerun plan to check convergence. Updates require explicit IDs. Nothing is deleted. See the <a href="https://github.com/shady-labs/downbad-infra/blob/master/docs/cli.md">configuration reference</a> for TCP, publication and webhook settings.</p>
 </section>
 <section id="skills">
 <h2>Agent skills</h2>
@@ -128,6 +139,7 @@ monitors:
 </section>
 <section id="deployments">
 <h2>Compare deployments with checks</h2>
+<p>An operator can link verified GitHub or Vercel deployment events to your workspace. Check the environment and commit before drawing conclusions. Manual recording remains available.</p>
 <p>After a successful release, use a dedicated <code>deployments:write</code> key to record its environment and commit at the current server time. Replace the example commit with your release SHA.</p>
 <pre><code>downbad deployments record --environment production --commit abc1234</code></pre>
 <p>Check the monitor timeline and compare samples around the deployment. An event marks a workspace release. Timing alone cannot explain an outage.</p>

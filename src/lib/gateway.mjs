@@ -18,6 +18,11 @@ export function gateway(origin, appOrigin) {
   return async function forward(req, res, render) {
     const path = req.originalUrl;
     const target = new URL(origin + path);
+    const installer = req.method === 'HEAD' && /^\/cli\/install\.(?:ps1|sh)$/.test(path);
+    if (installer) {
+      const result = await fetch(target, {method:'HEAD',redirect:'error',signal:AbortSignal.timeout(5000)});
+      return res.status(result.status === 200 ? 200 : 503).end();
+    }
     if (target.origin !== origin || target.pathname !== path.split('?')[0] ||
         !/^\/(?:$|health$|mcp$|openapi\.json$|install\.sh$|v1\/|heartbeat\/|status\/|admin(?:\/|$)|app\/(?:auth|api)\/)/.test(target.pathname)) {
       return res.sendStatus(404);
@@ -26,12 +31,13 @@ export function gateway(origin, appOrigin) {
     for (const key of ['accept', 'origin', 'content-type', 'authorization','mcp-protocol-version']) {
       if (req.headers[key]) headers.set(key, req.headers[key]);
     }
-    if (target.pathname.startsWith('/app/api/') && req.headers['x-downbad-workspace']) {
+    if ((target.pathname.startsWith('/app/api/') || target.pathname.startsWith('/v1/') ||
+        target.pathname === '/mcp') && req.headers['x-downbad-workspace'] !== undefined) {
       headers.set('x-downbad-workspace', req.headers['x-downbad-workspace']);
     }
     const cookies = (req.headers.cookie || '').split(/;\s*/).filter(pair =>
       /^(?:__Host-)?overline-(session|challenge)=/.test(pair));
-    if (cookies.length && target.pathname !== '/mcp') headers.set('cookie', cookies.join('; '));
+    if (cookies.length && target.pathname !== '/mcp' && !target.pathname.startsWith('/v1/')) headers.set('cookie', cookies.join('; '));
     const hasBody = !['GET','HEAD'].includes(req.method);
     // Radar requests are disposable when a visitor leaves mid-poll.
     const radar = target.pathname === '/v1/radar' && req.method === 'GET';
@@ -45,7 +51,7 @@ export function gateway(origin, appOrigin) {
     });
     if (render && response.ok) return render(response);
     res.status(response.status);
-    for (const key of ['content-type','location','www-authenticate','x-visit-ended','retry-after']) {
+    for (const key of ['content-type','location','www-authenticate','x-visit-ended','retry-after','x-downbad-correlation']) {
       if (response.headers.has(key)) res.set(key, response.headers.get(key));
     }
     if (appOrigin && response.status === 302 && response.headers.get('location') === '/app?admin-login') {

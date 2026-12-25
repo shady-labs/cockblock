@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in down bad"}</p>
 <section>
+<h2>Browser connections</h2>
+<p>Connect the latest CLI or a local MCP client to one workspace. Review permissions, revoke connections and inspect assistant activity from <a href="/app#developers">Developers</a>. The CLI tab checks installer availability for your platform.</p>
+</section>
+<section>
 <h2>Developers and AI setup</h2>
 <p>Connect a coding assistant with scoped read access, manage monitoring from the CLI and compare deployments with checks. Try the <a href="/#ai">interactive example</a> or open <a href="/app#developers">Developers</a>.</p>
 </section>
