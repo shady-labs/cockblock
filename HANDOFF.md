@@ -1,5 +1,9 @@
 # down bad web handoff
 
+## GitHub Actions
+
+[GitHub Actions](.github/workflows/ci.yml) runs on pull requests to master, pushes to master and manual runs. The clean local Node 24 install, typecheck, 33 tests and production build passed. Verify the Vercel preview and production SHA. No UI, gateway or deployment changes. Check the current PR and master runs on GitHub. Branch protection remains unchanged.
+
 ## Roadmap discussion · Sprints 4.4–9.5
 
 [IDEAS.md](IDEAS.md#proposed-roadmap) separates proposals from [shipped work](IDEAS.md#shipped). Start with [questions for the team](IDEAS.md#questions-for-the-team). Agree on the first customer use case, owner and release check before scheduling work. Sprint 4.4 covers internal safeguards before the proposed expansion of AI access in 4.5.
@@ -95,7 +99,7 @@ Follow the [pull request workflow](README.md#pull-request-workflow) for every ch
 
 Check the preview at /demo. After merge, verify the production homepage and demo through the pilot hostname. Confirm the live deployment matches the merge commit. GitHub deletes eligible same-repository source branches automatically. After merge, switch to `master`, pull with `--ff-only` and prune stale remote references with `git fetch --prune`.
 
-GitHub Actions was removed after jobs were blocked before startup. Vercel builds exclude the full test suite. Keep credentials out of previews. Without an isolated API origin, preview API and privileged pages return 503.
+GitHub Actions is available again. Vercel builds exclude the full test suite. Keep credentials out of previews. Without an isolated API origin, preview API and privileged pages return 503.
 
 ## Native Git deployments
 
