@@ -1,3 +1,4 @@
+import {machinePrompt} from '../shared/machine';
 import { useEffect, useRef, useState } from 'react';
 import { ActionForm, field } from '../shared/components';
 import { Dropdown, Input, Option } from '../shared/controls';
@@ -84,12 +85,14 @@ export function MCP({api, demo}: {api: Request; demo: boolean}) {
   </div>;
 }
 
-const guides = (origin: string) => ({
+const guides = () => ({
   Skills: [
     ['Agent skills', 'Review the instructions and choose the skills to install for your coding assistant.',
       'npx skills add shady-labs/downbad-skills', 'skills'],
     ['Set up with AI', 'Copy this prompt into your assistant. Review the proposed changes before granting access.',
-      'Fetch '+origin+'/get-started.md and follow it to set up down bad monitoring. Ask before making changes.', 'skills'],
+      machinePrompt, 'skills'],
+    ['Monitor a project', 'Review the proposed checks before applying them.',
+      'Monitor this project using https://cockblock.vercel.app/get-started.md. Show the plan first.', 'skills'],
   ],
   'Monitoring as code': [
     ['downbad.yaml', 'Start with this example. Replace the URL and keep credentials outside version control.',
@@ -99,7 +102,7 @@ const guides = (origin: string) => ({
   ],
 } as const);
 export function Guide({section}: {section: keyof ReturnType<typeof guides>}) {
-  return <div className="dev-grid">{guides(location.origin)[section].map(([title, text, code, anchor]) =>
+  return <div className="dev-grid">{guides()[section].map(([title, text, code, anchor]) =>
     <section className="card card-body dev-tools" key={title}><h2>{title}</h2>
       <p>{text}</p><Snippet code={code}/><a href={'/docs#'+anchor}>Read the guide ↗</a>
     </section>)}</div>;

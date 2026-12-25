@@ -1,10 +1,12 @@
 # down bad web handoff
 
-## Windows onboarding with AI
+## Browser-approved machine enrollment
 
-[Interface #63](https://github.com/shady-labs/downbad-interface/issues/63) separates **Monitor this PC** from project setup in `src/ui/pages/AgentSetup.tsx`. Keep the copied prompt and `src/lib/guides.mjs` in sync. The guide routes host requests before CLI setup. Browser consent is an instruction to the assistant. The site cannot enforce another application's behavior. Enrollment stays with the user, including workspace selection and the private PowerShell command.
+Requires [API #95](https://github.com/shady-labs/downbad-infra/pull/95) and migration 013 before web promotion. The landing page and Developers share the short prompt in src/ui/shared/machine.ts. The guide in src/lib/guides.mjs points at fixed-origin helpers under src/enroll. Serve the exact bytes used for the helper digests. Keep the Linux installer digest and both native release pins aligned with the reviewed installers. Never send secrets to the assistant. Host selection happens on the target computer, independent of the browser OS.
 
-Local Node 24 build and 41 tests passed. Chrome checks covered keyboard selection, copied prompt, Infrastructure link, switching back to project setup and layout at 320px and 1280px in both themes. After deployment, verify the live prompt and guide. Native Windows enrollment remains unverified until the test PC shows both a running DownBadAgent service and a fresh dashboard report. Record the last confirmed step if interrupted. No agent, API or database changes are needed.
+One five-minute browser decision authorizes a single install. Check that the local service runs and the API reports a sample for that server. Never retry enrollment blindly after a timeout. Keep manual onboarding available. Roll back the interface before the API. No new agent release.
+
+Node 24 build and 44 tests passed. Virtual passkey tests used a disposable API and database for all three platforms, including first report verification without developer grants. Shell tests simulate local installers. Windows CI exercises denial, checksum rejection and a simulated service reporting in Windows PowerShell. The fixture shares state across script scopes and bounds its polling loop. Real customer installs remain separate, including the Windows retest for interface #63.
 
 ## Collapsed sidebar
 

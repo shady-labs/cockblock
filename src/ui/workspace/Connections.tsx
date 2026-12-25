@@ -20,7 +20,7 @@ export function Connections({keys,revoke}: {keys:DeveloperKey[]; revoke(key:Deve
   </>;
 }
 
-export function Consent({api,workspace,id,complete}: {api:Request; workspace:string; id:string; complete(message:string):void}) {
+export function Consent({api,workspace,id,complete}: {api:Request; workspace:string; id:string; complete(message:string, machine:boolean):void}) {
   const path = '/developers/requests/'+id;
   const load = useCallback(async (signal:AbortSignal)=>{
     if (!validID(id)) throw new Error('Invalid link.');
@@ -48,7 +48,7 @@ export function Consent({api,workspace,id,complete}: {api:Request; workspace:str
     setFailure('');
     try {
       await api(path,'POST',{decision,workspace,code:value});
-      complete(decision==='deny' ? 'Request denied.' : 'Approved. Return to your terminal to finish connecting.');
+      complete(decision==='deny' ? 'Request denied.' : 'Approved. Return to your terminal to finish connecting.', decision==='approve' && data.client==='machine');
     } catch (err) {
       if (err instanceof HttpError && err.status===410) setExpired(true);
       else if (err instanceof HttpError && err.status===400) setFailure('Check your terminal code. Five incorrect entries deny the request.');
@@ -63,19 +63,26 @@ export function Consent({api,workspace,id,complete}: {api:Request; workspace:str
   if (!data) return <Loading inline label="Checking connection request…"/>;
   const elevated=data.scopes.filter(s=>!s.endsWith(':read'));
   return <section className="card card-body dev-tools">
+    {data.client==='machine' ? <>
+      <h2>Connect {data.name} to {workspace}?</h2>
+      <p>{data.platform==='darwin'?'macOS':data.platform==='windows'?'Windows':'Linux'} · {data.environment} · Request expires {time(data.expires)}</p>
+      <p>Approve one installation. The agent will send CPU, memory, disk, network and system details to this private workspace until you remove the server in Infrastructure.</p>
+      <p>This gives the installer no workspace read access or MCP key. Check the machine name and use only the code from your own terminal.</p>
+    </> : <>
     <h2>Connect {data.client.toUpperCase()} to {workspace}?</h2>
     <p>Environment <strong>{data.environment}</strong> · Access for {data.grantMinutes} minutes · Request expires {time(data.expires)}</p>
     <div className="dev-grant">Read access<div className="dev-scopes">{data.scopes.filter(s=>s.endsWith(':read')).map(s=><code key={s}>{s}</code>)}</div></div>
     {elevated.length>0 && <div className="dev-grant"><Pill state="attention">Additional permissions</Pill>
       <div className="dev-scopes">{elevated.map(s=><code key={s}>{s}</code>)}</div>
       <p>{elevated.includes('changes:propose')?'Review and approve each proposed change separately.':'This client can make changes directly with these permissions.'}</p></div>}
+    </>}
     <p>Use the workspace selector to switch before approving. Deny this request if you didn’t start it. Never enter a code sent by another person or an assistant.</p>
     <form onSubmit={event=>{event.preventDefault(); void decide('approve');}}>
       <label>8-character code from your terminal<Input ref={code} required pattern="[A-Fa-f0-9]{8}" maxLength={8}
         type="password" autoComplete="one-time-code" spellCheck={false} disabled={busy}/></label>
       {failure && <p role="alert">{failure}</p>}
       <div className="actions">
-        <button className="button primary" disabled={busy}>Approve connection</button>
+        <button className="button primary" disabled={busy}>{data.client==='machine'?'Approve installation':'Approve connection'}</button>
         <button className="button secondary" type="button" disabled={busy} onClick={()=>void decide('deny')}>Deny</button>
       </div>
     </form>

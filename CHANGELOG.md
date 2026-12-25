@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Connect a Windows, macOS or Linux machine from a short prompt. Approve once in your browser and let the helper install and confirm the first report without MCP.
+
 - Add **Monitor this PC** to Set up with AI. The Windows guide explains browser permission, private PowerShell enrollment and how to verify the first report.
 
 - Fix clipped navigation labels and wrapped menus in the collapsed desktop sidebar. Use the new toggle by the logo to switch between icons and full labels.

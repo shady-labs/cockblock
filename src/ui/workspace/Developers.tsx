@@ -94,8 +94,9 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
   const access = keyRevision + ':' + (data?.keys.filter(k => !k.revoked && k.expires > Date.now()).map(k => k.id).sort().join(',') ?? '');
   if (request) return <>
     <Heading title="Review access" description="Only connect tools you started."/>
-      <Consent key={request} api={api} workspace={workspace} id={request} complete={message=>{
+      <Consent key={request} api={api} workspace={workspace} id={request} complete={(message,machine)=>{
         if (requestID(location.hash)!==request) return;
+        if (machine) { location.replace('#infrastructure'); return; }
         history.replaceState(null,'','#developers');
         setRequest('');
         setNotice(message);

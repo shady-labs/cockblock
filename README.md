@@ -46,16 +46,17 @@ Browse the [proposed roadmap](IDEAS.md#proposed-roadmap) and [questions for the 
 
 [Try the interactive example](https://cockblock.vercel.app/#ai) · [Open Developers in the demo](https://cockblock.vercel.app/demo#developers) · [Setup guide](https://cockblock.vercel.app/get-started.md)
 
-### Monitor a Windows PC
+### Monitor this machine
 
-In [Set up with AI](https://cockblock.vercel.app/#ai), choose **Monitor this PC** and copy the prompt. The assistant should ask before controlling your browser. You can complete enrollment yourself without CLI login or an API key.
+Give your assistant on the target computer one prompt.
 
-1. Open [Infrastructure](https://cockblock.vercel.app/app#infrastructure) and select your workspace. If this PC is already enrolled, skip to verification.
-2. Choose **Add server → Windows**, name the PC and select **Get install command**. Leave private checks blank for host metrics alone.
-3. Run the one-time command on that PC in **PowerShell as Administrator**. Keep it out of chat and screenshots.
-4. Check that `Get-Service DownBadAgent` shows `Running` and that Infrastructure shows a new report for this PC. If the report is missing, tell the assistant where you stopped before attempting enrollment again.
+> Monitor this machine using https://cockblock.vercel.app/get-started.md
 
-[Light preview](docs/developers/windows-light.png) · [Graphite preview](docs/developers/windows-graphite.png)
+Use a visible terminal. Windows needs Administrator PowerShell, macOS uses the signed-in user and Linux needs local Docker. The assistant should confirm the intended host and get permission before starting the verified helper. If it has no private terminal, launch the verified helper yourself.
+
+Open the displayed link, sign in, select the correct workspace, check the machine name, enter the eight-character terminal code within five minutes and choose **Approve installation**. Keep the code out of chat. No MCP, developer key or CLI login is needed. The helper installs the existing agent and checks both its local status and the first report in [Infrastructure](https://cockblock.vercel.app/app#infrastructure). A pending result needs investigation before retrying. Use manual Add server for custom checks or container discovery.
+
+[Light preview](docs/developers/machine-light.png) · [Graphite preview](docs/developers/machine-graphite.png)
 
 ### Connect developer tools
 
