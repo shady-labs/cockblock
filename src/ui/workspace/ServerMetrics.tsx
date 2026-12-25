@@ -6,7 +6,7 @@ import { systems } from './installation';
 import { useCallback, useState } from 'react';
 import type { ServerSample, MetricHistory } from '../shared/contracts';
 import type { Request } from '../shared/http';
-import { Loading, Pill, Table } from '../shared/components';
+import { Loading, Pill, Table, time } from '../shared/components';
 
 const ratio = (used:number,total:number) => total>0 ? 100*used/total : 0;
 const bytes=(n:number)=>new Intl.NumberFormat(undefined,{style:'unit',unit:'gigabyte',maximumFractionDigits:1}).format(n/1e9);
@@ -50,11 +50,18 @@ export function ServerMetrics({ sample,history,live,api,server }: {
   const slots=grouped?Array.from({length:grouped.slots},(_,i)=>grouped.until-(grouped.slots-i)*grouped.width):items.map(i=>i.time);
   const current=values(sample);
   const services=sample.services;
+  const docker = services?.dockerComplete==null?'Unknown coverage':!live || services.dockerIssue==='stale'?'Stale':
+    services.dockerComplete?'Complete':services.dockerIssue || services.docker;
+  const checks = services?.checksComplete==null?'Unknown coverage':!live?'Stale':
+    services.checksComplete?'Complete':services.checksIssue || services.config;
+  const failed = services?.checks.filter(c=>!c.up) ?? [];
   const uptime=Math.floor(sample.uptime/3600);
   const details=['Processor utilization',bytes(sample.memoryUsed)+' of '+bytes(sample.memory),bytes(sample.diskUsed)+' of '+bytes(sample.disk),'Received per second','Sent per second'];
   const count=items.reduce((a,b)=>a+b.count,0);
   const waiting=api && span!=='Live' && !grouped;
   return <>
+    {failed.length>0 && <p className="quality-warning" role="status">{checks==='Complete'?'Failing checks':'Last reported failures'} · {failed.map(c=>c.name).join(', ')}</p>}
+    {services && (docker!=='Complete'||checks!=='Complete') && <p className="hint">Docker · {docker} · Private checks · {checks}. Missing results don’t confirm recovery.</p>}
     <div className="telemetry-header">
       <div><h3>Telemetry</h3><p className="hint">{systems[sample.os ?? 'linux'].label} {sample.kernel} · {sample.arch} · Up {uptime}h {Math.floor(sample.uptime/60)%60}m</p></div>
       <div className="chart-mode" role="group" aria-label="Graph style">
@@ -62,10 +69,10 @@ export function ServerMetrics({ sample,history,live,api,server }: {
         <button className="button compact" aria-pressed={mode==='line'} onClick={()=>setMode('line')}>Line</button>
       </div>
     </div>
-    <div className="metric-key" aria-label="Graph colors">
+    <details><summary>Graph colors</summary><div className="metric-key" aria-label="Graph colors">
       <span data-tone="healthy">Normal &lt;70%</span><span data-tone="degraded">Warning 70–89.9%</span>
       <span data-tone="down">Critical ≥90%</span><span data-tone="neutral">Network rate</span>
-    </div>
+    </div></details>
     <div className="telemetry-window"><Ranges options={options} value={span} onChange={setSpan}/>
       <small className="hint">{live?'Latest on the right':'Stale · last report shown'} · {span==='Live'?'Last 24 reports':'Averages colored by peak usage'}</small>
     </div>
@@ -84,7 +91,7 @@ export function ServerMetrics({ sample,history,live,api,server }: {
         });
         const average=items.reduce((n,row)=>n+row.sums[k],0)/count;
         return <section className="card metric-tile" key={title}>
-          <header><h3>{title}</h3><strong data-tone={tone(current[k])}>{format(current[k])}</strong></header>
+          <header><h3>{title}</h3><strong data-tone={tone(current[k])}>{span!=='Live' && <small>Latest </small>}{format(current[k])}</strong></header>
           <p className="hint">{details[k]}</p>
           <Chart key={span} points={points} label={title+' · '+span} className="metric-plot" animate={live && !grouped} line={mode==='line'}/>
           <footer><span>{count} {count===1?'sample':'samples'}</span><span>{count?'Avg '+format(average)+' · Peak '+format(Math.max(...items.map(i=>i.peaks[k]))):'No reports'}</span></footer>
@@ -92,14 +99,16 @@ export function ServerMetrics({ sample,history,live,api,server }: {
       })}
     </div>}
     {services ? <div className="service-stack">
-      <details><summary><strong>Docker</strong><span>{services.containers.length} containers · {services.docker}</span></summary>
-        <Table title="Docker containers" columns={['Container', 'State', 'Health']} rows={services.containers.map(item => ({
+      <details><summary><strong>Docker</strong><span>{services.containers.length} containers · {docker} {services.dockerLimit && '· Limit '+services.dockerLimit}</span></summary>
+        <p>{services.dockerObservedAt?'Observed '+time(services.dockerObservedAt):'Observation time unknown'} · {services.docker}</p>
+        <Table title={docker==='Complete'?'Docker containers':'Last reported containers'} columns={['Container', 'State', 'Health']} rows={services.containers.map(item => ({
           id: item.name, cells: [item.name, item.state, item.health],
         }))} />
       </details>
-      <details><summary><strong>Private checks</strong><span>{services.checks.length} checks · {services.config}</span></summary>
-        <Table title="Private checks" columns={['Check', 'Protocol', 'Result', 'Latency']} rows={services.checks.map(item => ({
-          id: item.name, cells: [item.name, item.type.toUpperCase(), <Pill state={item.up ? 'operational' : 'down'} />, item.latency + ' ms'],
+      <details><summary><strong>Private checks</strong><span>{services.checks.length} checks · {checks}</span></summary>
+        <p>{services.checksObservedAt?'Observed '+time(services.checksObservedAt):'Observation time unknown'} · Configuration {services.config}</p>
+        <Table title={checks==='Complete'?'Private checks':'Last reported checks'} columns={['Check', 'Protocol', 'Result', 'Latency']} rows={services.checks.map(item => ({
+          id: item.name, cells: [item.name, item.type.toUpperCase(), <Pill state={checks==='Complete' ? (item.up ? 'operational' : 'down') : 'stale'} />, item.latency + ' ms'],
         }))} />
       </details>
     </div> : <p><a className="link-inline" href="/docs#private">Agent setup for Docker and private checks</a></p>}

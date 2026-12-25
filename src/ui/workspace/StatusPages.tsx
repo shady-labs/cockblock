@@ -38,27 +38,31 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
   const done = () => { close(); refresh(); };
   if (!data) return error ? <p role="alert">{error} <button onClick={refresh}>Retry</button></p> : <Loading inline label="Loading status page…" />;
   const { page, services, incidents } = data;
+  const empty = !services.items.length && !services.monitors.length;
+  const audience = demo ? 'Simulated updates only. No public posts.' : page.enabled
+    ? 'Public · Anyone with the link can read this update immediately.'
+    : 'Draft · Visitors will see this update when you publish the page.';
   return <>
     <Heading title="Status Pages" description="Publish component status and keep visitors informed during incidents.">
-      <button className="button primary" onClick={() => setMode({ kind: 'incident' })}>Post incident</button>
+      <button className={page.enabled && !empty ? 'button primary':'button secondary'} onClick={() => setMode({ kind: 'incident' })}>Post incident</button>
     </Heading>
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
     <section className="publishing-strip" aria-label="Public status page">
       <div className="publishing-identity"><h2>{page.title}</h2><span className="metric">{page.path}</span></div>
       <div className="publishing-actions"><Pill state={page.enabled ? 'operational' : 'paused'}>
         {page.enabled ? (demo ? 'Preview' : 'Published') : 'Draft'}</Pill>
-        {demo ? <button className="button quiet compact" onClick={() => setMode({ kind: 'preview' })}>Preview status page</button>
+        {demo || !page.enabled ? <button className={empty ? 'button quiet compact':'button primary compact'} onClick={() => setMode({ kind: 'preview' })}>Preview status page</button>
           : page.enabled && <a className="button quiet compact" href={page.path}>Open status page</a>}
         <button className="button secondary compact" onClick={() => setMode({ kind: 'settings' })}>Page settings</button>
       </div>
     </section>
-    <div className="actions"><button className="button secondary" onClick={() => setMode({ kind: 'component' })}>Add component</button></div>
+    <div className="actions"><button className={empty?'button primary':'button secondary'} onClick={() => setMode({ kind: 'component' })}>Add component</button></div>
     <div className="status-layout">
       <Table title="Components" columns={['Component', 'Status', 'Source', 'Actions']} rows={[
         ...services.items.map(item => ({ id: item.id, cells: [item.name, <Pill state={item.state} />, 'Manual',
           <div className="actions"><button className="button secondary compact" onClick={() => setMode({ kind: 'component', item })}>Edit</button>
             <button className="button quiet compact" onClick={() => setMode({ kind: 'remove', item })}>Remove</button></div>] })),
-        ...services.monitors.map(item => ({ id: item.id, cells: [item.name, <Pill state={item.state} />, 'Monitor', <a href="#monitors">Manage in Monitoring</a>] })),
+        ...services.monitors.map(item => ({ id: item.id, cells: [item.name, <Pill state={item.state} />, 'Monitor', <a href={'#monitors?monitor='+encodeURIComponent(item.id)}>View monitor</a>] })),
       ]} />
       <section className="card"><div className="table-header"><h2 className="card-title">Incident log</h2></div>
         {incidents.length ? <ul className="incident-feed">{incidents.map(item => <li className="incident-entry" key={item.id}>
@@ -72,13 +76,14 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
         await api('/status-page/components' + (mode.item ? '/' + mode.item.id : ''), mode.item ? 'PATCH' : 'POST', Object.fromEntries(form));
         done();
       }}>
+        <p>Manual component · You control its status.</p>
         <label>Name<Input name="name" required maxLength={80} defaultValue={mode.item?.name} /></label>
         <label>Status<Dropdown name="state" defaultValue={mode.item?.state ?? 'operational'}><StateOptions values={serviceStates} /></Dropdown></label>
       </ActionForm>
     </Modal>}
     {mode?.kind === 'remove' && mode.item && <Modal title="Remove component?" close={close}>
       <ActionForm label="Remove component" close={close} submit={async () => { await api('/status-page/components/' + mode.item?.id, 'DELETE'); done(); }}>
-        <p>Posted incidents stay in the history.</p>
+        <p>Remove <strong>{mode.item.name}</strong>? Posted incidents stay in the history.</p>
       </ActionForm>
     </Modal>}
     {mode?.kind === 'settings' && <Modal title="Page settings" close={close}>
@@ -113,13 +118,20 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
               {services.items.map(item => <Option key={item.id} value={'component:' + item.id}>{item.name}</Option>)}
               {services.monitors.map(item => <Option key={item.id} value={'monitor:' + item.id}>{item.name}</Option>)}
             </Dropdown></label>
-            <label>Impact<Dropdown name="impact"><Option value="minor">Minor</Option><Option value="major">Major</Option><Option value="maintenance">Maintenance</Option></Dropdown></label>
+            <label>Impact on customers<select className="console-input" name="impact" required defaultValue="">
+              <option value="" disabled>Choose impact</option><option value="minor">Minor</option><option value="major">Major</option><option value="maintenance">Maintenance</option>
+            </select></label>
+            <small>Page-wide incidents appear above services. Individual checks can still pass.</small>
           </>}
-          <label>State<Dropdown name="state" defaultValue={mode.item?.state ?? 'investigating'}><StateOptions values={incidentStates} /></Dropdown></label>
+          <label>Investigation progress<Dropdown name="state" defaultValue={mode.item?.state ?? 'investigating'}><StateOptions values={incidentStates} /></Dropdown></label>
+          <p className="hint">{audience}</p>
           <label>Message<Textarea name="message" rows={4} required maxLength={1500} /></label>
         </ActionForm>}
     </Modal>}
     {mode?.kind === 'preview' && <Modal title="Status page preview" close={close}>
+      {!demo && !page.enabled && <ActionForm label="Publish page" close={close} submit={async () => {
+        await api('/status-page','PATCH',{title:page.title, description:page.description, theme:page.theme, enabled:true}); done();
+      }}><p>Anyone with the link can read these services and incidents at {page.path}.</p></ActionForm>}
       <section className="demo-preview" data-theme={page.theme}><h2>{page.title}</h2><p>{page.description}</p>
         {[...services.items, ...services.monitors].map(item => <div key={item.id}><strong>{item.name}</strong><Pill state={item.state} /></div>)}
         <h3>Incident history</h3>{incidents.map(item => <div key={item.id}><strong>{item.title}</strong><Pill state={item.state} />

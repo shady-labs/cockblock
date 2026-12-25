@@ -39,6 +39,8 @@ export interface Monitor {
   status: string;
   recentChecks?: Check[];
   checkedAt?: number;
+  createdAt?: number;
+  freshness?: string;
   heartbeatPath?: string;
 }
 
@@ -51,6 +53,7 @@ export interface Webhook {
 }
 
 export interface Delivery {
+  id?: string;
   subscription: string;
   event: string;
   state: string;
@@ -59,6 +62,9 @@ export interface Delivery {
 }
 
 export interface Service {
+  checkedAt?:number;
+  intervalSeconds?:number;
+  freshness?:string;
   id: string;
   name: string;
   state: string;
@@ -116,6 +122,13 @@ export interface ServerSample {
   uptime: number;
   services?: {
     docker: string;
+    dockerIssue?:string;
+    dockerComplete?:boolean;
+    dockerObservedAt?:number;
+    dockerLimit?:number;
+    checksComplete?:boolean;
+    checksObservedAt?:number;
+    checksIssue?:string;
     config: string;
     containers: { name: string; state: string; health: string }[];
     checks: { name: string; type: string; up: boolean; code?: number; latency: number }[];
@@ -163,7 +176,7 @@ interface WorkspaceRow {
 interface UserRow { id: string; handle: string; name: string; created: number; sessions: number; owner: boolean; admin: boolean; suspended: boolean }
 export interface AdminOverview {
   handle: string; now: number; until: number; worker: boolean; canManageAdmins: boolean;
-  settings: { heartbeat: number; capacity: number };
+  settings: { completed?:number; last_failure?:number; overdue?:number; oldest_due?:number; heartbeat: number; capacity: number };
   workspaces: WorkspaceRow[];
   users: UserRow[];
   servers: { id: string; workspace: string; name: string; seen?: number; cpu?: number; used: number; memory: number; disk_used: number; disk: number }[];

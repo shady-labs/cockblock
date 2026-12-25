@@ -1,7 +1,10 @@
+import { FirstSteps } from './FirstSteps';
+import { HttpError } from '../shared/http';
+import { targetIdentity, safeTarget, checkState } from './monitorState';
 import { CheckHistory, CheckStrip } from './MonitorAnalytics';
 import { Dropdown, Option, Input } from '../shared/controls';
 import { useCallback, useEffect, useState } from 'react';
-import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components';
+import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, field, time } from '../shared/components';
 import type { List, Monitor } from '../shared/contracts';
 import type { FeatureProps } from './resources';
 import { useResource } from '../shared/useResource';
@@ -12,27 +15,42 @@ function visibilityLabel(item: Monitor) {
   // Older APIs only report the status-page setting.
   return item.published ? 'Listed on status page' : 'Off status page';
 }
-const monitorTypes = { http: 'HTTP', tcp: 'TCP', heartbeat: 'Heartbeat' };
-type Mode = { kind: 'edit' | 'details' | 'delete'; item: Monitor } | { kind: 'new' } | { kind: 'heartbeat'; url: string };
+const monitorTypes = { http: 'Website', tcp: 'TCP port', heartbeat: 'Scheduled job' };
+type Mode = { kind: 'edit' | 'details' | 'delete'; item: Monitor } | { kind: 'new'; seed?:Monitor } | { kind: 'heartbeat'; url: string };
 
-function MonitorForm({ item, pilot, demo, close, save }: {
-  item?: Monitor; pilot: boolean; demo: boolean; close(): void; save(data: object): Promise<void>;
+function MonitorForm({ item, seed, separate, pilot, demo, close, save }: {
+  item?: Monitor; seed?:Monitor; separate(item:Monitor):void; pilot: boolean; demo: boolean; close(): void; save(data: object): Promise<void>;
 }) {
-  const [type, setType] = useState<Monitor['type']>(item?.type ?? 'http');
+  const [type, setType] = useState<Monitor['type']>(item?.type ?? seed?.type ?? 'http');
   const min = pilot ? 120 : 30;
-  return <ActionForm close={close} label={item ? 'Save monitor' : 'Create monitor'} submit={data => save({
-    name: field(data, 'name'), type,
+  const [target,setTarget] = useState(item?.target ?? seed?.target ?? '');
+  const [name,setName] = useState(item?.name ?? '');
+  const changed = item && type!=='heartbeat' && targetIdentity(target,type)!==targetIdentity(item.target??'',type);
+  const defaultName = safeTarget(target).split('/')[0].slice(0,80);
+  return <ActionForm close={close} label={changed ? 'Replace target' : item ? 'Save monitor' : 'Create monitor'} submit={data => save({
+    name: field(data, 'name') || defaultName, type,
+    ...(changed ? {replaceTarget:true, expectedTarget:item.target} : {}),
     intervalSeconds: Number(field(data, 'intervalSeconds')), failureThreshold: Number(field(data, 'failureThreshold')),
     published: data.has('published'), paused: data.has('paused'),
-    ...(type === 'heartbeat' ? {} : { target: field(data, 'target') }),
+    ...(type === 'heartbeat' || (item && !changed) ? {} : { target: field(data, 'target') }),
   })}>
-    <label>Name<Input name="name" required maxLength={80} defaultValue={item?.name} placeholder="Production API" /></label>
+
     {!item && <label>Monitor type<Dropdown value={type} onValueChange={value => setType(value as Monitor['type'])}>
       {Object.entries(monitorTypes).map(([key, label]) => <Option key={key} value={key}>{label}</Option>)}
     </Dropdown></label>}
-    {type !== 'heartbeat' && <label>Endpoint<Input name="target" required maxLength={400} defaultValue={item?.target ?? ''}
+    {type !== 'heartbeat' && <label> {type==='http'?'Website URL':'Host and port'}<Input name="target" required maxLength={400} value={target} onChange={e=>setTarget(e.target.value)}
       placeholder={type === 'tcp' ? 'example.com:443' : 'https://example.com/health'} /></label>}
+    <label>Display name<Input name="name" required={!defaultName || !!item} maxLength={80} value={name} onChange={e=>setName(e.target.value)} placeholder={defaultName || 'Nightly backup'} /></label>
+    {changed && <section key={target} className="quality-warning" aria-live="polite">
+      <strong>Replace this endpoint?</strong>
+      <p>{safeTarget(item.target)} → {safeTarget(target)}</p>
+      <p>Previous checks will be cleared. Resolve any active automatic incident first, or keep its history by creating another monitor.</p>
+      <button type="button" className="button secondary" onClick={()=>separate({...item,target})}>Create separate monitor</button>
+      <label className="checkbox"><Input type="checkbox" required/>I understand the history will be lost</label>
+    </section>}
     {demo && <p className="hint">Demo checks use sample data.</p>}
+    {!item && <small>Default · Private · Every {Math.max(60,min)}s · Down after 2 failures</small>}
+    <details open={!!item}><summary>Customize timing and visibility</summary>
     <div className="two-fields">
       <label>Interval in seconds<Input name="intervalSeconds" type="number" min={min} max={86400} required defaultValue={item?.intervalSeconds ?? Math.max(60, min)} /></label>
       <label>Failures before alert<Input name="failureThreshold" type="number" min={1} max={10} required defaultValue={item?.failureThreshold ?? 2} /></label>
@@ -40,6 +58,7 @@ function MonitorForm({ item, pilot, demo, close, save }: {
     <label className="checkbox"><Input name="published" type="checkbox" defaultChecked={item?.published} />Show on the public status page</label>
     {(item?.visibility === 'both' || item?.visibility === 'radar') && <p className="hint">This check also appears on public radar. Unchecking the status page alone keeps it on radar. Pause it to stop radar sharing.</p>}
     {item && <label className="checkbox"><Input name="paused" type="checkbox" defaultChecked={item.paused} />Pause checks</label>}
+    </details>
   </ActionForm>;
 }
 
@@ -55,25 +74,42 @@ export default function Monitors({ api, demo, pilot, revision, command, consumeC
   }, [command, consumeCommand]);
   const close = () => setMode(undefined);
   const monitors = data?.items ?? [];
+  const [requested, setRequested] = useState(()=>new URLSearchParams(location.hash.split('?')[1]).get('monitor'));
+  useEffect(()=>{
+    const item=data?.items.find(m=>m.id===requested);
+    if(item){setMode({kind:'details',item});setRequested(null);}
+  },[requested,data]);
   return <>
-    <Heading title="Monitors" description="Check results for endpoints and scheduled jobs.">
+    {(!data || !!monitors.length) && <Heading title="Monitors" description="Check results for endpoints and scheduled jobs.">
       <button className="button primary" onClick={() => setMode({ kind: 'new' })}>New monitor</button>
-    </Heading>
+    </Heading>}
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
     {!data && !error && <Loading inline label="Loading monitors…" />}
-    {data && <Table title="Check activity" columns={['Monitor', 'Recent checks', 'Status', 'Schedule', 'Actions']} rows={monitors.map(item => ({
-      id: item.id, cells: [
-        <><strong>{item.name}</strong><small>{item.target ?? 'Scheduled job'}</small><small>{monitorTypes[item.type]} · {demo ? (item.published ? 'In demo preview' : 'Off demo preview') : visibilityLabel(item)}</small></>,
-        <CheckStrip checks={item.recentChecks ?? []} />, <Pill state={item.status} />,
-        <>Every {item.intervalSeconds}s <small>{time(item.checkedAt)}</small></>,
-        <div className="actions"><button className="button quiet compact" onClick={() => setMode({ kind: 'details', item })}>Details</button>
-          <button className="button secondary compact" onClick={() => setMode({ kind: 'edit', item })}>Edit</button></div>,
-      ],
-    }))} />}
+    {data && !monitors.length && <FirstSteps start={()=>setMode({kind:'new'})}/>}
+    {!!monitors.length && <section className="card card-body monitor-list" aria-label="Check activity">
+      <div className="actions"><strong>{monitors.length} monitors</strong><small>Last 24 checks · {demo?'Simulated':'Auto-refreshing'}</small></div>
+      {monitors.map(item=>{
+        const state=checkState(item);
+        const latency=item.recentChecks?.[0]?.latency;
+        return <article className="monitor-line" key={item.id}>
+          <div><button className="monitor-link" onClick={()=>setMode({kind:'details',item})}>{item.name}</button>
+          <small>{safeTarget(item.target) || 'Scheduled job'} · {visibilityLabel(item)}</small></div>
+          <CheckStrip checks={item.recentChecks ?? []}/>
+          <Pill state={state}/>
+          <div>{latency!=null && <strong>{latency} ms</strong>}
+            <small>{item.checkedAt?time(item.checkedAt):item.paused?'Paused':item.type==='heartbeat'?'Waiting for first heartbeat':'Waiting for first check · within '+item.intervalSeconds+'s'}</small>
+            {state==='stale' && <small>Overdue · Check scheduling before retrying.</small>}</div>
+          <button className="button quiet compact" aria-label={'Edit '+item.name} onClick={()=>setMode({kind:'edit',item})}>Edit</button>
+        </article>;
+      })}
+      <a className="link-inline" href="#alerts">Set up alerts →</a>
+    </section>}
     {mode?.kind === 'details' && <Modal title={mode.item.name} close={close}>
-      <CheckHistory api={api} item={mode.item} demo={demo} />
+      <div className="actions"><button className="button secondary" onClick={()=>setMode({kind:'edit',item:mode.item})}>Edit monitor</button>
+        <a href={'#alerts?monitor='+encodeURIComponent(mode.item.id)}>Add an alert</a></div>
+      <CheckHistory api={api} item={monitors.find(m=>m.id===mode.item.id)??mode.item} demo={demo} />
       <div className="actions end"><button className="button danger" onClick={() => setMode({ kind: 'delete', item: mode.item })}>Delete monitor</button>
-        <button className="button secondary" onClick={() => setMode({ kind: 'edit', item: mode.item })}>Edit monitor</button></div>
+</div>
     </Modal>}
     {mode?.kind === 'delete' && <Modal title="Delete monitor?" close={close}>
       <ActionForm label="Delete monitor" close={close} submit={async () => { await api('/monitors/' + mode.item.id, 'DELETE'); close(); refresh(); }}>
@@ -81,8 +117,11 @@ export default function Monitors({ api, demo, pilot, revision, command, consumeC
       </ActionForm>
     </Modal>}
     {(mode?.kind === 'new' || mode?.kind === 'edit') && <Modal title={mode.kind === 'new' ? 'New monitor' : 'Edit monitor'} close={close}>
-      <MonitorForm item={mode.kind === 'edit' ? mode.item : undefined} pilot={pilot} demo={demo} close={close} save={async payload => {
-        const saved = await api<Monitor>(mode.kind === 'edit' ? '/monitors/' + mode.item.id : '/monitors', mode.kind === 'edit' ? 'PATCH' : 'POST', payload);
+      <MonitorForm key={mode.kind} seed={mode.kind==='new'?mode.seed:undefined} separate={seed=>setMode({kind:'new',seed})} item={mode.kind === 'edit' ? mode.item : undefined} pilot={pilot} demo={demo} close={close} save={async payload => {
+        const saved = await api<Monitor>(mode.kind === 'edit' ? '/monitors/' + mode.item.id : '/monitors', mode.kind === 'edit' ? 'PATCH' : 'POST', payload).catch(error=>{
+          if(error instanceof HttpError && error.status===409) refresh();
+          throw error;
+        });
         if (saved.heartbeatPath) setMode({ kind: 'heartbeat', url: new URL(saved.heartbeatPath, location.origin).href });
         else close();
         refresh();

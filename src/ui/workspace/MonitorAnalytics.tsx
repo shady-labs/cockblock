@@ -58,6 +58,7 @@ function history(data:MonitorAnalytics):Point[]{
 }
 
 export function CheckHistory({api,item,demo}:{api:Request;item:Monitor;demo:boolean}){
+  const [all,showAll]=useState(false);
   const [span,setSpan]=useState('Live');
   const load=useCallback(async(signal:AbortSignal)=>{
     const base='/monitors/'+item.id;
@@ -75,22 +76,24 @@ export function CheckHistory({api,item,demo}:{api:Request;item:Monitor;demo:bool
   const visibleEvents=Array.from(groups.values()).flat().sort((a,b)=>b.created-a.created);
   const comparison=visibleEvents.length ? compareLatency(checks,visibleEvents[0]) : null;
   const s=stats??summary(checks);
-  const stale=!item.paused && checks[0] && Date.now()-checks[0].time>(item.intervalSeconds*2+60)*1000;
+  const stale=!item.paused && checks[0] && Date.now()-checks[0].time>(item.intervalSeconds+90)*1000;
   return <>
     <Ranges options={spans.map(s=>[s,s] as const)} value={span} onChange={setSpan}/>
     {error && <p role="alert">Refresh failed. <button onClick={refresh}>Retry</button></p>}
     {!error && data?.span!==span && <Loading inline label="Loading checks…" />}
     {data?.span===span && <>
-      <p className="hint">{item.paused?'Paused':stale?'Stale':demo?'Simulated':'Latest check'} · {time(checks[0]?.time)} · {stats?'Average response':'Latest 24 checks'}</p>
+      <p className="hint">{item.paused?'Paused':stale?'Stale':!checks.length?'Waiting for first check':demo?'Simulated':'Latest check'} {checks.length>0 && ' · '+time(checks[0].time)} · {stats?'Average response':'Latest 24 checks'}</p>
       <Chart key={span} points={markDeployments(stats?history(stats):readings(checks),groups)} label={item.name+' response'} className="metric-plot"/>
       {visibleEvents.length>0 && <small className="hint">◆ {visibleEvents.length} workspace deployment{visibleEvents.length===1?'':'s'} · inspect a marker for details</small>}
       {comparison && <p className="hint">Recent average response around {visibleEvents[0].commit.slice(0,8)} · {comparison.beforeMs} ms before ({comparison.beforeCount} samples) · {comparison.afterMs} ms after ({comparison.afterCount} samples). Timing alone does not establish cause.</p>}
       {deployments.error && <small role="alert">Deployment history unavailable or stale.</small>}
       <div className="actions"><DiagnosticCopy report={monitorReport(item,checks,visibleEvents)}/></div>
-      <dl className="monitor-stats">{Object.entries({'Uptime':uptime(s.passing,s.total),'Passing':s.passing,'Failed':s.total-s.passing,'Avg':ms(s.average),'Min':ms(s.min),'Max':ms(s.max),P95:ms(s.p95),P99:ms(s.p99)}).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      {checks.find(c=>c.state==='down') && <p>Latest failure · {time(checks.find(c=>c.state==='down')?.time)}</p>}
+      <details><summary>Statistics &amp; percentiles</summary><dl className="monitor-stats">{Object.entries({'Uptime':uptime(s.passing,s.total),'Passing':s.passing,'Failed':s.total-s.passing,'Avg':ms(s.average),'Min':ms(s.min),'Max':ms(s.max),P95:ms(s.p95),P99:ms(s.p99)}).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></details>
     </>}
-    {data && <Table title="Recent checks" columns={['Time','Status','Result']} rows={checks.map((c,i)=>({
+    {data && <Table title="Recent checks" columns={['Time','Status','Result']} rows={checks.slice(0,all?24:3).map((c,i)=>({
       id:c.time+':'+i,cells:[time(c.time),<Pill state={c.state}/>,c.detail]
     }))}/>}
+    {checks.length>3 && <button className="button quiet" onClick={()=>showAll(!all)}>{all?'Show fewer':'Show all '+checks.length+' checks'}</button>}
   </>;
 }

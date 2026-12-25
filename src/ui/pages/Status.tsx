@@ -13,6 +13,7 @@ function summary({ components, incidents }: StatusSnapshot) {
   if (components.some(item => item.state === 'down') || open.some(item => item.impact === 'major')) return ['down', 'Service disruption'];
   if (components.some(item => item.state === 'degraded') || open.some(item => item.impact === 'minor')) return ['degraded', 'Some services are degraded'];
   if (components.some(item => item.state === 'maintenance') || open.some(item => item.impact === 'maintenance')) return ['maintenance', 'Maintenance in progress'];
+  if (components.some(item => item.state === 'stale')) return ['pending','Some checks are overdue'];
   if (components.some(item => item.state === 'pending')) return ['pending', 'Waiting for service checks'];
   if (components.some(item => item.state === 'paused')) return ['pending', 'Some checks are paused'];
   if (components.some(item => item.state === 'operational')) return ['operational', 'All services operational'];
@@ -60,7 +61,7 @@ function Notice({ item, affected }: { item: Incident; affected?: string }) {
   const updates = [...item.updates].sort((a, b) => b.time - a.time);
   const id = item.id && 'incident-' + encodeURIComponent(item.id);
   const resolved = item.state === 'resolved';
-  const timeline = <ol>{updates.map((update, index) =>
+  const timeline = (list:typeof updates) => <ol>{list.map((update, index) =>
     <li key={index}>
       <div className="update"><strong>{stateNames[update.state] ?? update.state}</strong><Timestamp time={update.time} /></div>
       <p>{update.message}</p>
@@ -75,8 +76,8 @@ function Notice({ item, affected }: { item: Incident; affected?: string }) {
       {item.opened != null && <span>Opened <Timestamp time={item.opened} /></span>}
     </div>
     {updates.length > 0 && (resolved
-      ? <details><summary>{updates.length} {updates.length === 1 ? 'update' : 'updates'}</summary>{timeline}</details>
-      : timeline)}
+      ? <details><summary>{updates.length} {updates.length === 1 ? 'update' : 'updates'}</summary>{timeline(updates)}</details>
+      : <>{timeline(updates.slice(0,1))}{updates.length>1 && <details><summary>Earlier updates</summary>{timeline(updates.slice(1))}</details>}</>)}
   </article>;
 }
 
@@ -87,11 +88,17 @@ export function Status({ page:initial, slug }: { page: StatusSnapshot; slug: str
     throw error;
   }),[slug]);
   const {data,error}=useResource(load,0,30000);
-  const page=data ?? initial;
+  const snapshot=data ?? initial;
+  const tick=data ? Date.now() : Date.parse(snapshot.updatedAt);
+  const page={...snapshot, components:snapshot.components.map(item=>{
+    if(item.source==='manual'||item.state==='down'||item.state==='paused')return item;
+    const stale=item.freshness==='stale'||(item.checkedAt&&item.intervalSeconds&&tick-item.checkedAt>(item.intervalSeconds+90)*1000);
+    return stale||error ? {...item,state:'stale'} : item;
+  })};
   useEffect(()=>{
     document.documentElement.dataset.theme=page.theme;
     document.title=page.title+' · Service status';
-  },[page]);
+  },[page.theme,page.title]);
   if(data===null)return <main><h1>Page unavailable</h1></main>;
   const timestamp = Date.parse(page.updatedAt);
   const today = Math.floor(timestamp / dayMs);
@@ -104,7 +111,7 @@ export function Status({ page:initial, slug }: { page: StatusSnapshot; slug: str
     <Notice key={item.id ?? index} item={item} affected={item.componentId ? names.get(item.componentId) : undefined} />;
   return <main>
     <header>
-      <div className="row eyebrow"><span>Service status</span><div>{error ? "Stale · retrying" : data ? "Live" : "Snapshot"} <Timestamp time={timestamp} /></div></div>
+      <div className="row eyebrow"><span>Service status</span><div>{error ? "Stale · retrying" : data ? "Page refreshed" : "Snapshot"} <Timestamp time={timestamp} /></div></div>
       <h1 className="page-heading">{page.title}</h1>
       {page.description && <p>{page.description}</p>}
     </header>
@@ -120,7 +127,7 @@ export function Status({ page:initial, slug }: { page: StatusSnapshot; slug: str
       </div>
     </div>
     {active.length > 0 && <section>
-      <h2 className="card-title">Active incidents</h2>{active.map(notice)}
+      <h2 className="card-title">Active incidents</h2>{active.some(i=>!i.componentId&&!i.monitorId)&&healthy===page.components.length&&healthy>0 && <p>Page-wide incident · Individual services are operational.</p>}{active.map(notice)}
     </section>}
     <section>
       <h2 className="card-title row">Services
@@ -132,6 +139,7 @@ export function Status({ page:initial, slug }: { page: StatusSnapshot; slug: str
           <div className="row"><strong>{item.name}</strong>
             <span className={'pill ' + item.state}>{item.state === 'down' ? 'Unavailable' : stateNames[item.state] ?? item.state}</span>
           </div>
+          {item.source !== 'manual' && item.checkedAt && <small>Last check · <Timestamp time={item.checkedAt}/>{item.freshness==='stale'?' · Overdue':''}</small>}
           {item.source !== 'manual' && <History item={item} today={today} days={days} />}
         </li>)}</ul> : <p>No services published.</p>}
     </section>

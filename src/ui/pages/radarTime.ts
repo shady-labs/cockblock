@@ -3,7 +3,7 @@ import type { RadarItem } from '../shared/contracts';
 export const refreshSeconds = 10;
 
 export function stateOf(item: RadarItem, now: number) {
-  return !item.checked ? 'pending' : now - item.checked > (item.period * 2 + 60) * 1000 ? 'stale' : item.state;
+  return !item.checked ? 'pending' : now - item.checked > (item.period + 90) * 1000 ? 'stale' : item.state;
 }
 
 export function timing(item: RadarItem, now: number) {

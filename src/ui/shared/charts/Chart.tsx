@@ -17,8 +17,15 @@ export function stamp(time: number, end?: number) {
 export function Ranges<T extends string|number>({options,value,onChange}: {
   options: readonly (readonly [T,string])[]; value:T; onChange:(t:T)=>void;
 }) {
-  return <div className="time-picker" role="group" aria-label="Graph timeframe">
-    {options.map(([key,label]) => <button type="button" key={key} aria-pressed={value===key} onClick={()=>onChange(key)}>{label}</button>)}
+  const primary = options.filter(([,label])=>options.length<=4 || ['Live','1h','24h','7d'].includes(label));
+  const more = options.filter(o=>!primary.includes(o));
+  return <div className="time-picker"  role="group" aria-label="Graph timeframe">
+    {primary.map(([key,label]) => <button type="button" key={key} aria-pressed={value===key} onClick={()=>onChange(key)}>{label}</button>)}
+    {!!more.length && <select aria-label="More timeframes" value={more.some(([v])=>v===value)?String(value):''}
+      onChange={e=>{const option=more.find(([v])=>String(v)===e.target.value);if(option)onChange(option[0]);}}>
+      <option value="" disabled>More</option>
+      {more.map(([key,label])=><option key={key} value={key}>{label}</option>)}
+    </select>}
   </div>;
 }
 
