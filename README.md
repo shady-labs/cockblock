@@ -1,5 +1,7 @@
 # down bad web
 
+Browse the [proposed roadmap](IDEAS.md#proposed-roadmap) and [questions for the team](IDEAS.md#questions-for-the-team). To suggest a change, describe the customer problem, a trade-off and how we could test the idea.
+
 ## Sprint 4 · Developers
 
 [Try the interactive example](https://cockblock.vercel.app/#ai) · [Open Developers in the demo](https://cockblock.vercel.app/demo#developers) · [Setup guide](https://cockblock.vercel.app/get-started.md)
