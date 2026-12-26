@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preserve the optional agent version and installation type when forwarding machine reports. Existing reporters remain compatible.
+
 - Pin verified agent v1.3.2 downloads for Windows, macOS and Linux. Check the legacy Linux enrollment helper against the signed installer from the same release.
 - Start with a website, machine or status page. Add a backup passkey and review assistant access separately.
 - Keep server removal tied to one machine and require confirmation before replacing a monitor target.

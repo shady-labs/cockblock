@@ -1,5 +1,11 @@
 # down bad web handoff
 
+## Compatibility · agent report gateway
+
+The gateway preserves the optional Downbad-Agent build identifier only for POST /v1/agent/report. It still drops ambient cookies from bearer endpoints. Legacy hosts send no identifier. The API validates the metadata and continues to own authentication. Keep this forwarding rule when changing the dashboard or rolling back release pins.
+
+Node 24 build, typecheck and all 55 tests passed with isolated upstream fixtures. Check the preview SHA and verify the gateway before rolling out new agents. No download, updater, database or permission changes in this step.
+
 ## Go maintenance · Agent v1.3.2
 
 The [agent release](https://github.com/shady-labs/downbad-agent/releases/tag/v1.3.2) matches master commit fef4885. Verified all nine GitHub digests, the signed manifest, all seven payload hashes, the clean Go module and the Linux install script bytes against the reviewed build. Existing services retain their version and identity.

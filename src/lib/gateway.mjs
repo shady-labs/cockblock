@@ -31,6 +31,9 @@ export function gateway(origin, appOrigin) {
     for (const key of ['accept', 'origin', 'content-type', 'authorization','mcp-protocol-version']) {
       if (req.headers[key]) headers.set(key, req.headers[key]);
     }
+    if (target.pathname === '/v1/agent/report' && req.method === 'POST' && req.headers['downbad-agent']) {
+      headers.set('downbad-agent', req.headers['downbad-agent']);
+    }
     if ((target.pathname.startsWith('/app/api/') || target.pathname.startsWith('/v1/') ||
         target.pathname === '/mcp') && req.headers['x-downbad-workspace'] !== undefined) {
       headers.set('x-downbad-workspace', req.headers['x-downbad-workspace']);
