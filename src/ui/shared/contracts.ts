@@ -141,7 +141,27 @@ export interface ServerSample {
   };
 }
 
+export interface AgentUpdate {
+  version?: string;
+  managed?: boolean;
+  kind?: 'windows' | 'macos' | 'linux' | 'docker';
+  state?: 'idle' | 'checking' | 'current' | 'available' | 'scheduled' | 'updating' | 'failed' | 'rolled_back';
+  latest?: string;
+  checkedAt?: number;
+  updatedAt?: number;
+  checkId?: number;
+}
+
+export interface UpdatePolicy {
+  automatic: boolean;
+  pin: string;
+  windowUTC: string;
+  checkId: number;
+}
+
 export interface Server {
+  agent?: AgentUpdate;
+  updatePolicy?: UpdatePolicy;
   enrollmentState?: 'unclaimed'|'expired'|'claimed'|'active'|'failed';
   id: string;
   name: string;

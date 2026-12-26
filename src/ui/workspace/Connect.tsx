@@ -169,6 +169,7 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
       </Dropdown></div>
     </div>
     <p>The agent runs in the background and sends CPU, memory, disk, network and system details to this private workspace. Remove it in Infrastructure to stop reports.</p>
+    <p>New agents install signed stable updates automatically. Change this in Infrastructure → Agent updates.</p>
     <p>Only approve a setup you started. This grants no AI assistant or MCP access.</p>
     <form onSubmit={event=>{event.preventDefault(); void decide('approve');}}>
       {failure && <p role="alert">{failure}</p>}

@@ -8,7 +8,7 @@ export function MachineSetup({demo,children}:{demo:boolean;children:ReactNode}) 
   const [path,setPath]=useState<'assistant'|'manual'>();
   if (demo) return <>{children}</>;
   return <>
-    <p>Check for an existing server first. Run setup on the target machine.</p>
+    <p>Check for an existing server first. Run setup on the target machine. Signed stable updates install automatically. Change this in Agent updates.</p>
     <div className="actions">
       <button type="button" className="button secondary" aria-pressed={path==='assistant'} onClick={()=>setPath('assistant')}>Set up with AI</button>
       <button type="button" className="button secondary" aria-pressed={path==='manual'} onClick={()=>setPath('manual')}>Install manually</button>

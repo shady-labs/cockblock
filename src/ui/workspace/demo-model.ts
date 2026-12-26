@@ -58,6 +58,8 @@ export function createDemo(initialOutage = false) {
     const wave = Math.sin(x*.45)+Math.cos(x*.93);
     const cpu=high?96:Math.round(34+i*5+wave*8+6*Math.cos(x*2.7));
     server.state=high?'warning':'online';
+    server.agent ??= {managed:true,kind:'docker',version:'v1.4.0',state:'current',checkedAt:time,updatedAt:time};
+    server.updatePolicy ??= {automatic:true,pin:'',windowUTC:'',checkId:0};
     server.history.push({
       time, cpu, kernel:'6.8.0', arch:'amd64', cores:8, uptime:299040+Math.floor((time-start)/1000),
       memory:16*GiB,memoryUsed:Math.round((8+wave*.6)*GiB),disk:160*GiB,diskUsed:Math.round((49+2*Math.cos(x*.13))*GiB),
@@ -227,6 +229,14 @@ export function createDemo(initialOutage = false) {
     const index = list.findIndex(o=>o.id===key);
     const item = list[index];
     if (!item) throw new Error('Reset the demo to restore this item.');
+    if (verb==='updates' && method==='POST' && 'history' in item && item.updatePolicy && item.agent) {
+      if (body.check === true) {
+        item.agent.checkedAt = item.agent.checkId = item.updatePolicy.checkId = Date.now();
+      } else {
+        Object.assign(item.updatePolicy,{automatic:body.automatic===true,pin:body.pin,windowUTC:body.windowUTC});
+      }
+      return item.updatePolicy;
+    }
     if (verb === 'checks' && 'recentChecks' in item) return {items:item.recentChecks};
     if (verb === 'test' && 'event' in item) return deliver(item,'test','Simulated delivery');
     if (item===api && outage && (method==='DELETE'||body.paused||body.published===false)) throw new Error('Restore the API first.');

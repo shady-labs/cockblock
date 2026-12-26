@@ -283,3 +283,17 @@ test('only the running agent report forwards its build identifier', async t => {
     assert.equal(await response.text(),path==='/v1/agent/report'?build:'');
   }
 });
+
+test('machine guides disclose scheduled work and retire the updater before the reporter', async t=>{
+  const base=await listen(t,createSite('http://localhost:1'));
+  const guide=await (await fetch(base+'/get-started.md')).text();
+  for (const note of ['DOWNBAD_AUTO_UPDATE=0','SYSTEM','Local Service','signed stable updates']) assert.ok(guide.includes(note),note);
+  for(const path of ['/docs.md','/llms-full.txt']){
+    const doc=await (await fetch(base+path)).text();
+    const disable=doc.indexOf('"$HOME/.overline/updates/updater" updates disable');
+    assert.ok(disable>=0 && disable<doc.indexOf('docker rm overline-agent'),path);
+    for(const note of ['/opt/downbad-agent/updates/updater updates disable linux','0755','OpenSSL 3','Scheduled checks continue','DOWNBAD_AUTO_UPDATE=0']) {
+      assert.ok(doc.includes(note),path+' lacks '+note);
+    }
+  }
+});

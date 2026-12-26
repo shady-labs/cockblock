@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in down bad"}</p>
 <section>
+<h2>Manage agent updates</h2>
+<p>Agent v1.4.0 · New machines install signed stable updates automatically. For older machines, run one verified command from Infrastructure → Agent updates. Review the running version, schedule updates or switch to manual. <a href="/docs#servers">See update options →</a></p>
+</section>
+<section>
 <h2>Updated machine downloads</h2>
 <p>Agent v1.3.2 · Windows, macOS and Linux downloads now use Go 1.27.5. Existing machines keep their installed version. <a href="/docs#servers">Review setup →</a></p>
 </section>

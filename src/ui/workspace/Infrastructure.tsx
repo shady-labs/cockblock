@@ -1,3 +1,4 @@
+import {AgentUpdates} from './AgentUpdates';
 import { MachineSetup, ServerProgress } from './MachineSetup';
 import {DiagnosticCopy} from './DiagnosticCopy';
 import {serverReport} from './diagnostics';
@@ -25,9 +26,10 @@ export default function Infrastructure({ api, workspace, demo, revision, command
       consumeCommand?.();
     }
   }, [command, consumeCommand]);
+  const [updates, manage] = useState<{workspace:string; id:string; name:string}>();
   const [remove, confirm] = useState<{workspace:string; id:string; name:string}>();
   const [search, find] = useState('');
-  const close = () => { setDialog(undefined); confirm(undefined); };
+  const close = () => { setDialog(undefined); confirm(undefined); manage(undefined); };
   const servers = data?.items ?? [];
   const selected = servers.find(server => server.id === selection) ?? servers[0];
   const matching = servers.filter(s => s.name.toLowerCase().includes(search.toLowerCase()));
@@ -39,6 +41,11 @@ export default function Infrastructure({ api, workspace, demo, revision, command
   useEffect(() => {
     if (selected && selected.id !== selection) setSelection(selected.id);
   }, [selected, selection]);
+  const match = updates && !dialog && !error && updates.workspace === workspace &&
+    selected?.id === updates.id && selected.name === updates.name;
+  useEffect(() => {
+    if (updates && !match) manage(undefined);
+  }, [updates,match]);
   const sample = selected?.history.at(-1);
   return <>
     <Heading title="Infrastructure" description={servers.length?servers.length+' machines · '+servers.filter(s=>s.state==='online').length+' online':'Connect a Windows, macOS or Linux machine.'}>
@@ -77,6 +84,11 @@ export default function Infrastructure({ api, workspace, demo, revision, command
           <div><h2 className="selected-server">{selected.name}</h2>{sample && <p className="hint">Last agent report {time(sample.time)}</p>}</div>
           <div className="actions">
             <button className="button secondary compact" onClick={() => setDialog('alert')}>Alert on all servers</button>
+            {(sample || selected.agent) && <button className="button secondary compact" disabled={!!error}
+              onClick={()=>manage({workspace,id:selected.id,name:selected.name})}>
+              Agent updates{selected.agent?.state==='available' ? ' · Available' :
+                selected.agent?.state==='failed' ? ' · Failed' : selected.agent?.state==='rolled_back' ? ' · Rolled back' : ''}
+            </button>}
             <details><summary>Manage server</summary>
               <DiagnosticCopy report={serverReport(selected)}/>
               <button className="button quiet compact" onClick={() => confirm({workspace,id:selected.id,name:selected.name})}>Remove server</button>
@@ -120,6 +132,7 @@ export default function Infrastructure({ api, workspace, demo, revision, command
     {dialog === 'alert' && <Modal title="New infrastructure alert" close={close}>
       <AlertForm api={api} demo={demo} monitors={[]} infrastructure close={close} saved={refresh} />
     </Modal>}
+    {match && <AgentUpdates server={selected} api={api} demo={demo} close={close} refresh={refresh}/>}
     {remove && valid && <Modal title={'Remove ' + remove.name + '?'} close={close}>
       <ActionForm label="Remove server" close={close} submit={async () => { if (!valid) return; await api('/servers/' + encodeURIComponent(remove.id), 'DELETE'); close(); refresh(); }}>
         <p><strong>{remove.name}</strong> · {remove.workspace} · {remove.id}</p>
