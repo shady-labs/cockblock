@@ -8,9 +8,9 @@ const flows = [
     steps: [
       'Which target? This computer, a remote server, a website or a project?',
       'AWS · api-prod · server health and website uptime. Review the plan before installation.',
-      'Verify the machine and choose a workspace in your browser.',
+      'Review the host, workspace and endpoint. Choose Connect & monitor.',
       'Agent running. Waiting for the first report.',
-      'First report received in Infrastructure. Link an uptime check when ready.',
+      'First report received. Uptime monitor linked. First check passed.',
     ],
   },
   {label: 'Monitor a project', prompt: 'Monitor this project using https://cockblock.vercel.app/get-started.md. Show the plan first.', steps: ['Found a website and a public API.', 'Plan: 2 private checks every 120s. No public changes.', 'Ready for review. Apply these checks?']},

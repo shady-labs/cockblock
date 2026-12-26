@@ -1,5 +1,14 @@
 # down bad web handoff
 
+## Sprint 4.9 · One browser decision
+
+Ship API migration 018 and check runtime and worker health before rolling out the web. Roll back web first, keep SQL additive. The web works with published agent v1.4.0 by offering Both and an endpoint field in /connect. [Agent #36](https://github.com/shady-labs/downbad-agent/pull/36) adds optional prefill in source. Never instruct assistants to set the endpoint environment variable on a binary without support. A new signed release and verification of all downstream pins are separate release steps. [Skills #27](https://github.com/shady-labs/downbad-skills/pull/27) follows the live guide.
+
+- `Connect.tsx` reviews an exact, immutable proposal or an optional browser entry. Existing host-only approval is unchanged. The signed-in browser posts one decision to the same device request. No separate monitor permission or MCP key. Keep the code and endpoint out of URLs, logs and persistent browser storage.
+- A first accepted report triggers creation or reuse and linking on the API, even if the user closed the page. For desktop also wait for the running signal. Progress reports the monitor separately from the server and waits for a timestamped result. A failure never means the host needs another install. Review linked monitors, quota and matching endpoints first.
+- `Coverage.tsx` and `Linked.tsx` offer existing-host recovery through a workspace-bound POST /app/api/links with serverId, expectedName and monitorTarget. The dashboard session authorizes the action. Preserve the separate manual link contract.
+- Rehearsed new account → one approval → browser closed → simulated host report → reload → linked private monitor → duplicate-safe reuse with local Go, TLS PostgreSQL and Chrome. Also checked server-only setup, denial and legacy endpoint entry, both themes, existing hosts and review of linked results. Production checks stay read-only. No customer VM used.
+
 ## Sprint 4.8 · Unified onboarding
 
 Deploy [API #119](https://github.com/shady-labs/downbad-infra/pull/119) with additive migration 017 before the web change. Then merge [agent #35](https://github.com/shady-labs/downbad-agent/pull/35) and [skills #26](https://github.com/shady-labs/downbad-skills/pull/26). Keep v1.4.0 and all installer pins. Roll back the web first and leave the link table intact.

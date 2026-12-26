@@ -1,8 +1,16 @@
 # down bad web
 
-## Sprint 4.8 · What are you monitoring?
+## Sprint 4.9 · Connect & monitor
 
-Choose **Add monitoring** in the sidebar. A monitor checks a URL, port or heartbeat. Infrastructure shows what is happening inside a machine. For both, connect the server, wait for its first report, then use **Linked monitors** to select an existing check or add one. A single check can serve several hosts. Unlinking preserves both histories.
+For server health plus uptime, choose **Both** on the enrollment page. Enter a public URL or TCP host:port you control if the installer hasn't supplied it. Review the hostname, workspace and endpoint, then press **Connect & monitor** once. The browser can close after approval. Keep the installer running. Once the server reports, down bad links a matching active private monitor or creates and links a new one. Check the timestamp of the uptime result separately.
+
+For a server already reporting, choose **Infrastructure → server → Add uptime coverage → Add & link**. Repeating this for the same active private endpoint reuses the existing check. Resolve paused, public, ambiguous matches or quota problems in Monitors. Setup adds no public listing, assistant access or notification rules. Existing workspace alerts may apply.
+
+[Approval and result screens](docs/connect-monitor) · [Setup guide](https://cockblock.vercel.app/get-started.md)
+
+## What are you monitoring?
+
+Choose **Add monitoring** in the sidebar. A monitor checks a URL, port or heartbeat. Infrastructure shows what is happening inside a machine. For manual linking, open **Linked monitors** on the server. A single check can serve several hosts. Unlinking preserves both histories.
 
 For a cloud VM, use a trusted session on that instance. You can identify it yourself or load a filtered list from the AWS, Google Cloud or Azure CLI. The picker works in memory. It never connects to your cloud account. Verify the account, region, hostname and OS yourself. Server enrollment asks for a new account or a returning passkey, then resumes your request. No MCP connection is needed.
 
