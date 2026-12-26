@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in down bad"}</p>
 <section>
+<h2>Updated machine downloads</h2>
+<p>Agent v1.3.2 · Windows, macOS and Linux downloads now use Go 1.27.5. Existing machines keep their installed version. <a href="/docs#servers">Review setup →</a></p>
+</section>
+<section>
 <h2>Workspace setup and backup access</h2>
 <p>Dec 26, 2026 · Dashboard · Optional</p>
 <p>Start with a website, machine or status page. Add a backup passkey under Workspace &amp; account before replacing your device. <a href="/docs#account">See setup steps →</a></p>

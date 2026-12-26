@@ -21,7 +21,7 @@ The installer opens `/connect#request=…`. Check the hostname and workspace bef
 
 Wait for the first report in Infrastructure. Closing your browser or coding assistant leaves monitoring running. **Skip** takes you to the server list. **Connect AI assistant** opens Integrations → Assistants for a separate authorization. A skill supplies instructions only.
 
-[v1.3.1 downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.3.1) · [Review a machine](docs/developers/connect-light.png) · [First report](docs/developers/connect-graphite.png)
+[v1.3.2 downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.3.2) · [Review a machine](docs/developers/connect-light.png) · [First report](docs/developers/connect-graphite.png)
 
 Existing agents keep running. Earlier installers still require a private code.
 
@@ -83,7 +83,9 @@ Give your assistant on the target computer one prompt.
 
 > Monitor this machine using https://cockblock.vercel.app/get-started.md
 
-The prompt stays readable while the buttons load. The assistant should confirm the intended host, match OS and CPU to one of the six [agent downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.3.1), check its SHA-256 against the published guide and get permission before running the executable with the single argument `enroll`. Leave the OS and browser prompts to the person installing.
+The native download links and hashes come from the same [signed release](https://github.com/shady-labs/downbad-agent/releases/tag/v1.3.2). The compatibility helper at `/enroll.sh` also checks that release’s Linux installer before requesting access. When rotating versions, update the two enrollment scripts and the signed manifest fixtures alongside the native pins. The manual Linux setup command continues to use the API’s reviewed installer. Existing machines keep their installed version.
+
+The prompt stays readable while the buttons load. The assistant should confirm the intended host, match OS and CPU to one of the six [agent downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.3.2), check its SHA-256 against the published guide and get permission before running the executable with the single argument `enroll`. Leave the OS and browser prompts to the person installing.
 
 - Windows runs the EXE directly as Administrator. No PowerShell script or execution policy change is needed.
 - macOS runs the executable as the signed-in desktop user and registers a LaunchAgent.
