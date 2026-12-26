@@ -73,6 +73,7 @@ export function Consent({api,workspace,id,complete}: {api:Request; workspace:str
       <h2>Connect {data.name} to {workspace}?</h2>
       <p>{data.platform==='darwin'?'macOS':data.platform==='windows'?'Windows':'Linux'} · {data.environment} · Request expires {time(data.expires)}</p>
       <p>Approve one installation. The agent will send CPU, memory, disk, network and system details to this private workspace until you remove the server in Infrastructure.</p>
+      <p>New agents install signed stable updates automatically. Change this in Infrastructure → Agent updates.</p>
       <p>This gives the installer no workspace read access or MCP key. Check the machine name and use only the code from your own terminal.</p>
     </> : <>
     <h2>Connect {data.client.toUpperCase()} to {workspace}?</h2>

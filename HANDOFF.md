@@ -1,5 +1,13 @@
 # down bad web handoff
 
+## Agent lifecycle · v1.4.0
+
+Deploy the compatible API and migration first. Confirm the signed agent tag and all assets, then rotate the web release pins, signed fixture and both legacy enrollment helpers. Ship only after the API installer uses that same release. The web gateway forwards Downbad-Agent only for POST /v1/agent/report. The updater authenticates directly with its existing host token on /v1/agent/updates. Only dashboard sessions may change preferences via /app/api/servers/:id/updates. No MCP or assistant permission is needed.
+
+Infrastructure → Agent updates shows a checksum-pinned local command to already enrolled hosts. It contains no server data or credentials. A managed host exposes its last reported build and update status, a queued check, automatic or manual mode, an optional stable pin and UTC window. The one-time migration upgrades and schedules the local helper. Confirm the new report before calling it complete. A failed check may leave a pending request. Check scheduler health and use the last reported build to confirm recovery.
+
+Local Node 24 build, 58 tests, npm start, local machine guide and docs passed. External Chrome passed scripts/check-updates.mjs across 320, 390 and 1366px in both themes with synthetic data, plus scripts/check-quality.mjs. Recheck after publication with the signed release pins. Confirm /connect and both enrollment helpers, verify the live guide on both aliases and test migration on an enrolled machine without re-enrollment. For rollback, restore the previous UI and pins together while keeping report header forwarding and additive API support for deployed helpers. Reverting the dashboard alone does not disable existing host schedules. Use manual mode on affected hosts before pausing a rollout.
+
 ## Go maintenance · Agent v1.3.2
 
 The [agent release](https://github.com/shady-labs/downbad-agent/releases/tag/v1.3.2) matches master commit fef4885. Verified all nine GitHub digests, the signed manifest, all seven payload hashes, the clean Go module and the Linux install script bytes against the reviewed build. Existing services retain their version and identity.

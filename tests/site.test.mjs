@@ -221,7 +221,7 @@ test('dashboard, REST and MCP preserve optional workspace scope and legacy reque
   });
   const base = await listen(t, createSite(upstream));
   const headers = {'X-Downbad-Workspace':'alpha'};
-  for (const path of ['/app/api/monitors','/app/api/developers','/v1/monitors','/mcp']) {
+  for (const path of ['/app/api/monitors','/app/api/servers/one/updates','/app/api/developers','/v1/monitors','/mcp']) {
     assert.deepEqual(await (await fetch(base+path,{headers,method:'POST'})).json(),{slug:'alpha'});
     assert.deepEqual(await (await fetch(base+path)).json(),{slug:null});
   }
@@ -263,8 +263,21 @@ test('bearer routes drop ambient cookies and preserve the API correlation ID', a
     res.writeHead(200,{'X-Downbad-Correlation':'sample-id'}).end();
   });
   const base=await listen(t,createSite(upstream));
-  for(const path of ['/mcp','/v1/monitors']){
+  for(const path of ['/mcp','/v1/monitors','/v1/agent/updates']){
     const response=await fetch(base+path,{headers:{cookie:'overline-session=private',authorization:'Bearer test'}});
     assert.equal(response.headers.get('x-downbad-correlation'),'sample-id');
+  }
+});
+
+test('only the running agent report forwards its build identifier', async t => {
+  const build=JSON.stringify({kind:'windows',version:'v1.4.0'});
+  const upstream=await listen(t,(req,res)=>{
+    assert.equal(req.headers.cookie,undefined);
+    res.end(req.headers['downbad-agent'] ?? '');
+  });
+  const base=await listen(t,createSite(upstream));
+  for (const path of ['/v1/agent/report','/v1/agent/updates','/v1/agent/claim','/app/api/servers/one/updates']) {
+    const response=await fetch(base+path,{method:'POST',headers:{'Downbad-Agent':build}});
+    assert.equal(await response.text(),path==='/v1/agent/report'?build:'');
   }
 });

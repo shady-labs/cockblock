@@ -6,7 +6,7 @@ const flows = [
     label: 'Monitor this machine',
     prompt: machinePrompt,
     steps: [
-      'Linux with Docker detected. Approve installation or decline.',
+      'Linux with Docker detected. Signed stable updates are automatic. Approve installation or decline.',
       'Verify the machine and choose a workspace in your browser.',
       'Agent running. Waiting for the first report.',
       'First report received in Infrastructure.',
@@ -31,7 +31,7 @@ export function AgentSetup() {
       <div className="agent-tasks">{flows.map((item, i) => <button disabled={!ready} key={item.label} className={'button '+(i === index ? 'primary' : 'secondary')}
         aria-pressed={i === index} onClick={() => {select(i); advance(0); announce('');}}>{item.label}</button>)}</div>
       {flow.prompt === machinePrompt ?
-        <p>Windows, macOS or Linux with Docker. Confirm with your assistant, then approve at overline-pilot.vercel.app in your browser. Monitoring runs in the background. No MCP needed. <a href="/docs#servers">How it works ↗</a></p> :
+        <p>Windows, macOS or Linux with Docker. Confirm with your assistant, then approve at overline-pilot.vercel.app in your browser. Monitoring runs in the background with automatic stable updates. No MCP needed. <a href="/docs#servers">How it works ↗</a></p> :
         <p><a href="/docs#mcp">Connect MCP ↗</a> · <a href="/demo#developers">Try Integrations ↗</a></p>}
     </div>
     <div className="terminal">

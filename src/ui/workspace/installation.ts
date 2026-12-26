@@ -22,7 +22,7 @@ export function installOptions(data: FormData) {
 }
 
 export const systems = {
-  linux: { label: 'Linux', shell: 'Linux shell', hint: 'Requires curl and Docker. Container monitoring also needs cron.' },
+  linux: { label: 'Linux', shell: 'Linux shell', hint: 'Requires curl and local Docker. Use systemd user services or cron for updates. Container monitoring needs cron.' },
   windows: { label: 'Windows', shell: 'PowerShell as Administrator', hint: 'Use PowerShell 5.1 or later on Windows x64 or ARM64. down bad Agent starts at boot and keeps reporting after sign-out. The checksum is verified. The EXE has no Microsoft Authenticode signature.' },
   darwin: { label: 'macOS', shell: 'Terminal', hint: 'Use Terminal as your regular user on Apple silicon or Intel. The agent starts at sign-in. The checksum is verified. The binary is not notarized by Apple.' },
 };
@@ -46,6 +46,16 @@ export function installCommand(system: System, origin: string, code: string | un
     return `curl -qfsS '${origin}/install.sh' | OVERLINE_URL='${origin}' OVERLINE_CODE='${code}'${docker}${checks} sh`;
   }
   const input = btoa(JSON.stringify({ origin, code, ...options, docker: system !== 'windows' && options.docker }));
+  return verifiedCommand(system, input);
+}
+
+// Update commands contain no workspace values, server names or enrollment secrets.
+export function updateCommand(system: System, action: 'enable' | 'apply', nativeLinux = false) {
+  return verifiedCommand(system, undefined, action, nativeLinux);
+}
+
+function verifiedCommand(system: System, input?: string, action: 'enable' | 'apply' = 'enable', nativeLinux = false) {
+  const update = action === 'apply' ? 'updates apply' : 'updates enable';
   const release = `${releaseInfo.base}/downbad-agent-`;
   const sha = releaseInfo.hashes[system];
   if (system === 'windows') {
@@ -59,15 +69,20 @@ export function installCommand(system: System, origin: string, code: string | un
       "$f=Join-Path $env:TEMP ('downbad-'+[guid]::NewGuid()+'.exe');",
       `try { Invoke-WebRequest -UseBasicParsing -Uri ('${release}windows-'+$a.ToLowerInvariant()+'.exe') -OutFile $f;`,
       "if ((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -ne $h) { throw 'Agent checksum mismatch' };",
-      `'${input}' | & $f install; if ($LASTEXITCODE -ne 0) { throw 'Agent installation failed' }`,
+      input ? `'${input}' | & $f install; if ($LASTEXITCODE -ne 0) { throw 'Agent installation failed' }`
+        : `& $f ${update}; if ($LASTEXITCODE -ne 0) { throw 'Agent update failed' }`,
       "} finally { Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue } }",
     ].join(' ');
   }
+  const linux = system === 'linux';
+  const binary = linux ? 'linux' : 'darwin';
   return [
+    linux ? '(set -eu; test "$(uname -s)" = Linux || { echo "Run on Linux"; exit 1; };' :
     "(set -eu; test \"$(uname -s)\" = Darwin || { echo 'Run in macOS Terminal'; exit 1; };",
-    `case "$(uname -m)" in arm64) a=arm64; h=${sha.arm64};; x86_64) a=amd64; h=${sha.amd64};; *) exit 1;; esac;`,
+    `case "$(uname -m)" in arm64|aarch64) a=arm64; h=${sha.arm64};; x86_64) a=amd64; h=${sha.amd64};; *) exit 1;; esac;`,
     "d=$(mktemp -d); trap 'rm -f \"$d/agent\"; rmdir \"$d\"' EXIT; cd \"$d\";",
-    `curl -qfsSL --proto '=https' --proto-redir '=https' "${release}darwin-$a" -o agent;`,
-    `echo "$h  agent" | shasum -a 256 -c -; chmod 700 agent; printf '%s' '${input}' | ./agent install)`,
+    `curl -qfsSL --proto '=https' --proto-redir '=https' "${release}${binary}-$a" -o agent;`,
+    `echo "$h  agent" | ${linux ? 'sha256sum' : 'shasum -a 256'} -c -; chmod 700 agent;`,
+    input ? `printf '%s' '${input}' | ./agent install)` : `./agent ${update}${linux && nativeLinux ? ' linux' : ''})`,
   ].join(' ');
 }

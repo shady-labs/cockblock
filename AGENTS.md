@@ -6,6 +6,8 @@ Keep machine setup separate from assistant authorization. Test /connect, login, 
 
 Use lowercase **down bad** and **radar** in customer copy. Keep the dotted background in Light and Graphite. Start with the customer task, make the next action clear and disclose optional settings on demand. Keep legacy integration hashes. Distinguish page refresh, last observation and partial coverage. Never use a fallback selection for destructive operations. Test changing workspaces, missing targets and a reordered list while dialogs are open.
 
+Keep lifecycle settings on the dashboard session. Preserve the build header only on agent reports. Never interpolate host data, credentials or arbitrary URLs into update commands. Validate the release and signed manifest before rotating pins. Run `node scripts/check-updates.mjs` with Playwright and external Chrome for policy changes, including old agents, simulation, stale targets and both themes.
+
 ## Team updates
 
 - For roadmap questions, lead with the next relevant sprint and its goal. For sprint plans, progress reports and handoffs, summarize each relevant epic once across repositories. Use a short line with the epic link, current outcome or status, and next action. Surface blockers, decisions and failed or skipped checks even in a brief update.

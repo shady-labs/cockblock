@@ -15,6 +15,14 @@ Choose a website, a machine or a status page when you create a workspace. You ca
 
 [Light dashboard](docs/sprint47/monitors-light-1366.png) · [Graphite dashboard](docs/sprint47/monitors-graphite-1366.png) · [Light phone](docs/sprint47/infrastructure-light-390.png) · [Graphite phone](docs/sprint47/infrastructure-graphite-390.png)
 
+## Manage agent updates
+
+Open **Infrastructure → select a machine → Agent updates**. New v1.4.0 installations schedule automatic signed stable updates. Older installations keep reporting until you choose to upgrade. Run the **Enable updates** command once on the existing host as Windows Administrator, the signed-in macOS user or the Linux Docker owner. Keep the agent running. There is no new server, token or enrollment code.
+
+Check the version, last check and update result. Choose **Check for updates** to queue a check for the local helper. Pin a stable version or set a daily UTC window of at least five minutes. To install on demand, turn off automatic updates, save, reopen the panel and run the manual command on the host. This applies the saved target immediately. [Setup and troubleshooting](https://cockblock.vercel.app/docs#servers)
+
+[Light desktop](docs/agent/lifecycle-settings-light-1366.png) · [Light mobile](docs/agent/lifecycle-settings-light-390.png) · [Graphite desktop](docs/agent/lifecycle-settings-graphite-1366.png) · [Graphite mobile](docs/agent/lifecycle-settings-graphite-390.png)
+
 ## Sprint 4.6 · Connect a machine
 
 The installer opens `/connect#request=…`. Check the hostname and workspace before choosing **Connect machine**. Compatible desktops verify through a temporary loopback listener. Allow local network access only for setup you started. Use a private code on SSH, another device or when the browser blocks verification. Do not share the link, code or proof.
@@ -83,7 +91,7 @@ Give your assistant on the target computer one prompt.
 
 > Monitor this machine using https://cockblock.vercel.app/get-started.md
 
-The native download links and hashes come from the same [signed release](https://github.com/shady-labs/downbad-agent/releases/tag/v1.3.2). The compatibility helper at `/enroll.sh` also checks that release’s Linux installer before requesting access. When rotating versions, update the two enrollment scripts and the signed manifest fixtures alongside the native pins. The manual Linux setup command continues to use the API’s reviewed installer. Existing machines keep their installed version.
+The native download links and hashes come from the same [signed release](https://github.com/shady-labs/downbad-agent/releases/tag/v1.3.2). The compatibility helper at `/enroll.sh` also checks that release’s Linux installer before requesting access. When rotating versions, update the two enrollment scripts and the signed manifest fixtures alongside the native pins. The manual Linux setup command continues to use the API’s reviewed installer. Pre-v1.4.0 installations need the one-time enable command.
 
 The prompt stays readable while the buttons load. The assistant should confirm the intended host, match OS and CPU to one of the six [agent downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.3.2), check its SHA-256 against the published guide and get permission before running the executable with the single argument `enroll`. Leave the OS and browser prompts to the person installing.
 
