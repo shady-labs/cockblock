@@ -13,6 +13,7 @@ import Auth from './Auth';
 import {ActivityFeed, ApprovalLink} from './ActivityFeed';
 import type { FeatureCommand } from './resources';
 
+const AddMonitoring = lazy(()=>import('./AddMonitoring'));
 const Connect = lazy(() => import('./Connect'));
 
 const sections = {
@@ -43,9 +44,9 @@ function WorkspaceLayout({ account, request, demo, visit }: {
 }) {
   const [section, setSection] = useState(currentSection);
   const [revision, setRevision] = useState(0);
-  const [dialog, setDialog] = useState<'link' | 'quick' | 'tools' | 'switch' | 'passkeys' | 'demo'>();
+  const [dialog, setDialog] = useState<'link' | 'quick' | 'tools' | 'switch' | 'passkeys' | 'demo' | 'monitoring'>();
   const [search, setSearch] = useState('');
-  const [command, setCommand] = useState<{ section: Section; action: FeatureCommand }>();
+  const [command, setCommand] = useState<{ section: Section; action: FeatureCommand; target?: string }>();
   const consumeCommand = useCallback(() => setCommand(undefined), []);
   const {request: guarded, retire, deny, message} = useAccess(demo, visit ? undefined : account.workspace.slug);
   const [notice, setNotice] = useState('');
@@ -152,6 +153,10 @@ function WorkspaceLayout({ account, request, demo, visit }: {
         </a>)}
       </nav>
       <div className="react-rail-actions">
+        <button className="button primary compact add-monitoring" type="button" title="Add monitoring" aria-label="Add monitoring" onClick={()=>setDialog('monitoring')}>
+          <svg aria-hidden="true" className="console-icon" viewBox="0 0 16 16"><path d="M8 1v14M1 8h14"/></svg>
+          <span>+ Add monitoring</span>
+        </button>
         <button className="button secondary compact" onClick={() => { setSearch(''); setDialog('quick'); }} title="Quick actions" aria-label="Quick actions">
           <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1 3 9h4l-1 6 7-9H9z"/></svg>
           <span>Quick actions</span>
@@ -186,8 +191,17 @@ function WorkspaceLayout({ account, request, demo, visit }: {
         page:()=>{location.hash='status';},
       }}><Suspense fallback={<Loading inline />}><Page key={account.workspace.slug + ':' + section}
         command={command?.section === section ? command.action : undefined} consumeCommand={consumeCommand}
-        workspace={account.workspace.slug} api={api} demo={Boolean(demo)} pilot={Boolean(account.workspace.pilot)} revision={revision} /></Suspense></SetupContext.Provider>}
+        visit={Boolean(visit)} cloudTarget={command?.section===section ? command.target : undefined} workspace={account.workspace.slug} api={api} demo={Boolean(demo)} pilot={Boolean(account.workspace.pilot)} revision={revision} /></Suspense></SetupContext.Provider>}
     </main>
+    {dialog==='monitoring' && <Suspense fallback={<Loading inline/>}>
+      <AddMonitoring demo={Boolean(demo)} close={()=>setDialog(undefined)} start={(action,target)=>{
+        const section=action==='new-monitor'?'monitors':'infrastructure';
+        setMenu(false);
+        setDialog(undefined);
+        setCommand({section,action,target});
+        location.hash=section;
+      }}/>
+    </Suspense>}
     {dialog==='demo' && demo && <Modal title="Interactive demo" close={()=>setDialog(undefined)}>
       <p>All data is simulated. Your changes reset on reload.</p>
       <div className="actions"><a href="/demo" className="button secondary">Reset demo</a>
@@ -257,7 +271,7 @@ export default function Workspace({ demo, visit, connect }: { demo?: Demo; visit
   if (admin) return <Auth request={request} complete={reload} initialLogin admin />;
   if (!state.session) return <Loading />;
   if (!state.session.user && visit) return <AccessState message="This visit is no longer available. Check your administrator access." admin/>;
-  if (!state.session.user) return <Auth request={request} complete={reload} connect={connect} initialLogin={connect || query.has('login') || location.hash.startsWith('#developers?request=') || Boolean(state.login)} admin={false} error={state.error} />;
+  if (!state.session.user) return <Auth request={request} complete={reload} connect={connect} initialLogin={query.has('login') || location.hash.startsWith('#developers?request=') || Boolean(state.login)} admin={false} error={state.error} />;
   if (connect) return <Connect account={state.session} request={request} />;
   return <WorkspaceLayout key={state.session.workspace.slug} account={state.session} request={request} demo={demo} visit={visit} />;
 }

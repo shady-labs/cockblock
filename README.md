@@ -1,5 +1,13 @@
 # down bad web
 
+## Sprint 4.8 · What are you monitoring?
+
+Choose **Add monitoring** in the sidebar. A monitor checks a URL, port or heartbeat. Infrastructure shows what is happening inside a machine. For both, connect the server, wait for its first report, then use **Linked monitors** to select an existing check or add one. A single check can serve several hosts. Unlinking preserves both histories.
+
+For a cloud VM, use a trusted session on that instance. You can identify it yourself or load a filtered list from the AWS, Google Cloud or Azure CLI. The picker works in memory. It never connects to your cloud account. Verify the account, region, hostname and OS yourself. Server enrollment asks for a new account or a returning passkey, then resumes your request. No MCP connection is needed.
+
+See [setup help](https://cockblock.vercel.app/docs#servers) and [screen examples](docs/unified). The server panel shows latency and status. The monitor panel shows the latest reported CPU and RAM. Where recent history permits, compare a failed check or incident with a host reading within 60 seconds. Timing alone cannot establish cause.
+
 ## Sprint 4.7 · Start with one task
 
 [Delivery board](https://github.com/orgs/shady-labs/projects/1/views/9) · [Roadmap](IDEAS.md#sprint-47--product-quality-and-reliability) · [Explore the demo](https://cockblock.vercel.app/demo)

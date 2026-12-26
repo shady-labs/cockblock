@@ -1,5 +1,14 @@
 # down bad web handoff
 
+## Sprint 4.8 · Unified onboarding
+
+Deploy [API #119](https://github.com/shady-labs/downbad-infra/pull/119) with additive migration 017 before the web change. Then merge [agent #35](https://github.com/shady-labs/downbad-agent/pull/35) and [skills #26](https://github.com/shady-labs/downbad-skills/pull/26). Keep v1.4.0 and all installer pins. Roll back the web first and leave the link table intact.
+
+- Start at `Workspace.tsx` → `AddMonitoring.tsx`. Provider CLI JSON is a one-time local snapshot. `cloud.ts` accepts up to 500 projected records. Never forward the inventory to the API, URL, prompt or storage. Check the host in its own session. Windows collects host metrics only.
+- `Auth.tsx` and `Connect.tsx` retain the pending approval through passkey setup. Only a received sample confirms host reporting. Check Infrastructure before attempting a reinstall. For a separate endpoint, use the completion shortcut or select an existing monitor.
+- `Linked.tsx` and `Monitors.tsx` use a dashboard session at /app/api/links. Submit the reviewed monitor target when linking, including an empty string for heartbeats. Reload after a conflict. If monitor creation succeeds and linking fails, reuse the saved monitor. Replacing the target drops its links. History comparisons are bounded to the available samples.
+- Local checks include typecheck, build, 63 tests, desktop/mobile Chrome in Light and Graphite, and a disposable PostgreSQL rehearsal with passkeys, a simulated headless host and a linked check after reload. No test on a customer VM. After merge check both live origins, guide copy, demo navigation, API health and new worker observations.
+
 ## Agent lifecycle · v1.4.0
 
 Verified [v1.4.0](https://github.com/shady-labs/downbad-agent/releases/tag/v1.4.0) at 2612dc0 against the trusted signature, nine release asset digests and the tagged Go module. The six native builds reproduced independently. The dashboard, machine guide, signed manifest fixture and legacy helpers use the same release. [Gateway #84](https://github.com/shady-labs/downbad-interface/pull/84) and [API #117](https://github.com/shady-labs/downbad-infra/pull/117) merged. Ship this UI only after the API installer matches the signed install.sh and the new migration is active. Track three-platform upgrade verification in [agent #34](https://github.com/shady-labs/downbad-agent/pull/34). The web gateway forwards Downbad-Agent only for POST /v1/agent/report. The updater authenticates directly with its existing host token on /v1/agent/updates. Only dashboard sessions may change preferences via /app/api/servers/:id/updates. No MCP or assistant permission is needed.

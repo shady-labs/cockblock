@@ -1,3 +1,4 @@
+import {Linked} from './Linked';
 import {AgentUpdates} from './AgentUpdates';
 import { MachineSetup, ServerProgress } from './MachineSetup';
 import {DiagnosticCopy} from './DiagnosticCopy';
@@ -14,24 +15,48 @@ import type { FeatureProps } from './resources';
 
 type Dialog = 'add' | 'alert' | { name: string; command: string; system: System };
 
-export default function Infrastructure({ api, workspace, demo, revision, command, consumeCommand }: FeatureProps) {
+export default function Infrastructure({ api, cloudTarget, workspace, demo, revision, command, consumeCommand }: FeatureProps) {
   const load = useCallback((signal: AbortSignal) => api<List<Server>>('/servers', 'GET', undefined, signal), [api]);
   const { data, error, refresh } = useResource(load, revision, 5000);
   const [system, setSystem] = useState<System>(() => suggestedSystem(navigator.platform));
   const [selection, setSelection] = useState(()=>new URLSearchParams(location.hash.split('?')[1]).get('server'));
   const [dialog, setDialog] = useState<Dialog>();
+  const [setup, setSetup]=useState<{docker?:boolean;cloud?:boolean;target?:string}>({});
+  const [confirmedOS,confirmOS]=useState(false);
+  const [requested,request]=useState(selection);
+  function setupServer(docker=false,cloud=false,target?:string) {
+    setSetup({docker,cloud,target});
+    setSystem(docker?'linux':suggestedSystem(navigator.platform));
+    confirmOS(!cloud);
+    setDialog('add');
+  }
+  useEffect(()=>{
+    const open=()=>{
+      if(location.hash.split('?')[0]!=='#infrastructure')return;
+      const params=new URLSearchParams(location.hash.split('?')[1]);
+      if(params.get('new')==='1') {
+        history.replaceState(history.state,'','#infrastructure');
+        setupServer();
+      } else if(params.has('server')){
+        setSelection(params.get('server'));request(params.get('server'));
+      }
+    };
+    open();
+    window.addEventListener('hashchange',open);
+    return ()=>window.removeEventListener('hashchange',open);
+  },[]);
   useEffect(() => {
-    if (command === 'add-server') {
-      setDialog('add');
+    if (command === 'add-server'||command==='add-docker'||command==='add-cloud') {
+      setupServer(command==='add-docker',command==='add-cloud',cloudTarget);
       consumeCommand?.();
     }
-  }, [command, consumeCommand]);
+  }, [command, consumeCommand,cloudTarget]);
   const [updates, manage] = useState<{workspace:string; id:string; name:string}>();
   const [remove, confirm] = useState<{workspace:string; id:string; name:string}>();
   const [search, find] = useState('');
   const close = () => { setDialog(undefined); confirm(undefined); manage(undefined); };
   const servers = data?.items ?? [];
-  const selected = servers.find(server => server.id === selection) ?? servers[0];
+  const selected = servers.find(server => server.id === selection) ?? (requested ? undefined : servers[0]);
   const matching = servers.filter(s => s.name.toLowerCase().includes(search.toLowerCase()));
   const valid = remove && !error && remove.workspace === workspace &&
     servers.some(server => server.id === remove.id && server.name === remove.name);
@@ -39,8 +64,9 @@ export default function Infrastructure({ api, workspace, demo, revision, command
     if (remove && !valid) confirm(undefined);
   }, [remove, valid]);
   useEffect(() => {
+    if(selected?.id===requested) request(null);
     if (selected && selected.id !== selection) setSelection(selected.id);
-  }, [selected, selection]);
+  }, [selected, selection,requested]);
   const match = updates && !dialog && !error && updates.workspace === workspace &&
     selected?.id === updates.id && selected.name === updates.name;
   useEffect(() => {
@@ -49,11 +75,13 @@ export default function Infrastructure({ api, workspace, demo, revision, command
   const sample = selected?.history.at(-1);
   return <>
     <Heading title="Infrastructure" description={servers.length?servers.length+' machines · '+servers.filter(s=>s.state==='online').length+' online':'Connect a Windows, macOS or Linux machine.'}>
-      <button className="button primary" onClick={() => setDialog('add')}>Add server</button>
+      <button className="button primary" onClick={() => setupServer()}>Add server</button>
     </Heading>
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
     {!data && !error && <Loading inline label="Loading infrastructure…" />}
-    {data && !selected && <p className="hint">Install the down bad agent to track CPU, memory, disk and network traffic.</p>}
+    {data && !selected && requested && <p role="alert">That server is unavailable in this workspace. Check your workspace before installing again.
+      <button type="button" className="button secondary compact" onClick={()=>{request(null);setSelection(null);history.replaceState(history.state,'','#infrastructure');}}>View current servers</button></p>}
+    {data && !selected && !requested && <p className="hint">Install the down bad agent to track CPU, memory, disk and network traffic.</p>}
     {selected && <section className="server-console" aria-label="Server telemetry">
       <div className="server-picker">
         {servers.length > 4 && <Input aria-label="Find server" placeholder="Find server" value={search} onChange={e => find(e.target.value)}/>}
@@ -94,14 +122,22 @@ export default function Infrastructure({ api, workspace, demo, revision, command
               <button className="button quiet compact" onClick={() => confirm({workspace,id:selected.id,name:selected.name})}>Remove server</button>
             </details></div>
         </header>
+        <Linked key={workspace+':'+selected.id} api={api} revision={revision} source={selected} disabled={!!error}/>
         {sample ? <ServerMetrics api={demo?undefined:api} server={selected.id} sample={sample} history={selected.history}
           live={!error && selected.state !== 'offline'} /> : <ServerProgress server={selected} api={api} refresh={refresh} />}
       </div>
     </section>}
     {dialog === 'add' && <Modal title={demo ? 'Add simulated server' : 'Add server'} close={close}>
-      <MachineSetup demo={demo}><ActionForm label={demo ? 'Add server' : 'Get install command'} close={close} submit={async form => {
+      {setup.docker && !demo && <p>Run on the Docker host. Choose Linux or macOS for container discovery. Windows supports host metrics only. Signed updates are on by default.</p>}
+      {setup.cloud && <p className="hint">Confirm the remote machine{setup.target && <> · <strong>{setup.target}</strong></>}. Use its own terminal or an authorized remote session. Choose the remote operating system.</p>}
+      <MachineSetup demo={demo} remote={setup.cloud} docker={setup.docker}><ActionForm label={demo ? 'Add server' : 'Get install command'} close={close} submit={async form => {
+        if(!demo&&!confirmedOS) throw new Error('Select the operating system of the target server.');
+        const name=field(form,'name').trim();
+        const current=await api<List<Server>>('/servers');
+        if(current.items.some(s=>s.name.toLowerCase()===name.toLowerCase())) throw new Error('A server with this name exists. Review its latest report before adding another.');
         const options = installOptions(form);
-        const result = await api<Server>('/servers', 'POST', { name: field(form, 'name'), ...(demo ? {} : { install: true }) });
+        const result = await api<Server>('/servers', 'POST', { name, ...(demo ? {} : { install: true }) });
+        request(null);
         setSelection(result.id);
         if (demo) close();
         else setDialog({ name: result.name, system, command: installCommand(system, location.origin, result.code, options) });
@@ -110,14 +146,14 @@ export default function Infrastructure({ api, workspace, demo, revision, command
         {!demo && <fieldset className="agent-os">
           <legend>Operating system</legend>
           <div>{(Object.keys(systems) as System[]).map(key =>
-            <button type="button" key={key} aria-pressed={system === key} onClick={() => setSystem(key)}>
+            <button type="button" key={key} aria-pressed={confirmedOS && system === key} onClick={() => {setSystem(key);confirmOS(true);}}>
               <strong>{systems[key].label}</strong><small>{systems[key].shell}</small>
             </button>)}</div>
-          <p className="hint">{systems[system].hint}</p>
+          <p className="hint">{confirmedOS?systems[system].hint:'Select the target operating system.'}</p>
         </fieldset>}
         <label>Server name<Input name="name" required maxLength={64} placeholder="production-01" /></label>
-        {!demo && <details><summary>Optional monitoring</summary>
-          {system !== 'windows' && <label className="checkbox"><Input name="docker" type="checkbox" />Monitor Docker containers</label>}
+        {!demo && <details open={setup.docker}><summary>Optional monitoring</summary>
+          {confirmedOS && system !== 'windows' && <label className="checkbox"><Input name="docker" type="checkbox" defaultChecked={setup.docker} />Monitor Docker containers</label>}
           <label>Private checks<Textarea name="checks" rows={3} spellCheck={false} placeholder="api http://127.0.0.1:8080/health" /></label>
           <p className="hint">Use up to eight checks, one name and private IP or localhost URL per line.</p>
         </details>}
@@ -136,7 +172,7 @@ export default function Infrastructure({ api, workspace, demo, revision, command
     {remove && valid && <Modal title={'Remove ' + remove.name + '?'} close={close}>
       <ActionForm label="Remove server" close={close} submit={async () => { if (!valid) return; await api('/servers/' + encodeURIComponent(remove.id), 'DELETE'); close(); refresh(); }}>
         <p><strong>{remove.name}</strong> · {remove.workspace} · {remove.id}</p>
-        <p>This revokes the agent token and permanently removes its metrics.</p>
+        <p>This revokes the agent token and permanently removes its metrics. Linked monitors keep running independently.</p>
       </ActionForm>
     </Modal>}
   </>;

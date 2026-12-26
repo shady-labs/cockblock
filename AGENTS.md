@@ -4,6 +4,8 @@ Keep machine setup separate from assistant authorization. Test /connect, login, 
 
 ## Product conventions
 
+Keep the goal explicit. Ask for missing target and coverage before inspecting a machine. Preserve approval through sign-up and sign-in. Keep remote OS selection explicit. Never send cloud inventory to storage, commands, assistants or APIs. Require a first report before calling a server monitored. Keep links scoped to the dashboard and revalidate both records and the current monitor target. After a build run `scripts/check-targets.mjs` and `scripts/check-links.mjs` with Node, Playwright and Chrome. Run `scripts/check-unified.mjs` only with disposable local services.
+
 Use lowercase **down bad** and **radar** in customer copy. Keep the dotted background in Light and Graphite. Start with the customer task, make the next action clear and disclose optional settings on demand. Keep legacy integration hashes. Distinguish page refresh, last observation and partial coverage. Never use a fallback selection for destructive operations. Test changing workspaces, missing targets and a reordered list while dialogs are open.
 
 Keep lifecycle settings on the dashboard session. Preserve the build header only on agent reports. Never interpolate host data, credentials or arbitrary URLs into update commands. Validate the release and signed manifest before rotating pins. Run `node scripts/check-updates.mjs` with Playwright and external Chrome for policy changes, including old agents, simulation, stale targets and both themes.

@@ -1,6 +1,6 @@
 import {createContext, useCallback, useContext} from 'react';
 import type {Request} from '../shared/http';
-import type {WorkspaceLimits} from '../shared/contracts';
+import type {Server,List,WorkspaceLimits} from '../shared/contracts';
 import {useResource} from '../shared/useResource';
 
 export const SetupContext=createContext<{
@@ -14,6 +14,16 @@ function Limits({api}:{api:Request}){
   return data && typeof data.monitorLimit==='number' ? <p className="hint">Workspace limits · {data.monitorLimit} monitors · {data.serverLimit} servers · {data.hookLimit} webhooks</p> : null;
 }
 
+function ExistingHosts({api}:{api:Request}){
+  const load=useCallback((signal:AbortSignal)=>api<List<Server>>('/servers','GET',undefined,signal),[api]);
+  const {data,error}=useResource(load,0);
+  if(error) return <p>Unable to check existing servers. <a href="#infrastructure">Review Infrastructure</a> before installing.</p>;
+  if(!data?.items.length) return null;
+  const count=data.items.filter(item=>item.history.length>0).length;
+  return <a className="button secondary task-choice" href="#infrastructure">View Infrastructure
+    <small>{count} of {data.items.length} servers have reported. Check existing installations here →</small></a>;
+}
+
 export function FirstSteps({start}:{start():void}){
   const flow=useContext(SetupContext);
   if(!flow || flow.skipped) return <section className="dev-tools">
@@ -23,7 +33,8 @@ export function FirstSteps({start}:{start():void}){
   </section>;
   return <section className="first-steps dev-tools" aria-label="Choose your first task">
     <h1 className="page-heading">Welcome to {flow.name}</h1>
-    <p>What would you like to do first?</p>
+    <p>Check uptime from outside, or connect a server for CPU and memory. You can link them at any time.</p>
+    <ExistingHosts api={flow.api}/>
     <div className="card card-body dev-tools">
       <h3>Monitor a website</h3>
       <p>Paste a public URL to start private uptime checks.</p>

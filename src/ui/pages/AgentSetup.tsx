@@ -3,13 +3,14 @@ import { useEffect, useState } from 'react';
 
 const flows = [
   {
-    label: 'Monitor this machine',
+    label: 'Set up monitoring',
     prompt: machinePrompt,
     steps: [
-      'Linux with Docker detected. Signed stable updates are automatic. Approve installation or decline.',
+      'Which target? This computer, a remote server, a website or a project?',
+      'AWS · api-prod · server health and website uptime. Review the plan before installation.',
       'Verify the machine and choose a workspace in your browser.',
       'Agent running. Waiting for the first report.',
-      'First report received in Infrastructure.',
+      'First report received in Infrastructure. Link an uptime check when ready.',
     ],
   },
   {label: 'Monitor a project', prompt: 'Monitor this project using https://cockblock.vercel.app/get-started.md. Show the plan first.', steps: ['Found a website and a public API.', 'Plan: 2 private checks every 120s. No public changes.', 'Ready for review. Apply these checks?']},
@@ -31,7 +32,7 @@ export function AgentSetup() {
       <div className="agent-tasks">{flows.map((item, i) => <button disabled={!ready} key={item.label} className={'button '+(i === index ? 'primary' : 'secondary')}
         aria-pressed={i === index} onClick={() => {select(i); advance(0); announce('');}}>{item.label}</button>)}</div>
       {flow.prompt === machinePrompt ?
-        <p>Windows, macOS or Linux with Docker. Confirm with your assistant, then approve at overline-pilot.vercel.app in your browser. Monitoring runs in the background with automatic stable updates. No MCP needed. <a href="/docs#servers">How it works ↗</a></p> :
+        <p>Choose a local or remote target. For server metrics, confirm the host, then approve in your browser. The agent installs signed stable updates automatically. No MCP needed. <a href="/docs#servers">How it works ↗</a></p> :
         <p><a href="/docs#mcp">Connect MCP ↗</a> · <a href="/demo#developers">Try Integrations ↗</a></p>}
     </div>
     <div className="terminal">

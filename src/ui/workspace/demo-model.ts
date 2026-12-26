@@ -39,6 +39,7 @@ export function createDemo(initialOutage = false) {
   const deliveries: Delivery[] = [];
   const servers: Server[] = ['api-mumbai','db-london','cache-singapore','jobs-berlin'].map(name=>({id:id(),name,state:'pending',history:[]}));
   const primary = servers[0];
+  let links = [{monitorId:api.id,serverId:primary.id},{monitorId:monitors[2].id,serverId:servers[1].id}];
   const GiB = 2**30;
   let outage = false;
   let current: Incident | undefined;
@@ -130,6 +131,19 @@ export function createDemo(initialOutage = false) {
     advance();
     const body: Record<string, unknown> = {...payload};
     const text = (key: string) => required(body[key]);
+    if (route === 'links') {
+      if (method==='GET') return {items:links};
+      const monitorId=text('monitorId'), serverId=text('serverId');
+      if (method!=='POST'||typeof body.linked!=='boolean'||!monitors.some(m=>m.id===monitorId)||!servers.some(s=>s.id===serverId)) {
+        throw new Error('Review the selected monitor and server.');
+      }
+      if(body.linked && body.target!==(monitors.find(m=>m.id===monitorId)?.target ?? '')) {
+        throw new Error('Target changed. Review this monitor again.');
+      }
+      links=links.filter(row=>row.monitorId!==monitorId||row.serverId!==serverId);
+      if(body.linked) links.push({monitorId,serverId});
+      return;
+    }
     if (route === 'workspace' && method === 'GET') return workspace;
     if (route === 'developers/activity' && method==='GET') return {
       events:[{id:'sample-1',client:'mcp',actor:'Local assistant',tool:'list_monitors',created:start-30000,
@@ -242,6 +256,7 @@ export function createDemo(initialOutage = false) {
     if (item===api && outage && (method==='DELETE'||body.paused||body.published===false)) throw new Error('Restore the API first.');
     if (method === 'DELETE') {
       list.splice(index,1);
+      links=links.filter(row=>row.monitorId!==key&&row.serverId!==key);
       if (list===monitors) for (const hook of [...hooks]) if (hook.monitor===key) hooks.splice(hooks.indexOf(hook),1);
       return;
     }
@@ -249,6 +264,7 @@ export function createDemo(initialOutage = false) {
       if ('recentChecks' in item && typeof body.target==='string' && item.target!==body.target) {
         if (item===api && outage) throw new Error('Restore the API before changing its target.');
         if (body.replaceTarget!==true || body.expectedTarget!==item.target) throw new Error('Review target changes before replacing this monitor.');
+        links=links.filter(row=>row.monitorId!==key);
         item.recentChecks=[];
         item.checkedAt=undefined;
       }

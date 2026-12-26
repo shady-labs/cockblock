@@ -84,6 +84,7 @@ The sprint numbers describe a proposed sequence. Only [Shipped](#shipped) record
 | 4.5 | Seamless AI onboarding | Authorize an assistant, review a plan and audit its actions |
 | 4.6 | Browser-first machine setup | Connect one machine and confirm its first report independently of assistant access |
 | 4.7 | Product quality and reliability | Make destructive actions explicit, flag incomplete evidence and recover interrupted setup |
+| 4.8 | Unified onboarding | Choose the target, verify coverage and link servers to uptime checks |
 | 4.8 (conditional) | Performance and scalability | Use repeated measurements to choose the first bottleneck to address |
 | 5 | Security dashboard, asset inventory and findings | Connect one asset, understand coverage and verify a fix |
 | 5.5 | Host, Docker, runtime and change monitoring | Review changes on enrolled machines with explicit consent |
@@ -465,6 +466,12 @@ For each decision, add a short note with the proposal, alternatives, owner, evid
 - **Agent diagnostics.** Show the last successful report, installed version and actionable steps for missing Docker access or delayed private checks.
 
 ## Shipped
+
+### Sprint 4.8 · Unified onboarding
+
+Start with a specific target and coverage. Return users to their original approval after signup. Verify a server report and an uptime result independently. Reuse checks across hosts and compare incident timing with recent host readings. See [links API](https://github.com/shady-labs/downbad-infra/pull/119), [agent](https://github.com/shady-labs/downbad-agent/pull/35) and [assistant guidance](https://github.com/shady-labs/downbad-skills/pull/26).
+
+The cloud picker accepts local CLI snapshots. Continuous inventory sync, provider roles and cloud posture checks remain separate work. Before building them, validate demand for ongoing discovery, review the minimum permissions and design revocation and retention controls.
 
 - Sprint 4 · [Developer console and AI onboarding](https://github.com/shady-labs/cockblock/pull/19), [scoped REST, read-only MCP, CLI and manual or CI deployment events](https://github.com/shady-labs/cockblock-api/pull/16), diagnostic exports, YAML for public HTTP and TCP monitors, page settings and webhooks, and [seven agent skills](https://github.com/shady-labs/downbad-skills).
 

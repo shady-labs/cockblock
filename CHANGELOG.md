@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Choose a website, server, cloud VM, Docker host or assistant from Add monitoring. Resume enrollment through sign-up or sign-in and verify the first host report.
+- Link existing monitors and servers privately. Compare uptime failures with nearby host readings and keep each resource independent.
+
 - Manage signed stable agent updates per machine. Enable existing installations with a verified command, inspect outcomes, schedule a daily UTC window, pin a release or switch to manual.
 - Preserve the optional agent version and installation type when forwarding machine reports. Existing reporters remain compatible.
 
