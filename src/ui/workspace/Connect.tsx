@@ -80,7 +80,7 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
     try {
       await request('/app/auth/workspace/select','POST',{slug});
       announceChange('session');
-    } catch { location.replace('/app?login'); return; }
+    } catch { location.reload(); return; }
     location.reload();
   }
   async function decide(choice:'approve'|'deny') {
@@ -129,7 +129,7 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
     <h1>{expired?'Setup expired.':'Setup unavailable.'}</h1>
     {lastStage && <p>Last update · {lastStage}</p>}
     <p role="alert">{stage ? 'Check this machine in Infrastructure. Restart setup only if the registration expired before it was claimed.' :
-      'The link may have expired or already been used. Start a new request from your machine if needed.'}</p>
+      'Check Infrastructure in the selected workspace before retrying on the intended host. An existing URL check alone does not confirm installation.'}</p>
     <div className="actions">{data?.name && !data.serverId ? <FindServer api={api} name={data.name}/> :
       <a className="button secondary" href={destination}>View infrastructure</a>}
       {!expired && <button className="button quiet" onClick={refresh}>Retry</button>}</div>
@@ -145,7 +145,12 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
     <small>FIRST REPORT RECEIVED</small>
     <h1>Your machine is monitored.</h1>
     <p role="status"><strong>{data.name}</strong> sent its first report to {account.workspace.name}. The agent runs in the background. You can close the browser and assistant.</p>
-    <a className="button primary" href={'/app#infrastructure?server='+data.serverId}>View server</a>
+    <div className="actions"><a className="button primary" href={destination}>View server</a></div>
+    <div className="setup-next">
+      <strong>Want to check uptime too?</strong>
+      <p>Infrastructure tracks server health. Link an existing check from the server, or add a URL or port to test availability from outside.</p>
+      <a className="button secondary" href={'/app#monitors?new=1&server='+data.serverId}>Add uptime check</a>
+    </div>
     <aside>
       <p>Optional · Let an assistant read selected workspace data through MCP.</p>
       <div className="actions"><a className="button secondary" href="/app#developers?mcp">Connect AI assistant</a>
@@ -161,7 +166,8 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
   </>;
   return <>
     <small>MACHINE SETUP · Expires {time(data.expires)}</small>
-    <h1>Connect this machine?</h1>
+    <h1>Connect {data.name}?</h1>
+    <p>Verify the hostname on the intended server. Your browser can be on a different computer.</p>
     <div className="machine-details">
       <div>Machine<strong>{data.name}</strong>{data.platform==='darwin'?'macOS':data.platform==='windows'?'Windows':'Linux'}</div>
       <div>Workspace<Dropdown aria-label="Workspace" value={workspace} disabled={busy} onValueChange={select}>

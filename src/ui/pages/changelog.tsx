@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in down bad"}</p>
 <section>
+<h2>See uptime and server health together</h2>
+<p>Choose Add monitoring to start with a website, a server, a cloud VM or Docker. New here? Create your account from the approval page and return to the same request. Once the server reports, link an uptime check to compare failures with recent CPU and memory readings. <a href="/docs#servers">Connect a server →</a></p>
+</section>
+<section>
 <h2>Manage agent updates</h2>
 <p>Agent v1.4.0 · New machines install signed stable updates automatically. For older machines, run one verified command from Infrastructure → Agent updates. Review the running version, schedule updates or switch to manual. <a href="/docs#servers">See update options →</a></p>
 </section>

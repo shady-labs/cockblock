@@ -1,0 +1,13 @@
+.target-list {display:grid;gap:.45rem}
+.target-list button {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.3rem .8rem;
+  text-align:left; padding:.8rem 1rem; background:var(--surface); border:1px solid var(--line);
+  color:var(--text); font:inherit; font-weight:650; cursor:pointer;
+}
+.target-list button::after {content:'→'; grid-column:2; grid-row:1 / 3; align-self:center}
+.target-list button:hover,.target-list button:focus-visible {border-color:var(--text);box-shadow:inset 3px 0 #ffd733}
+.target-list small {grid-column:1; color:var(--muted); font-weight:450}
+.auth-card .account-entry {display:grid;gap:.6rem}
+.machine-connect .setup-next {padding-block:1rem;border-top:1px solid var(--line);margin-top:1rem}
+.machine-connect .setup-next p {margin:.4rem 0 .8rem}
+.react-rail-actions .button.add-monitoring {min-width:0; white-space:normal; overflow-wrap:anywhere}

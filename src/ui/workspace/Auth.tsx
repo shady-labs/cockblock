@@ -11,6 +11,7 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
   request: Request; complete(): void; initialLogin: boolean; admin: boolean; connect?: boolean; error?: string;
 }) {
   const [login, setLogin] = useState(initialLogin || admin);
+  const [choosing,choose]=useState(Boolean(connect && !admin));
   const title = admin ? 'Confirm admin access' : login ? 'Sign in to down bad' : 'Create your workspace';
 
   async function authenticate(form: FormData) {
@@ -32,8 +33,8 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
   return <main className="auth-layout">
     <section className="auth-brand">
       <div className="auth-heading"><Brand /><ThemeButton /></div>
-      <div className="auth-copy"><h1>Know when things go down bad.</h1>
-        <p>Monitor endpoints and get alerts, or keep people informed with a standalone status page.</p></div>
+      <div className="auth-copy"><h1>{connect?'Connect a server.':'Know when things go down bad.'}</h1>
+        <p>{connect?'Choose your account, review the server and wait for its first report.':'Monitor endpoints and get alerts, or keep people informed with a standalone status page.'}</p></div>
       <div className="auth-signal" aria-hidden="true">
         <BlockGraph columns={[6,7,6,7,8,6,6,7,8,7,4,2,1,2,3,6,8,7,6,7,7,8,7,7].map(level => ({
           level, tone: level < 3 ? 'down' : level < 5 ? 'degraded' : 'healthy',
@@ -41,12 +42,19 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
       </div>
     </section>
     <section className="auth-content"><div className="auth-card">
+      {choosing ? <div className="account-entry">
+        <h2>Let’s connect your server.</h2>
+        <p>New to down bad? Create a workspace with a passkey. You’ll return here to review the installation.</p>
+        <button className="button primary" onClick={()=>{setLogin(false);choose(false);}}>Create a free account</button>
+        <button className="button secondary" onClick={()=>{setLogin(true);choose(false);}}>Already have an account? Sign in</button>
+        <small>Keep the installer open. Account access alone won’t install anything.</small>
+      </div> : <>
       {!admin && <div className="switcher" aria-label="Account access">
         <button type="button" className={!login ? 'active' : ''} aria-pressed={!login} onClick={() => setLogin(false)}>Create account</button>
         <button type="button" className={login ? 'active' : ''} aria-pressed={login} onClick={() => setLogin(true)}>Sign in</button>
       </div>}
       <h2>{title}</h2>
-      <p>{connect ? 'Use a passkey to choose where to monitor your machine. You’ll review the installation before connecting.' : 'Use a passkey from your device or password manager.'}</p>
+      <p>{connect ? 'Keep the installer open. After this step, check the server name and workspace before connecting.' : 'Use a passkey from your device or password manager.'}</p>
       {login ? <details><summary>Can’t use your passkey?</summary>
         <p>Retry a cancelled prompt or choose another device in your browser. Open the same address you used to register.</p>
         <PasskeyHelp/>
@@ -58,7 +66,8 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
           <label>Username<Input name="handle" maxLength={32} minLength={3} spellCheck={false} autoComplete="username webauthn" placeholder="acme-eng" required /></label>
         </>}
       </ActionForm>
-      <p><a className="link-inline" href="/demo">Try the interactive demo</a></p>
+      {!connect && <p><a className="link-inline" href="/demo">Try the interactive demo</a></p>}
+      </>}
     </div></section>
   </main>;
 }
