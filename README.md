@@ -143,6 +143,8 @@ Monitors show where a check is visible. Only selected pilot checks can appear on
 
 [Graphite preview](docs/radar/graphite.png) · [Light mobile preview](docs/radar/light.png)
 
+For machine reports, the same-origin gateway forwards the optional `Downbad-Agent` build header only on `POST /v1/agent/report`. The API verifies the host token separately. Existing installations can keep sending reports without the header.
+
 The web application for down bad monitoring, incidents, private infrastructure and public status pages. This public repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and monitoring agent](https://github.com/shady-labs/cockblock-api) run separately.
 
 [Hosted pilot](https://overline-pilot.vercel.app/) · [Try the demo](https://overline-pilot.vercel.app/demo) · [User guide](https://overline-pilot.vercel.app/docs)

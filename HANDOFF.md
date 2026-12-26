@@ -6,7 +6,13 @@ The web release is pending verified v1.4.0 pins. Deploy the compatible API and m
 
 Infrastructure → Agent updates shows a checksum-pinned local command to already enrolled hosts. It contains no server data or credentials. A managed host exposes its last reported build and update status, a queued check, automatic or manual mode, an optional stable pin and UTC window. The one-time migration upgrades and schedules the local helper. Manual mode retains scheduled checks. Set `DOWNBAD_AUTO_UPDATE=0` at install time to skip the schedule. Follow the Linux retirement instructions in /docs#retire-linux before container or service removal. Confirm the new report before calling it complete. A failed check may leave a pending request. Check scheduler health and use the last reported build to confirm recovery.
 
-Local Node 24 build, 58 tests, npm start, local machine guide and docs passed. External Chrome passed scripts/check-updates.mjs across 320, 390 and 1366px in both themes with synthetic data, plus scripts/check-quality.mjs. Recheck after publication with the signed release pins. Confirm /connect and both enrollment helpers, verify the live guide on both aliases and test migration on an enrolled machine without re-enrollment. For rollback, restore the previous UI and pins together while keeping report header forwarding and additive API support for deployed helpers. Reverting the dashboard alone does not disable existing host schedules. Use manual mode on affected hosts before pausing a rollout.
+Local Node 24 build, 59 tests, npm start, local machine guide and docs passed. External Chrome passed scripts/check-updates.mjs across 320, 390 and 1366px in both themes with synthetic data, plus scripts/check-quality.mjs. Recheck after publication with the signed release pins. Confirm /connect and both enrollment helpers, verify the live guide on both aliases and test migration on an enrolled machine without re-enrollment. For rollback, restore the previous UI and pins together while keeping report header forwarding and additive API support for deployed helpers. Reverting the dashboard alone does not disable existing host schedules. Use manual mode on affected hosts before pausing a rollout.
+
+## Compatibility · agent report gateway
+
+The gateway preserves the optional Downbad-Agent build identifier only for POST /v1/agent/report. It still drops ambient cookies from bearer endpoints. Legacy hosts send no identifier. The API validates the metadata and continues to own authentication. Keep this forwarding rule when changing the dashboard or rolling back release pins.
+
+Node 24 build, typecheck and all 55 tests passed with isolated upstream fixtures. Check the preview SHA and verify the gateway before rolling out new agents. No download, updater, database or permission changes in this step.
 
 ## Go maintenance · Agent v1.3.2
 

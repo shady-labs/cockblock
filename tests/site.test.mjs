@@ -276,6 +276,8 @@ test('only the running agent report forwards its build identifier', async t => {
     res.end(req.headers['downbad-agent'] ?? '');
   });
   const base=await listen(t,createSite(upstream));
+  assert.equal(await (await fetch(base+'/v1/agent/report',{headers:{'Downbad-Agent':build}})).text(),'');
+  assert.equal(await (await fetch(base+'/v1/agent/report',{method:'POST'})).text(),'');
   for (const path of ['/v1/agent/report','/v1/agent/updates','/v1/agent/claim','/app/api/servers/one/updates']) {
     const response=await fetch(base+path,{method:'POST',headers:{'Downbad-Agent':build}});
     assert.equal(await response.text(),path==='/v1/agent/report'?build:'');

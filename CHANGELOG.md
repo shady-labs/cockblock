@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Manage signed stable agent updates per machine. Enable existing installations with a verified command, inspect outcomes, schedule a daily UTC window, pin a release or switch to manual.
+- Preserve the optional agent version and installation type when forwarding machine reports. Existing reporters remain compatible.
 
 - Pin verified agent v1.3.2 downloads for Windows, macOS and Linux. Check the legacy Linux enrollment helper against the signed installer from the same release.
 - Start with a website, machine or status page. Add a backup passkey and review assistant access separately.
