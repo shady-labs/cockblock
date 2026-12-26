@@ -1,5 +1,13 @@
 # down bad web handoff
 
+## Go maintenance · Agent v1.3.2
+
+The [agent release](https://github.com/shady-labs/downbad-agent/releases/tag/v1.3.2) matches master commit fef4885. Verified all nine GitHub digests, the signed manifest, all seven payload hashes, the clean Go module and the Linux install script bytes against the reviewed build. Existing services retain their version and identity.
+
+Keep the tagged download URL and digest together in the legacy Linux enrollment helper. The previous installer digest no longer matched the rolling endpoint. The new regression test failed on the previous pairing and passed with a signed release. The manual Linux dashboard path still uses the API’s installer. Keep CLI v1.1.2 distribution under API control.
+
+Node 24 build and 54 tests passed. The local guide, both enrollment helpers and public tagged Linux download matched the verified pins. External Chrome passed public and onboarding checks on phones and desktop in both themes. Check hosted PowerShell and current preview before merging. Coordinate the API installer first. Verify /get-started.md, /enroll.sh and /enroll.ps1 on both domains after rollout. For rollback retain the tagged Linux installer and restore the signed v1.3.1 fixture and corresponding pins together.
+
 ## Sprint 4.7 · Delivery
 
 The agent v1.3.1 release passed hosted native and packaging checks. Verified its nine assets, signature, module and installer before pinning downloads. Keep CLI distribution separate through the API’s served version. The new CLI review ships in v1.1.1.
