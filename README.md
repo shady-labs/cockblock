@@ -17,9 +17,13 @@ Choose a website, a machine or a status page when you create a workspace. You ca
 
 ## Manage agent updates
 
-Open **Infrastructure → select a machine → Agent updates**. New v1.4.0 installations schedule automatic signed stable updates. Older installations keep reporting until you choose to upgrade. Run the **Enable updates** command once on the existing host as Windows Administrator, the signed-in macOS user or the Linux Docker owner. Keep the agent running. There is no new server, token or enrollment code.
+Open **Infrastructure → select a machine → Agent updates**. New installations from v1.4.0 schedule signed stable updates by default. Older installations keep reporting until you choose to upgrade. Run the **Enable updates** command once on the existing host as Windows Administrator, the signed-in macOS user or the Linux Docker owner. Keep the agent running. There is no new server, token or enrollment code.
 
-Check the version, last check and update result. Choose **Check for updates** to queue a check for the local helper. Pin a stable version or set a daily UTC window of at least five minutes. To install on demand, turn off automatic updates, save, reopen the panel and run the manual command on the host. This applies the saved target immediately. [Setup and troubleshooting](https://cockblock.vercel.app/docs#servers)
+Check the version, last check and update result. Choose **Check for updates** to queue a check for the local helper. Pin a stable version or set a daily UTC window of at least five minutes. To install on demand, turn off automatic updates and save. Scheduled checks continue. Reopen the panel and run the manual command on the host. This applies the saved target immediately. [Setup and troubleshooting](https://cockblock.vercel.app/docs#servers)
+
+To skip scheduling at installation set `DOWNBAD_AUTO_UPDATE=0` for the installer, on the receiving shell for piped Linux setup. On Windows, the updater runs as SYSTEM and the reporter runs as Local Service. Linux Docker shell setup needs OpenSSL 3 to verify the updater. Use the original Docker operator, an owner-controlled home and a user systemd session or active cron. For native Linux only use the root-owned `/opt/downbad-agent/overline-agent` in mode `0755` managed by `downbad-agent.service`.
+
+Before removing a managed Linux reporter, disable its schedule. For Docker run `"$HOME/.overline/updates/updater" updates disable` as the Docker owner. For native systemd run `/opt/downbad-agent/updates/updater updates disable linux` as root. Confirm success before uninstalling.
 
 [Light desktop](docs/agent/lifecycle-settings-light-1366.png) · [Light mobile](docs/agent/lifecycle-settings-light-390.png) · [Graphite desktop](docs/agent/lifecycle-settings-graphite-1366.png) · [Graphite mobile](docs/agent/lifecycle-settings-graphite-390.png)
 

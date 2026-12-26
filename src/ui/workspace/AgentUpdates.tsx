@@ -29,9 +29,9 @@ function HostCommand({server, enable}:{server:Server; enable:boolean}) {
     </fieldset>
     {os==='linux' && <label className="checkbox"><Input type="checkbox" checked={native} onChange={e=>setNative(e.target.checked)}/>Native systemd installation</label>}
     {os && <>
-      <p className="hint">{os==='linux' ? native ? 'Run as root only for downbad-agent.service in /opt/downbad-agent.' :
-        'Use a Linux shell as the local Docker owner. Requires systemd user services or cron.' :
-        os==='darwin' ? 'Use Terminal as the signed-in user, without sudo.' : 'Use PowerShell as Administrator.'} This verifies the download before it runs.</p>
+      <p className="hint">{os==='linux' ? native ? 'Use root only for downbad-agent.service running the root-owned /opt/downbad-agent/overline-agent in mode 0755.' :
+        'Use the original Docker account with an owner-controlled home. Requires a user systemd session or active cron.' :
+        os==='darwin' ? 'Use Terminal as the signed-in user, without sudo.' : 'Use PowerShell as Administrator. The scheduled updater runs as SYSTEM.'} This verifies the download before it runs.</p>
       <CopyValue key={os+String(native)} label={enable?'Enable updates command':'Manual update command'} value={updateCommand(os,enable?'enable':'apply',native)}/>
     </>}
   </>;

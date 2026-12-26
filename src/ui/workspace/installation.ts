@@ -22,8 +22,8 @@ export function installOptions(data: FormData) {
 }
 
 export const systems = {
-  linux: { label: 'Linux', shell: 'Linux shell', hint: 'Requires curl and local Docker. Use systemd user services or cron for updates. Container monitoring needs cron.' },
-  windows: { label: 'Windows', shell: 'PowerShell as Administrator', hint: 'Use PowerShell 5.1 or later on Windows x64 or ARM64. down bad Agent starts at boot and keeps reporting after sign-out. The checksum is verified. The EXE has no Microsoft Authenticode signature.' },
+  linux: { label: 'Linux', shell: 'Linux shell', hint: 'Requires curl and local Docker. Updates need OpenSSL 3, an owner-controlled home and user systemd or cron. Container monitoring needs cron.' },
+  windows: { label: 'Windows', shell: 'PowerShell as Administrator', hint: 'Use PowerShell 5.1 or later on Windows x64 or ARM64. down bad Agent starts at boot and keeps reporting after sign-out. The checksum is verified. The scheduled updater runs as SYSTEM. The EXE has no Microsoft Authenticode signature.' },
   darwin: { label: 'macOS', shell: 'Terminal', hint: 'Use Terminal as your regular user on Apple silicon or Intel. The agent starts at sign-in. The checksum is verified. The binary is not notarized by Apple.' },
 };
 export type System = keyof typeof systems;
