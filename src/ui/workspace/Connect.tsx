@@ -6,7 +6,8 @@ import {Dropdown, Input, Option} from '../shared/controls';
 import {HttpError, machineProof, type Request} from '../shared/http';
 import {ThemeButton} from '../shared/preferences';
 import {useResource} from '../shared/useResource';
-import {checkEnrollment, enrollmentID, validID} from './connection';
+import {CoverageResult, Endpoint} from './Coverage';
+import {validEndpoint, checkEnrollment, enrollmentID, validID} from './connection';
 
 const progress = {
   approved:'Approved. Waiting for your installer…',
@@ -55,6 +56,10 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
   },[api,id,path,workspace]);
   const {data,error,refresh,updatedAt}=useResource(load,0);
   const [decision,setDecision]=useState<'approve'|'deny'>();
+  const [both,setBoth]=useState(false);
+  const [custom,setCustom]=useState('');
+  const target=data?.monitorTarget??(both?custom:'');
+  const combined=!!data?.monitorTarget||both;
   const [manual,setManual]=useState(false);
   const [busy,setBusy]=useState(false);
   const [failure,setFailure]=useState('');
@@ -69,11 +74,13 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
     const timer=setTimeout(()=>setExpired(true),Math.max(0,data.expires-Date.now()));
     return ()=>clearTimeout(timer);
   },[data,stage,decision]);
+  const waitingForCheck=stage==='reported' && !!data?.monitorTarget && !!data.coverage &&
+    (data.coverage.state==='waiting'||(data.coverage.state==='linked'&&!data.coverage.checkedAt));
   useEffect(()=>{
-    if (!stage || stage==='reported' || stage==='failed' || expired || error || message!==undefined) return;
-    const timer=setTimeout(refresh,2000);
+    if (!stage || (stage==='reported' && (!waitingForCheck || Date.now()>=(data?.expires??0))) || stage==='failed' || expired || error || message!==undefined) return;
+    const timer=setTimeout(refresh,waitingForCheck?5000:2000);
     return ()=>clearTimeout(timer);
-  },[stage,expired,error,message,refresh,updatedAt]);
+  },[stage,expired,error,message,refresh,updatedAt,waitingForCheck,data?.expires]);
 
   async function select(slug:string) {
     if (slug===workspace || pending.current || !retire()) return;
@@ -85,6 +92,7 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
   }
   async function decide(choice:'approve'|'deny') {
     if (!data || pending.current || stage || enrollmentID(location.hash)!==id) return;
+    if(choice==='approve'&&combined&&!validEndpoint(target))return;
     if (data.expires<=Date.now()) { setExpired(true); return; }
     const {signal}=pending.current=new AbortController();
     const value=code.current?.value.toUpperCase();
@@ -104,11 +112,15 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
         } else verification={code:value};
       }
       if (enrollmentID(location.hash)!==id) return;
-      await api(path,'POST',{decision:choice,workspace,...verification},signal);
+      await api(path,'POST',{decision:choice,workspace,...verification,...(choice==='approve'&&combined?{monitorTarget:target}:{})},signal);
       setDecision(choice);
     } catch (err) {
       if (err instanceof HttpError && err.status===410) setExpired(true);
-      else if (err instanceof HttpError && err.status===400) {
+      else if(err instanceof HttpError && err.status===409 && combined){
+        setFailure('Unable to approve this combination. Review the server and existing checks for this endpoint. Check workspace limits and look for paused, public or duplicate monitors.');
+      } else if(err instanceof HttpError && err.status===400 && combined){
+        setFailure('Check the public endpoint and your verification. Five incorrect codes deny the request.');
+      } else if (err instanceof HttpError && err.status===400) {
         setManual(true);
         setFailure('Verification failed. Check your private code. Five incorrect attempts deny the request.');
       } else {
@@ -146,46 +158,55 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
     <h1>Your machine is monitored.</h1>
     <p role="status"><strong>{data.name}</strong> sent its first report to {account.workspace.name}. The agent runs in the background. You can close the browser and assistant.</p>
     <div className="actions"><a className="button primary" href={destination}>View server</a></div>
-    <div className="setup-next">
+    {data.monitorTarget ? <>
+      <strong dir="ltr">{data.monitorTarget}</strong>
+      {data.coverage?<CoverageResult coverage={data.coverage}/>:<p role="alert">Uptime setup unconfirmed. Review linked monitors on the server.</p>}
+    </> : <div className="setup-next">
       <strong>Want to check uptime too?</strong>
       <p>Infrastructure tracks server health. Link an existing check from the server, or add a URL or port to test availability from outside.</p>
       <a className="button secondary" href={'/app#monitors?new=1&server='+data.serverId}>Add uptime check</a>
-    </div>
-    <aside>
+    </div>}
+    {!data.monitorTarget && <aside>
       <p>Optional · Let an assistant read selected workspace data through MCP.</p>
       <div className="actions"><a className="button secondary" href="/app#developers?mcp">Connect AI assistant</a>
         <a className="button quiet" href={'/app#infrastructure?server='+data.serverId}>Skip</a></div>
-    </aside>
+    </aside>}
   </>;
   if (stage) return <>
     <small>{account.workspace.name} / {data.name}</small>
     <h1>Connecting your machine…</h1>
     <Loading inline label={progress[stage]}/>
+    {target && <p>Uptime setup for <strong dir="ltr">{target}</strong> will start after the first report.</p>}
     <p>Keep the installer open until the first report arrives. If interrupted, check the existing server before starting again.</p>
     <a href={destination}>Check Infrastructure</a>
   </>;
   return <>
     <small>MACHINE SETUP · Expires {time(data.expires)}</small>
     <h1>Connect {data.name}?</h1>
-    <p>Verify the hostname on the intended server. Your browser can be on a different computer.</p>
+    <p>Check the hostname on the server you’re setting up.</p>
     <div className="machine-details">
       <div>Machine<strong>{data.name}</strong>{data.platform==='darwin'?'macOS':data.platform==='windows'?'Windows':'Linux'}</div>
       <div>Workspace<Dropdown aria-label="Workspace" value={workspace} disabled={busy} onValueChange={select}>
         {account.workspaces.map(item=><Option key={item.slug} value={item.slug}>{item.name} · {item.slug}</Option>)}
       </Dropdown></div>
     </div>
-    <p>The agent runs in the background and sends CPU, memory, disk, network and system details to this private workspace. Remove it in Infrastructure to stop reports.</p>
-    <p>New agents install signed stable updates automatically. Change this in Infrastructure → Agent updates.</p>
-    <p>Only approve a setup you started. This grants no AI assistant or MCP access.</p>
+    <p>The agent privately reports CPU, memory, disk, network and system details. Signed updates install automatically.</p>
+    <p>Only approve your own request. No AI or MCP access.</p>
     <form onSubmit={event=>{event.preventDefault(); void decide('approve');}}>
+      {!data.monitorTarget && <div className="coverage-options" role="group" aria-label="Monitoring coverage">
+        <button className="button secondary compact" type="button" disabled={busy} aria-pressed={!both} onClick={()=>{setBoth(false);setFailure('');}}>Server only</button>
+        <button className="button secondary compact" type="button" disabled={busy} aria-pressed={both} onClick={()=>{setBoth(true);setFailure('');}}>Both</button>
+        <span className="hint">{both?'Includes uptime':'Choose Both to include uptime'}</span>
+      </div>}
+      {combined && <Endpoint value={target} change={data.monitorTarget?undefined:setCustom} busy={busy} pilot={!!account.workspace.pilot}/>}
       {failure && <p role="alert">{failure}</p>}
       {automatic ? <p className="hint">Your browser may request local network access to verify this machine. You can use a code instead.</p> : <>
         <label>8-character code<Input ref={code} type="password" pattern="[A-Fa-f0-9]{8}" maxLength={8}
           required autoComplete="off" spellCheck={false} disabled={busy}/></label>
-        <p className="hint">Enter only the private code shown by your installer. Never use a code someone sent you.</p>
+        <p className="hint">Use only the code from your installer. Keep it private.</p>
       </>}
       <div className="actions">
-        <button className="button primary" disabled={busy}>{busy?'Please wait…':'Connect machine'}</button>
+        <button className="button primary" disabled={busy||(combined&&!validEndpoint(target))}>{busy?'Please wait…':combined?'Connect & monitor':'Connect machine'}</button>
         <button type="button" className="button secondary" disabled={busy} onClick={()=>void decide('deny')}>Deny</button>
         {data.port!==undefined && <button type="button" className="button quiet compact" disabled={busy}
           onClick={()=>{setManual(!manual);setFailure('');}}>{automatic?'Use a code':'Use local access'}</button>}

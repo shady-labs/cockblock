@@ -4,6 +4,8 @@ Keep machine setup separate from assistant authorization. Test /connect, login, 
 
 ## Product conventions
 
+For combined enrollment, always show the exact host, endpoint and workspace before one Connect & monitor decision. Preserve server-only enrollment. Keep an installer proposal immutable. Never infer an endpoint from a hostname or issue a second monitor write from the approval page. Treat host reporting, linking and uptime as distinct outcomes. Cover denial, expired grants, stale selections, interrupted setup and both themes. Use `node scripts/check-coverage.mjs` after a build, plus `node scripts/check-unified.mjs --both` only against disposable local services. Verify all signed assets before enabling new agent capabilities in guides.
+
 Keep the goal explicit. Ask for missing target and coverage before inspecting a machine. Preserve approval through sign-up and sign-in. Keep remote OS selection explicit. Never send cloud inventory to storage, commands, assistants or APIs. Require a first report before calling a server monitored. Keep links scoped to the dashboard and revalidate both records and the current monitor target. After a build run `scripts/check-targets.mjs` and `scripts/check-links.mjs` with Node, Playwright and Chrome. Run `scripts/check-unified.mjs` only with disposable local services.
 
 Use lowercase **down bad** and **radar** in customer copy. Keep the dotted background in Light and Graphite. Start with the customer task, make the next action clear and disclose optional settings on demand. Keep legacy integration hashes. Distinguish page refresh, last observation and partial coverage. Never use a fallback selection for destructive operations. Test changing workspaces, missing targets and a reordered list while dialogs are open.

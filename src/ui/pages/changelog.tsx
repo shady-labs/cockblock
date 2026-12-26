@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in down bad"}</p>
 <section>
+<h2>One approval for server health and uptime</h2>
+<p>Choose Both during enrollment and review the endpoint. Connect &amp; monitor links a private uptime check automatically once the server reports. Already connected? Use Add uptime coverage on your server. <a href="/docs#servers">How it works →</a></p>
+</section>
+<section>
 <h2>See uptime and server health together</h2>
 <p>Choose Add monitoring to start with a website, a server, a cloud VM or Docker. New here? Create your account from the approval page and return to the same request. Once the server reports, link an uptime check to compare failures with recent CPU and memory readings. <a href="/docs#servers">Connect a server →</a></p>
 </section>

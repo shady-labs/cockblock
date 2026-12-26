@@ -1,3 +1,4 @@
+import {AddCoverage} from './Coverage';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {List, Monitor, Server, ServerSample} from '../shared/contracts';
 import {Pill, time} from '../shared/components';
@@ -34,7 +35,7 @@ function LinkedRow({monitor,server,view,events}:{monitor:Monitor;server:Server;v
 }
 
 type Choice = {target: Resource; linked:boolean};
-export function Linked({api,source,revision,disabled}:{api:Request;source:Resource;revision:number;disabled:boolean}) {
+export function Linked({api,source,revision,disabled,pilot=false,demo=false}:{pilot?:boolean;demo?:boolean;api:Request;source:Resource;revision:number;disabled:boolean}) {
   const fromServer='history' in source;
   const group=fromServer?'monitors':'servers';
   const load=useCallback(async(signal:AbortSignal)=>{
@@ -91,6 +92,8 @@ export function Linked({api,source,revision,disabled}:{api:Request;source:Resour
       <h3>Linked {group}</h3>
       <button type="button" className="button secondary compact" disabled={pending||disabled||!data||!!error} aria-expanded={open}
         onClick={()=>{show(!open);choose(undefined);fail('');}}>{open?'Cancel':label}</button>
+      {fromServer&&latest&&<AddCoverage key={source.id+':'+source.name} server={source} api={api} pilot={pilot} demo={demo}
+        disabled={disabled||pending||!!error||!data} refresh={refresh}/>}
       <a className="link-inline" href={fromServer?'#monitors?new=1&server='+encodeURIComponent(source.id):'#infrastructure?new=1'}>
         {fromServer?'Add monitor':'Connect a server'}</a>
     </div>

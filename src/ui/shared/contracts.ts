@@ -245,7 +245,18 @@ export interface DeveloperOverview {
   deployments: Deployment[];
 }
 
+export interface Coverage {
+  state:'waiting'|'linked'|'failed';
+  monitorId?:string;
+  created?:boolean;
+  error?:string;
+  checkedAt?:number;
+  status?:string;
+}
+
 export interface ConnectionRequest {
+  monitorTarget?:string;
+  coverage?:Coverage;
   id:string;
   client:'cli'|'mcp'|'machine';
   name?:string;

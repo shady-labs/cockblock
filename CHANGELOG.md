@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Choose Both during enrollment to link a private uptime check automatically after the first server report. Reuse a compatible check without changing its schedule. The existing-server shortcut works without a reinstall.
+
 - Choose a website, server, cloud VM, Docker host or assistant from Add monitoring. Resume enrollment through sign-up or sign-in and verify the first host report.
 - Link existing monitors and servers privately. Compare uptime failures with nearby host readings and keep each resource independent.
 

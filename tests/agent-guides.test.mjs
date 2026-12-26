@@ -34,7 +34,7 @@ test('agent index points to live guides derived from documentation', async t => 
   const routing=start.split('## Install on the confirmed host')[0];
   for(const text of ['Ask only for missing details','Do not inspect the local computer first','AWS','Session Manager','Never substitute','both','No agent is needed','Never ask for cloud credentials']) assert.ok(routing.includes(text),text);
   assert.ok(!machinePrompt.includes('this machine'));
-  for(const text of ['Create a free account','same pending request','Link monitor','Linked servers','first accepted report','pending items']) assert.ok(start.includes(text),text);
+  for(const text of ['Create a free account','same pending request','Connect & monitor','Add uptime coverage','Add & link','Link monitor','Linked servers','first accepted report','pending items']) assert.ok(start.includes(text),text);
   const machine = start.split('## Install on the confirmed host')[1].split('## Monitor a project')[0];
   assert.doesNotMatch(machine,/enroll[.](ps1|sh)|-ExecutionPolicy/i);
   assert.match(machine,/EXE directly as Administrator/);

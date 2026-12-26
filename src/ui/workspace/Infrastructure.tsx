@@ -15,7 +15,7 @@ import type { FeatureProps } from './resources';
 
 type Dialog = 'add' | 'alert' | { name: string; command: string; system: System };
 
-export default function Infrastructure({ api, cloudTarget, workspace, demo, revision, command, consumeCommand }: FeatureProps) {
+export default function Infrastructure({ api, cloudTarget, workspace, demo, pilot, revision, command, consumeCommand }: FeatureProps) {
   const load = useCallback((signal: AbortSignal) => api<List<Server>>('/servers', 'GET', undefined, signal), [api]);
   const { data, error, refresh } = useResource(load, revision, 5000);
   const [system, setSystem] = useState<System>(() => suggestedSystem(navigator.platform));
@@ -122,7 +122,7 @@ export default function Infrastructure({ api, cloudTarget, workspace, demo, revi
               <button className="button quiet compact" onClick={() => confirm({workspace,id:selected.id,name:selected.name})}>Remove server</button>
             </details></div>
         </header>
-        <Linked key={workspace+':'+selected.id} api={api} revision={revision} source={selected} disabled={!!error}/>
+        <Linked key={workspace+':'+selected.id} api={api} revision={revision} source={selected} demo={demo} pilot={pilot} disabled={!!error}/>
         {sample ? <ServerMetrics api={demo?undefined:api} server={selected.id} sample={sample} history={selected.history}
           live={!error && selected.state !== 'offline'} /> : <ServerProgress server={selected} api={api} refresh={refresh} />}
       </div>

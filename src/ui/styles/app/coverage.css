@@ -1,0 +1,12 @@
+.coverage-plan,.coverage-add {display:grid;gap:.6rem;min-width:0;overflow-wrap:anywhere}
+.coverage-plan {border:1px solid var(--line);border-left:3px solid var(--console-purple);background:var(--background);padding:.85rem}
+.coverage-plan p,.coverage-add p {margin:0;font-size:.86rem;line-height:1.5}
+.coverage-plan input {display:block;width:100%;margin-top:.4rem;min-width:0}
+.coverage-add {flex-basis:100%;width:100%;padding-block:.5rem}
+.coverage-add button {justify-self:start}
+.coverage-plan > * {min-width:0}
+.machine-connect:has(.coverage-plan) {margin-block:1rem}
+.machine-connect:has(.coverage-plan) .card {gap:.7rem;padding:clamp(1rem,3vw,1.5rem)}
+.machine-connect:has(.coverage-plan) form {gap:.65rem;padding-top:.75rem}
+.machine-connect .coverage-options {display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.machine-connect .coverage-options button[aria-pressed=true] {border-color:var(--console-purple);box-shadow:inset 0 -2px var(--console-purple);color:var(--text)}

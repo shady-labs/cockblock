@@ -67,6 +67,7 @@ export function Consent({api,workspace,id,complete}: {api:Request; workspace:str
   if (error || expired) return <p role="alert">This link expired or is unavailable. Start login again in your terminal.
     {error && <button className="button compact" onClick={retry}>Retry</button>}</p>;
   if (!data) return <Loading inline label="Checking connection request…"/>;
+  if (data.client==='machine' && data.monitorTarget) return <a className="button primary" href={'/connect#request='+id}>Review server and uptime check</a>;
   const elevated=data.scopes.filter(s=>!s.endsWith(':read'));
   return <section className="card card-body dev-tools">
     {data.client==='machine' ? <>

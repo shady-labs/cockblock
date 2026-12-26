@@ -133,6 +133,24 @@ export function createDemo(initialOutage = false) {
     const text = (key: string) => required(body[key]);
     if (route === 'links') {
       if (method==='GET') return {items:links};
+      if(method==='POST'&&body.monitorTarget!==undefined){
+        const server=servers.find(s=>s.id===body.serverId&&s.name===body.expectedName);
+        if(!server?.history.length)throw new Error('Check the selected server.');
+        const target=text('monitorTarget');
+        const type=target.includes('://')?'http':'tcp';
+        const key=type==='http'?new URL(target).href:target;
+        const matches=monitors.filter(m=>m.type===type&&m.target&&(type==='http'?new URL(m.target).href:m.target)===key);
+        if(matches.length>1||matches[0]?.paused||matches[0]?.published)throw new Error('Review the existing monitor.');
+        let monitor=matches[0];
+        if(!monitor){
+          monitor={name:type==='http'?new URL(target).host:target,id:id(),type,target,intervalSeconds:120,
+            failureThreshold:2,paused:false,published:false,status:'pending',recentChecks:[]};
+          check(monitor,0,Date.now());
+          monitors.push(monitor);
+        }
+        if(!links.some(l=>l.serverId===server.id&&l.monitorId===monitor.id))links.push({serverId:server.id,monitorId:monitor.id});
+        return {state:'linked',monitorId:monitor.id,created:!matches.length};
+      }
       const monitorId=text('monitorId'), serverId=text('serverId');
       if (method!=='POST'||typeof body.linked!=='boolean'||!monitors.some(m=>m.id===monitorId)||!servers.some(s=>s.id===serverId)) {
         throw new Error('Review the selected monitor and server.');
